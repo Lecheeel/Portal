@@ -67,7 +67,6 @@
 # Portal
 
 [English](README.en.md)
-
 [![Ask DeepWiki](https://raw.githubusercontent.com/Lecheeel/Portal/main/docs/badge.svg)](https://deepwiki.com/Lecheeel/Portal)
 [![Release](https://img.shields.io/badge/Release-brightgreen)](https://github.com/Lecheeel/Portal/releases)
 [![Android](https://img.shields.io/badge/Android-10%20--%2017-blue.svg?style=flat)](https://github.com/Lecheeel/Portal/releases)

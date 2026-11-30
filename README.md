@@ -233,7 +233,7 @@ GGA/RMC/GSA/GSV/GST/ZDA
 ## 致谢
 - [Portal](https://github.com/ella8192/Portal)
 - [HideMockLocation](https://github.com/auag0/HideMockLocation)
-- [GoGoGo](https://github.com/ZCShou/GoGoGo)
+- [Nrfr](https://github.com/Ackites/Nrfr)
 - [LSPosed](https://github.com/LSPosed/LSPosed)
 - [Dobby](https://github.com/jmpews/Dobby)
 - [shadowhook](https://github.com/bytedance/android-inline-hook)

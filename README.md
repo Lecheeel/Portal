@@ -64,9 +64,12 @@
 
 [//]: # (你是谁呀)
 
+[English](README.en.md) | 简体中文
+
+<div align="center">
+
 # Portal
 
-[English](README.en.md)
 [![Ask DeepWiki](https://raw.githubusercontent.com/Lecheeel/Portal/main/docs/badge.svg)](https://deepwiki.com/Lecheeel/Portal)
 [![Release](https://img.shields.io/badge/Release-brightgreen)](https://github.com/Lecheeel/Portal/releases)
 [![Android](https://img.shields.io/badge/Android-10%20--%2017-blue.svg?style=flat)](https://github.com/Lecheeel/Portal/releases)
@@ -77,7 +80,9 @@
 <!--[![LICENSE](https://img.shields.io/badge/license-Apache%20License-brightgreen.svg?style=flat)](https://github.com/Lecheeel/Portal/blob/main/LICENSE)-->
 
 
-基于 [Portal](https://github.com/fuqiuluo/Portal) [@fuqiuluo](https://github.com/fuqiuluo)
+Based on [Portal](https://github.com/fuqiuluo/Portal) [@fuqiuluo](https://github.com/fuqiuluo)
+
+</div>
 
 Android 虚拟定位/环境伪造工具，支持路线播放和悬浮摇杆，模拟与伪造GNSS/NMEA/WiFi/基站/SIM卡
 
@@ -194,7 +199,7 @@ GGA/RMC/GSA/GSV/GST/ZDA
 - HIDL/AIDL 传感器事件适配（实验性）
 -->
 
-## ✨ 功能亮点
+## Features
 - [x] 支持无 Root/Xposed/Native + Xposed（Root require）
 - [x] 反检测/堆栈清洗/隐藏指纹
 - [x] GPS/Network/Fused 模拟
@@ -230,7 +235,7 @@ GGA/RMC/GSA/GSV/GST/ZDA
 见 [NOTICE](NOTICE)。
 
 ## 致谢
-- [Portal](https://github.com/ella8192/Portal)
+- [Portal](https://github.com/fuqiuluo/Portal)
 - [HideMockLocation](https://github.com/auag0/HideMockLocation)
 - [Nrfr](https://github.com/Ackites/Nrfr)
 - [LSPosed](https://github.com/LSPosed/LSPosed)

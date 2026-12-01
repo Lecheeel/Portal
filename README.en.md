@@ -64,6 +64,10 @@
 
 [//]: # (你是谁呀)
 
+English | [简体中文](README.md)
+
+<div align="center">
+
 # Portal
 
 [![Ask DeepWiki](https://raw.githubusercontent.com/Lecheeel/Portal/main/docs/badge.svg)](https://deepwiki.com/Lecheeel/Portal)
@@ -77,6 +81,8 @@
 
 
 Based on [Portal](https://github.com/fuqiuluo/Portal) [@fuqiuluo](https://github.com/fuqiuluo)
+
+</div>
 
 An Android tool for location and environment spoofing with route playback and a floating joystick. It simulates and spoofs GNSS/NMEA/WiFi/cell towers/SIM cards
 
@@ -156,7 +162,7 @@ Stopping the simulation **leaves the Native Hook loaded**!! ** Restart the relev
 
 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-## ✨ Feature Highlights
+## Features
 
 ### Location and Routes
 
@@ -193,7 +199,7 @@ Stopping the simulation **leaves the Native Hook loaded**!! ** Restart the relev
 - HIDL/AIDL sensor event adaptation (experimental)
 -->
 
-## ✨ Feature Highlights
+## Features
 - [x] Supports no-root, Xposed, and Native + Xposed modes (root required for Native + Xposed)
 - [x] Anti-detection/stack trace sanitization/fingerprint masking
 - [x] GPS/Network/Fused simulation
@@ -229,7 +235,7 @@ Stopping the simulation **leaves the Native Hook loaded**!! ** Restart the relev
 See [NOTICE](NOTICE).
 
 ## Acknowledgments
-- [Portal](https://github.com/ella8192/Portal)
+- [Portal](https://github.com/fuqiuluo/Portal)
 - [HideMockLocation](https://github.com/auag0/HideMockLocation)
 - [Nrfr](https://github.com/Ackites/Nrfr)
 - [LSPosed](https://github.com/LSPosed/LSPosed)

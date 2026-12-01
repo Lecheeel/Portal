@@ -97,6 +97,26 @@ class RawGnssRollbackTest {
         } finally { RawGnssCallbacks.clear() }
     }
 
+    @Test fun syntheticRegistrationRequiresAResolvedCallerAndOwnedPackage() {
+        val call = Call()
+        try {
+            for (packages in listOf(null, emptyArray(), arrayOf("other.app"))) {
+                assertThrows(SecurityException::class.java) {
+                    RawGnssCallbacks.registerSynthetic(call.chain,
+                        install = { error("Unverified callback was installed") },
+                        callerUid = { 10001 }, packagesForUid = { packages })
+                }
+                assertTrue(RawGnssCallbacks.subscriptions().isEmpty())
+                assertEquals(0, call.links)
+            }
+            assertEquals(true, RawGnssCallbacks.registerSynthetic(call.chain, install = {},
+                callerUid = { 10001 }, packagesForUid = { arrayOf("app") }))
+            assertEquals("app", RawGnssCallbacks.subscriptions().single().packageName)
+            assertEquals(0, call.proceeds)
+            assertEquals(1, call.links)
+        } finally { RawGnssCallbacks.clear() }
+    }
+
     @Test fun frameworkUnsupportedRegistrationBecomesApiShapedRejection() {
         val call = Call().apply { error = UnsupportedOperationException("raw GNSS unavailable") }
         try {

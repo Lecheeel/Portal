@@ -75,12 +75,19 @@ internal object RawGnssCallbacks {
         chain: XposedInterface.Chain,
         install: (IInterface) -> Unit = ::installRestored,
         callerUid: () -> Int = BinderUtils::getCallerUid,
+        packagesForUid: (Int) -> Array<String>? = { BinderUtils.getUidPackageNames(uid = it) },
     ): Any? {
         val listener = chain.args.filterIsInstance<IInterface>().firstOrNull() ?: return null
+        val uid = callerUid()
+        val packageName = chain.args.filterIsInstance<String>().firstOrNull()
+        val packages = if (uid >= 0) runCatching { packagesForUid(uid) }.getOrNull() else null
+        if (packages.isNullOrEmpty() || (packageName != null && packageName !in packages)) {
+            throw SecurityException("GNSS registration package does not match calling UID")
+        }
         val binder = listener.asBinder()
         return synchronized(binder) {
             val method = chain.executable as? Method ?: return@synchronized null
-            if (!registry.register(listener, chain.args.filterIsInstance<String>().firstOrNull(), callerUid())) {
+            if (!registry.register(listener, packageName, uid)) {
                 return@synchronized rawGnssRegistrationResult(method, accepted = false)
             }
             try {

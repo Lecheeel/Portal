@@ -24,6 +24,23 @@ dependencyResolutionManagement {
         maven (url = "https://dl.bintray.com/kotlin/kotlin-eap" )
         maven (url = "https://jitpack.io" )
     }
+    components {
+        // These two Android test tools bring in different gRPC/Netty versions.
+        val nettyModules = listOf(
+            "buffer", "codec", "codec-http", "codec-http2", "codec-socks", "common",
+            "handler", "handler-proxy", "resolver", "transport", "transport-native-unix-common",
+        )
+        for (tool in listOf("com.google.testing.platform:core", "com.android.tools.emulator:proto")) {
+            withModule(tool) {
+                allVariants {
+                    withDependencyConstraints {
+                        for (module in nettyModules) add("io.netty:netty-$module:4.1.137.Final")
+                        add("com.google.guava:guava:33.7.2-jre")
+                    }
+                }
+            }
+        }
+    }
 }
 
 buildscript {

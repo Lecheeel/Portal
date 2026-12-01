@@ -16,7 +16,9 @@ require(revision.get().matches(Regex("[A-Za-z0-9._-]{1,64}"))) { "Invalid BUILD_
 
 android {
     namespace = "com.system.location.service"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
     buildToolsVersion = "37.0.0"
     ndkVersion = "30.0.16248370"
 

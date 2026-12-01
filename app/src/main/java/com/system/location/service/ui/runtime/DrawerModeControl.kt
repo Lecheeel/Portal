@@ -115,10 +115,12 @@ internal fun DrawerModeControl(drawerVisible: Boolean) {
         }
     }
 
+    val modeSlider = remember { SliderState(value = draft, steps = 1, trackRange = 0f..2f) }
+    SideEffect { modeSlider.value = draft }
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-            Slider(value = draft, onValueChange = { draft = it; error = null },
-                valueRange = 0f..2f, steps = 1, enabled = !state.active && !busy,
+            Slider(state = modeSlider, onValueChange = { draft = it; error = null },
+                enabled = !state.active && !busy,
                 onValueChangeFinished = {
                     val target = DrawerModes[draft.roundToInt().coerceIn(0, 2)]
                     if (target == BackendType.NATIVE && state.backend != target) confirmingNative = true

@@ -68,10 +68,12 @@ internal fun ComposeTestRule.openPage(scenario: ActivityScenario<MainActivity>, 
 
 /** Search the LazyColumn, including items that have not been composed yet. */
 internal fun ComposeTestRule.scrollTo(matcher: SemanticsMatcher): SemanticsNodeInteraction {
+    val scrollable = hasScrollToNodeAction()
     waitUntil(5_000) {
-        runCatching { onAllNodes(hasScrollToNodeAction()).fetchSemanticsNodes().isNotEmpty() }.getOrDefault(false)
+        // Fragment transitions can temporarily expose both the outgoing and incoming lists.
+        runCatching { onAllNodes(scrollable).fetchSemanticsNodes().size == 1 }.getOrDefault(false)
     }
-    onNode(hasScrollToNodeAction()).performScrollToNode(matcher)
+    onNode(scrollable).performScrollToNode(matcher)
     return onNode(matcher)
 }
 

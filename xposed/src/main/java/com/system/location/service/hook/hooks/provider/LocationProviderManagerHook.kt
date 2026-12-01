@@ -188,7 +188,9 @@ object LocationProviderManagerHook {
                 "com.android.server.location.provider.LocationProviderManager",
                 classLoader,
             ) ?: return
-        BlindHookLocation(cLocationProviderManager, classLoader)
+        CurrentLocationProviderHook.install(classLoader)
+        BlindHookLocation(cLocationProviderManager, classLoader,
+            preserveResults = setOf("getLastLocation", "getPermittedLocation"))
 
         com.system.location.service.hook.scope.HookInstaller.hookAllMethods(
             cLocationProviderManager,
@@ -240,8 +242,6 @@ object LocationProviderManagerHook {
                 chain.proceed(args)
             },
         )
-
-        CurrentLocationProviderHook.install(classLoader)
 
         cLocationProviderManager.onceHookAllMethod("onReportLocation", hookOnFetchLocationResult)
     }

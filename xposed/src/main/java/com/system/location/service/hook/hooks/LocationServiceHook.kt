@@ -79,37 +79,15 @@ internal object LocationServiceHook : BaseLocationHook() {
                 .hookAllMethods(
                     "getLastLocation",
                     XposedInterface.Hooker intercept8@{ chain ->
-                        val args = chain.args.toTypedArray()
-                        var result = chain.proceed()
-
+                        val result = chain.proceed()
                         if (!FakeLoc.enable) return@intercept8 result
 
-                        // A hidden provider must not be a "getLastLocation returns a fix"
-                        // oracle while getAllProviders/getProviderProperties say it does not
-                        // exist. Resolve through the same ILocationManager surface the caller
-                        // used, then fail closed for names the caller cannot see.
-                        val provider = runCatching {
-                            Reflection.callMethod(args[0], "getProvider") as? String
+                        // The provider manager supplies the candidate before Android filters it.
+                        val providerArgument = chain.args.firstOrNull()
+                        val provider = providerArgument as? String ?: runCatching {
+                            Reflection.callMethod(providerArgument, "getProvider") as? String
                         }.getOrNull() ?: LocationManager.GPS_PROVIDER
                         if (!providerExists(chain.thisObject, provider)) return@intercept8 null
-
-                        val location = result as? Location ?: run {
-                            // Do not invent a fix while the platform location switch is off.
-                            if (!LocationCallerGuard.isLocationEnabled()) return@intercept8 null
-                            Location(provider)
-                        }
-
-                        // Coarse-only callers must not receive a GPS-precision fix.
-                        result = if (LocationCallerGuard.isCoarse()) {
-                            runCatching { coarseLocation() }.getOrElse { injectLocation(location) }
-                        } else {
-                            injectLocation(location)
-                        }
-
-                        if (FakeLoc.enableDebugLog) {
-                            Logger.debug("getLastLocation: injected! $result")
-                        }
-
                         result
                     },
                 )
@@ -770,13 +748,6 @@ internal object LocationServiceHook : BaseLocationHook() {
 
     internal fun isCoarse(listener: IInterface): Boolean = listeners.isCoarse(listener)
 
-    /** Network-provider view with the platform's coarse obfuscation magnitude. */
-    private fun coarseLocation(): Location =
-        locationForProvider(LocationManager.NETWORK_PROVIDER).also {
-            it.accuracy = maxOf(it.accuracy, COARSE_ACCURACY_METERS)
-            it.verticalAccuracyMeters = maxOf(it.verticalAccuracyMeters, it.accuracy * 2f)
-        }
-
     private fun removeLocationListenerInner(listener: IInterface) {
         listeners.unregister(listener)
     }
@@ -856,5 +827,4 @@ internal object LocationServiceHook : BaseLocationHook() {
         return RemoteCommandHandler.handleInstruction(command, rely)
     }
 
-    private const val COARSE_ACCURACY_METERS = 2_000f
 }

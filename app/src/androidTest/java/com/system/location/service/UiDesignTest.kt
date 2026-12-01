@@ -96,6 +96,7 @@ class UiDesignTest {
                 scenario.onActivity { activity ->
                     activity.navigateFromDrawer(R.id.nav_mock)
                 }
+                compose.waitForPage(scenario, R.id.nav_mock)
                 compose.scrollToText("手动新建").assertIsDisplayed()
                 scenario.onActivity {
                     assertEquals(R.id.nav_mock, it.findNavController(R.id.nav_host_fragment_content_main).currentDestination?.id)
@@ -104,11 +105,13 @@ class UiDesignTest {
             openMock()
             repeat(2) {
                 scenario.onActivity { it.navigateFromDrawer(R.id.nav_route_gallery) }
+                compose.waitForPage(scenario, R.id.nav_route_gallery)
                 compose.scrollToText("搜索资料").assertIsDisplayed()
                 if (it == 0) scenario.recreate()
                 openMock()
             }
             scenario.onActivity { it.navigateFromDrawer(R.id.nav_route_gallery) }
+            compose.waitForPage(scenario, R.id.nav_route_gallery)
             scenario.onActivity { it.systemBackForUiTest() }
             compose.onNodeWithText("开始模拟").assertIsDisplayed()
             scenario.onActivity { assertEquals(R.id.nav_home, it.currentDestinationId) }
@@ -315,11 +318,11 @@ class UiDesignTest {
                         Triple(R.id.nav_runtime, "runtime", "打开开发者选项"),
                         Triple(R.id.nav_route_gallery, "library", "搜索资料"),
                         Triple(R.id.nav_gnss_mock, "satellites", "星图信息"))) {
-                        scenario.onActivity { it.findNavController(R.id.nav_host_fragment_content_main).navigate(destination) }
+                        compose.openPage(scenario, destination)
                         compose.scrollToText(marker).assertIsDisplayed()
                         capture("$name-$suffix")
                     }
-                    scenario.onActivity { it.findNavController(R.id.nav_host_fragment_content_main).navigate(R.id.nav_settings_location) }
+                    compose.openPage(scenario, R.id.nav_settings_location)
                     compose.scrollToText("地图提供方").performClick()
                     compose.onNode(hasText("地图服务") and SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsProperties.Heading))
                         .assertIsDisplayed()
@@ -385,10 +388,10 @@ class UiDesignTest {
         try {
             fontScale(1.3f)
             ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-                scenario.onActivity { it.findNavController(R.id.nav_host_fragment_content_main).navigate(R.id.nav_settings_location) }
+                compose.openPage(scenario, R.id.nav_settings_location)
                 compose.scrollToText("定位精度").assertIsDisplayed()
                 capture("settings-large-text")
-                scenario.onActivity { it.findNavController(R.id.nav_host_fragment_content_main).navigate(R.id.nav_route_gallery) }
+                compose.openPage(scenario, R.id.nav_route_gallery)
                 compose.scrollToText("更多").assertIsDisplayed()
                 capture("library-large-text")
                 scenario.onActivity { it.requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE }

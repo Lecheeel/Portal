@@ -34,6 +34,10 @@ internal fun MainActivity.systemBackForUiTest() {
 internal fun ComposeTestRule.openPage(scenario: ActivityScenario<MainActivity>, destination: Int) {
     waitForIdle()
     scenario.onActivity { it.findNavController(R.id.nav_host_fragment_content_main).navigate(destination) }
+    waitForPage(scenario, destination)
+}
+
+internal fun ComposeTestRule.waitForPage(scenario: ActivityScenario<MainActivity>, destination: Int) {
     // Compose idleness alone does not await Fragment's seekable View transitions.
     waitUntil(5_000) {
         var ready = false
@@ -70,8 +74,7 @@ internal fun ComposeTestRule.openPage(scenario: ActivityScenario<MainActivity>, 
 internal fun ComposeTestRule.scrollTo(matcher: SemanticsMatcher): SemanticsNodeInteraction {
     val scrollable = hasScrollToNodeAction()
     waitUntil(5_000) {
-        // Fragment transitions can temporarily expose both the outgoing and incoming lists.
-        runCatching { onAllNodes(scrollable).fetchSemanticsNodes().size == 1 }.getOrDefault(false)
+        runCatching { onAllNodes(scrollable).fetchSemanticsNodes().isNotEmpty() }.getOrDefault(false)
     }
     onNode(scrollable).performScrollToNode(matcher)
     return onNode(matcher)

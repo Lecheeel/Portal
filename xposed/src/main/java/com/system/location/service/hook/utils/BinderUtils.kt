@@ -82,6 +82,18 @@ object BinderUtils {
             }
     }
 
+    internal fun isVerifiedSystemPackage(packageName: String, uid: Int): Boolean {
+        if (!isSystemPackages(packageName)) return false
+        return runCatching {
+            val pm = getSystemContext()?.packageManager ?: return false
+            if (pm.getPackagesForUid(uid)?.contains(packageName) != true) return false
+            // The system context resolves user 0. App IDs are shared by an installed package across users.
+            val info = pm.getApplicationInfo(packageName, 0)
+            info.uid % 100000 == uid % 100000 &&
+                info.flags and (ApplicationInfo.FLAG_SYSTEM or ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) != 0
+        }.getOrDefault(false)
+    }
+
     internal fun isCoreUid(uid: Int): Boolean = uid < 0 || uid % 100000 < 10000
 
     internal fun systemCallForPackages(uid: Int, packages: Collection<String>?): Boolean =

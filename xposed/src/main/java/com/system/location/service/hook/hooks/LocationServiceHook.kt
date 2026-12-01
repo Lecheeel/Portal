@@ -686,43 +686,14 @@ internal object LocationServiceHook : BaseLocationHook() {
             return
         }
         classListener.onceHookAllMethod(
-                    "onLocationChanged",
-                    XposedInterface.Hooker intercept34@{ chain ->
-                        val args = chain.args.toTypedArray()
-
-                        if (args.isEmpty()) return@intercept34 chain.proceed(args)
-                        if (!FakeLoc.enable) return@intercept34 chain.proceed(args)
-                        // Synthetic delivery invokes the original method directly, so a callback
-                        // that reaches this hook is a real provider update. Drop it for every
-                        // listener we own; otherwise the app sees two callbacks per epoch.
-                        if (listeners.contains(chain.thisObject)) return@intercept34 null
-                        val context = ProviderView.capture()
-
-                        when (args[0]) {
-                            is Location -> {
-                                val location =
-                                    args[0] as? Location
-                                        ?: run {
-                                            return@intercept34 null
-                                        }
-                                args[0] = injectLocation(location, context = context)
-                            }
-
-                            is List<*> -> {
-                                val locations = args[0] as List<*>
-                                if (locations.any { it !is Location }) return@intercept34 chain.proceed(args)
-                                args[0] = injectLocationBatch(locations.map { it as Location }, context)
-                            }
-                            else -> Logger.error("onLocationChanged args is not `Location`")
-                        }
-
-                        if (context.state.configuration.debugLog) {
-                            Logger.debug("${chain.executable}: injected! ${args[0]}")
-                        }
-
-                        chain.proceed(args)
-                    },
-                )
+            "onLocationChanged",
+            XposedInterface.Hooker { chain ->
+                // Synthetic delivery invokes the original method directly. Preserve the
+                // framework's permission-filtered result for every callback it still owns.
+                if (FakeLoc.enable && chain.args.isNotEmpty() && listeners.contains(chain.thisObject)) null
+                else chain.proceed()
+            },
+        )
     }
 
     private fun addLocationListenerInner(provider: String, listener: IInterface) {
@@ -745,8 +716,6 @@ internal object LocationServiceHook : BaseLocationHook() {
             Reflection.callMethod(service, "hasProvider", provider) as? Boolean
         }.getOrNull() ?: (provider in known)
     }
-
-    internal fun isCoarse(listener: IInterface): Boolean = listeners.isCoarse(listener)
 
     private fun removeLocationListenerInner(listener: IInterface) {
         listeners.unregister(listener)
@@ -826,5 +795,4 @@ internal object LocationServiceHook : BaseLocationHook() {
     private fun handleInstruction(command: String, rely: Bundle): Boolean {
         return RemoteCommandHandler.handleInstruction(command, rely)
     }
-
 }

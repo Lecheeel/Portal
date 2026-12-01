@@ -5,7 +5,6 @@ import android.os.IInterface
 import android.os.RemoteException
 import com.system.location.service.hook.runtime.CallbackSubscription
 import com.system.location.service.hook.utils.BinderUtils
-import com.system.location.service.hook.utils.LocationCallerGuard
 
 /** One Binder/death recipient per transport, with distinct provider subscriptions beneath it. */
 internal class LocationCallbackRegistry(
@@ -13,13 +12,12 @@ internal class LocationCallbackRegistry(
     private val removed: (IBinder) -> Unit = {},
 ) {
     private class Entry(val listener: IInterface, val uid: Int, val death: IBinder.DeathRecipient,
-        val token: Any, val coarse: Boolean, val providers: MutableSet<String> = linkedSetOf())
+        val token: Any, val providers: MutableSet<String> = linkedSetOf())
     private val entries = LinkedHashMap<IBinder, Entry>()
 
     @Synchronized
     fun register(provider: String, listener: IInterface,
-        callerUid: Int = runCatching { BinderUtils.getCallerUid() }.getOrDefault(-1),
-        coarse: Boolean = LocationCallerGuard.isCoarse()): Boolean {
+        callerUid: Int = runCatching { BinderUtils.getCallerUid() }.getOrDefault(-1)): Boolean {
         val binder = listener.asBinder()
         if (!binder.isBinderAlive) {
             unregisterBinder(binder)
@@ -29,7 +27,7 @@ internal class LocationCallbackRegistry(
         val token = Any()
         // Implement the original zero-argument callback; newer Binder APIs delegate to it too.
         val death = IBinder.DeathRecipient { unregisterBinder(binder, token) }
-        val entry = Entry(listener, callerUid, death, token, coarse).apply { providers += provider }
+        val entry = Entry(listener, callerUid, death, token).apply { providers += provider }
         entries[binder] = entry
         try {
             binder.linkToDeath(death, 0)
@@ -70,7 +68,7 @@ internal class LocationCallbackRegistry(
         if (!binder.isBinderAlive || entries.containsKey(binder)) return false
         val token = Any()
         val death = IBinder.DeathRecipient { unregisterBinder(binder, token) }
-        val entry = Entry(subscription.listener, subscription.uid, death, token, coarse = false).apply {
+        val entry = Entry(subscription.listener, subscription.uid, death, token).apply {
             providers += subscription.providers
         }
         entries[binder] = entry
@@ -91,9 +89,6 @@ internal class LocationCallbackRegistry(
         try { runCatching { binder.unlinkToDeath(entry.death, 0) } }
         finally { removed(binder) }
     }
-
-    @Synchronized
-    fun isCoarse(listener: IInterface): Boolean = entries[listener.asBinder()]?.coarse == true
 
     @Synchronized
     fun listeners(): List<Pair<String, IInterface>> {

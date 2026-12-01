@@ -21,3 +21,19 @@ plugins {
     alias(libs.plugins.jetbrains.kotlin.serialization) apply false
     alias(libs.plugins.jetbrains.kotlin.compose) apply false
 }
+
+subprojects {
+    configurations.configureEach {
+        if (name.startsWith("unified-test-platform-")) {
+            // AGP resolves each Android test tool on a separate host classpath.
+            dependencyConstraints.addAll(listOf(
+                "com.google.guava:guava:33.7.2-jre",
+                "org.apache.commons:commons-lang3:3.18.0",
+                "org.apache.httpcomponents:httpclient:4.5.14",
+                "org.bouncycastle:bcpkix-jdk18on:1.86",
+                "org.bouncycastle:bcprov-jdk18on:1.86",
+                "org.bouncycastle:bcutil-jdk18on:1.86",
+            ).map { project.dependencies.constraints.create(it) })
+        }
+    }
+}

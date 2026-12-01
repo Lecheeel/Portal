@@ -24,6 +24,35 @@ dependencyResolutionManagement {
         maven (url = "https://dl.bintray.com/kotlin/kotlin-eap" )
         maven (url = "https://jitpack.io" )
     }
+    components {
+        withModule("com.android.tools.lint:lint-gradle") {
+            allVariants {
+                withDependencyConstraints {
+                    add("com.google.guava:guava:33.7.2-jre")
+                    add("org.apache.commons:commons-lang3:3.18.0")
+                    add("org.apache.httpcomponents:httpclient:4.5.14")
+                    add("org.bouncycastle:bcpkix-jdk18on:1.86")
+                    add("org.bouncycastle:bcprov-jdk18on:1.86")
+                    add("org.bouncycastle:bcutil-jdk18on:1.86")
+                }
+            }
+        }
+        // These two Android test tools bring in different gRPC/Netty versions.
+        val nettyModules = listOf(
+            "buffer", "codec", "codec-http", "codec-http2", "codec-socks", "common",
+            "handler", "handler-proxy", "resolver", "transport", "transport-native-unix-common",
+        )
+        for (tool in listOf("com.google.testing.platform:core", "com.android.tools.emulator:proto")) {
+            withModule(tool) {
+                allVariants {
+                    withDependencyConstraints {
+                        for (module in nettyModules) add("io.netty:netty-$module:4.1.137.Final")
+                        add("com.google.guava:guava:33.7.2-jre")
+                    }
+                }
+            }
+        }
+    }
 }
 
 buildscript {

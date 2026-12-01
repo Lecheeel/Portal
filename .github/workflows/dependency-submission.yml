@@ -36,7 +36,7 @@ jobs:
           packages: platform-tools
           log-accepted-android-sdk-licenses: false
       - name: Install Android toolchain
-        run: sdkmanager 'platforms;android-37.0' 'build-tools;37.0.0' 'ndk;30.0.16248370' 'cmake;4.1.2'
+        run: sdkmanager 'platforms;android-37.0' 'platforms;android-37.1' 'build-tools;37.0.0' 'ndk;30.0.16248370' 'cmake;4.1.2'
       - name: Make Gradle wrapper executable
         run: chmod +x ./gradlew
       - name: Generate and submit dependency graph

@@ -14,6 +14,24 @@ updates:
       kotlin:
         patterns:
           - "org.jetbrains.kotlin*"
+      android-build-toolchain:
+        patterns:
+          - "gradle-wrapper"
+          - "com.android.application"
+          - "com.android.library"
+          - "com.android.tools.build:gradle"
+        update-types:
+          - minor
+          - patch
+      robolectric:
+        patterns:
+          - "org.robolectric:*"
+        update-types:
+          - minor
+          - patch
+      compose-bom:
+        patterns:
+          - "androidx.compose:compose-bom"
       gradle-minor-and-patch:
         patterns:
           - "*"

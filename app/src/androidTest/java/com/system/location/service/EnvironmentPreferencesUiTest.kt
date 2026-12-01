@@ -84,10 +84,16 @@ class EnvironmentPreferencesUiTest {
                 compose.onNodeWithText("设置为回放环境").performClick()
                 compose.waitUntil(5_000) { context.environmentSourceMode == "REPLAY" }
                 compose.waitForPage(scenario, R.id.nav_mock)
-                compose.scrollToText(context.getString(R.string.environment_source_value, "已保存环境回放")).assertIsDisplayed()
+                val settings = hasTestTag("environment-settings")
+                fun assertSettingDisplayed(label: String) {
+                    val item = hasText(label) and hasAnyAncestor(settings)
+                    compose.onNode(settings).performScrollToNode(item)
+                    compose.onNode(item).assertIsDisplayed()
+                }
+                assertSettingDisplayed(context.getString(R.string.environment_source_value, "已保存环境回放"))
                 assertEquals(profile, EnvironmentProfileCodec.decode(context.environmentReplayJson))
                 scenario.onActivity { it.environmentApCount = 7 }
-                compose.scrollToText(context.getString(R.string.environment_ap_value, 7)).assertIsDisplayed()
+                assertSettingDisplayed(context.getString(R.string.environment_ap_value, 7))
             }
         } finally {
             context.environmentSourceMode = source

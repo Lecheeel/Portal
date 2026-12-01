@@ -8,8 +8,16 @@ import java.util.concurrent.TimeUnit
 
 /** Explicit experimental path; never changes SELinux policy or grants world write access. */
 object NativeLibraryInstaller {
-    const val DESTINATION = "/data/local/ext-lib/liblocationext.so"
+    private const val DIRECTORY = "/data/local/ext-lib"
+    const val DESTINATION = "$DIRECTORY/liblocationext.so"
     private const val ASSET = "liblocationext.bin"
+    private val checkParentDirectory = """
+        test ! -L /data/local
+        case "${'$'}(stat -c '%u:%a' /data/local)" in
+            0:[0-7][0145][0145]) ;;
+            *) exit 1 ;;
+        esac
+    """.trimIndent()
     private val KEY = byteArrayOf(
         0xA7.toByte(), 0x3C, 0x91.toByte(), 0x5E,
         0xD2.toByte(), 0x44, 0xBB.toByte(), 0x6F,
@@ -43,17 +51,30 @@ object NativeLibraryInstaller {
             return BackendResult.Failure("NATIVE_LIBRARY", "APK 中未找到 Native 库", "检查安装包 ABI")
         }
         fun quote(path: String) = "'" + path.replace("'", "'\\''") + "'"
-        val directory = "/data/local/ext-lib"
-        val temporary = "$DESTINATION.tmp"
-        // Only root and system_server (gid 1000) need access; target apps must not read the
-        // payload, and /data/local/tmp must never retain a copy.
-        val script = "umask 077 && test ! -L ${quote(directory)} && test ! -L ${quote(temporary)} && " +
-            "mkdir -p ${quote(directory)} && chmod 0710 ${quote(directory)} && " +
-            "chown 0:1000 ${quote(directory)} && " +
-            "cp ${quote(source.absolutePath)} ${quote(temporary)} && chmod 0650 ${quote(temporary)} && " +
-            "chown 0:1000 ${quote(temporary)} && " +
-            "chcon u:object_r:system_file:s0 ${quote(temporary)} 2>/dev/null || true; " +
-            "mv -f ${quote(temporary)} ${quote(DESTINATION)}"
+        // Stage the payload inside the root-owned directory and publish it after metadata is set.
+        val script = """
+            set -e
+            $checkParentDirectory
+            umask 077
+            test ! -L '$DIRECTORY'
+            if [ ! -e '$DIRECTORY' ]; then
+                mkdir -m 0700 '$DIRECTORY'
+            fi
+            test -d '$DIRECTORY'
+            case "${'$'}(stat -c '%u:%g:%a' '$DIRECTORY')" in
+                0:*:700|0:1000:710) ;;
+                *) exit 1 ;;
+            esac
+            chown 0:1000 '$DIRECTORY'
+            chmod 0710 '$DIRECTORY'
+            temporary=${'$'}(mktemp '$DIRECTORY/.liblocationext.XXXXXXXX')
+            trap 'rm -f "${'$'}temporary"' EXIT
+            cp ${quote(source.absolutePath)} "${'$'}temporary"
+            chown 0:1000 "${'$'}temporary"
+            chmod 0650 "${'$'}temporary"
+            chcon u:object_r:system_file:s0 "${'$'}temporary" 2>/dev/null || true
+            mv -fT "${'$'}temporary" '$DESTINATION'
+        """.trimIndent()
         return try {
             val process = ProcessBuilder("su", "-c", script).redirectErrorStream(true).start()
             try {
@@ -70,9 +91,19 @@ object NativeLibraryInstaller {
 
     /** Remove the named copy after System.load; the mapping remains valid but the file is gone. */
     fun removeInstalled(): Boolean = runCatching {
-        val process = ProcessBuilder(
-            "su", "-c", "rm -f '$DESTINATION'; rmdir '/data/local/ext-lib' 2>/dev/null || true",
-        ).redirectErrorStream(true).start()
+        val script = """
+            set -e
+            $checkParentDirectory
+            test ! -L '$DIRECTORY'
+            if [ ! -e '$DIRECTORY' ]; then
+                exit 0
+            fi
+            test -d '$DIRECTORY'
+            test "${'$'}(stat -c '%u:%g:%a' '$DIRECTORY')" = 0:1000:710
+            rm -f '$DESTINATION'
+            rmdir '$DIRECTORY' 2>/dev/null || true
+        """.trimIndent()
+        val process = ProcessBuilder("su", "-c", script).redirectErrorStream(true).start()
         process.waitFor(10, TimeUnit.SECONDS) && process.exitValue() == 0
     }.getOrDefault(false)
 }

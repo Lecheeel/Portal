@@ -30,12 +30,6 @@ import com.system.location.service.service.MockServiceHelper
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
 import java.io.OutputStream
-import java.net.InetSocketAddress
-import java.net.NetworkInterface
-import java.net.ServerSocket
-import java.net.Socket
-import java.util.Collections
-import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -47,68 +41,54 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 
-/**
- * P8 debug-only HTTP control surface. It is compiled into all variants for now, but only starts
- * when [BuildConfig.DEBUG] is true; the release entry point never calls [start].
- *
- * No auth: intended for a trusted lab LAN / adb-forwarded port only.
- */
+/** Debug-only HTTP control over an ADB-forwarded local socket. */
 object DebugHttpServer {
-    const val PORT = 8765
     private const val TAG = "PortalDebug"
+    private const val ROOT_UID = 0
+    private const val SHELL_UID = 2000
+    private val loopbackHost = Regex("""(?:localhost|127\.0\.0\.1|\[::1])(?::[0-9]{1,5})?""", RegexOption.IGNORE_CASE)
     private val json = Json { prettyPrint = true }
-    @Volatile private var server: ServerSocket? = null
     @Volatile private var localServer: LocalServerSocket? = null
     @Volatile private var context: Context? = null
 
+    @Synchronized
     fun start(appContext: Context) {
-        if (!BuildConfig.DEBUG) return
-        if (server != null || localServer != null) return
+        if (!BuildConfig.DEBUG || localServer != null) return
+        val server = runCatching { LocalServerSocket("portal-debug") }.getOrElse {
+            Log.e(TAG, "could not start local debug server", it)
+            return
+        }
+        localServer = server
         context = appContext.applicationContext
+        Log.i(TAG, "debug server available through adb forward tcp:18765 localabstract:portal-debug")
         Thread({
             try {
-                val socket = ServerSocket()
-                socket.reuseAddress = true
-                socket.bind(InetSocketAddress("0.0.0.0", PORT))
-                server = socket
-                Log.i(TAG, "debug server http://${localIp()}:$PORT (adb forward tcp:18765 localabstract:portal-debug)")
-                while (!socket.isClosed) {
-                    val client = socket.accept()
-                    Log.d(TAG, "accepted ${client.remoteSocketAddress}")
-                    Thread({ handle(client) }, "portal-debug-client").apply { isDaemon = true }.start()
-                }
-            } catch (error: Throwable) {
-                Log.e(TAG, "debug server stopped: ${error.message}", error)
-            } finally {
-                server = null
-            }
-        }, "portal-debug").apply { isDaemon = true }.start()
-        Thread({
-            try {
-                val local = LocalServerSocket("portal-debug")
-                localServer = local
-                while (true) {
-                    val client = local.accept()
+                while (localServer === server) {
+                    val client = server.accept()
+                    // Linux supplies the peer UID. Check it before reading any HTTP data.
+                    val uid = runCatching { client.peerCredentials.uid }.getOrNull()
+                    if (uid != ROOT_UID && uid != SHELL_UID) {
+                        runCatching { client.close() }
+                        continue
+                    }
                     Thread({ client.use { handleStreams(it.inputStream, it.outputStream) } }, "portal-debug-local-client")
                         .apply { isDaemon = true }.start()
                 }
-            } catch (error: Throwable) {
-                Log.e(TAG, "local debug server stopped: ${error.message}", error)
+            } catch (error: Exception) {
+                if (localServer === server) Log.e(TAG, "local debug server stopped", error)
             } finally {
-                localServer = null
+                synchronized(this) {
+                    if (localServer === server) stop()
+                }
             }
         }, "portal-debug-local").apply { isDaemon = true }.start()
     }
 
+    @Synchronized
     fun stop() {
-        runCatching { server?.close() }
-        runCatching { localServer?.close() }
-        server = null
+        val server = localServer
         localServer = null
-    }
-
-    private fun handle(socket: Socket) {
-        socket.use { client -> handleStreams(client.getInputStream(), client.getOutputStream()) }
+        runCatching { server?.close() }
     }
 
     private fun handleStreams(input: InputStream, output: OutputStream) {
@@ -137,8 +117,6 @@ object DebugHttpServer {
         request.method == "POST" && request.path == "/scenario/stop" -> stopScenario()
         request.method == "POST" && request.path == "/config" -> config(request.body)
         request.method == "POST" && request.path == "/hot_reload" -> hotReload()
-        request.method == "POST" && request.path == "/shell" -> shell(request.body)
-        request.method == "OPTIONS" -> 204 to ""
         else -> 404 to """{"ok":false,"error":"not found"}"""
     }
 
@@ -149,7 +127,7 @@ object DebugHttpServer {
                 "GET /status", "GET /logs?since=0&limit=200",
                 "POST /location {lat,lon,speed?,altitude?,accuracy?}",
                 "POST /scenario/start {lat,lon}", "POST /scenario/stop",
-                "POST /config {key:value}", "POST /shell {cmd}",
+                "POST /config {key:value}",
             ).forEach { add(JsonPrimitive(it)) }
         })
     })
@@ -377,34 +355,8 @@ object DebugHttpServer {
         }.toString()
     }
 
-    private fun shell(body: String): Pair<Int, String> {        val command = parseObject(body)["cmd"]?.jsonPrimitive?.content
-            ?: return 400 to """{"ok":false,"error":"cmd required"}"""
-        if (command.isBlank()) return 400 to """{"ok":false,"error":"empty cmd"}"""
-        val process = runCatching {
-            ProcessBuilder("su", "-c", command).redirectErrorStream(true).start()
-        }.getOrElse { return 500 to """{"ok":false,"error":"${escape(it.message ?: "spawn failed")}"}""" }
-        val finished = process.waitFor(30, TimeUnit.SECONDS)
-        if (!finished) {
-            process.destroyForcibly()
-            return 504 to """{"ok":false,"error":"timeout"}"""
-        }
-        val output = process.inputStream.bufferedReader().readText().take(65_536)
-        return 200 to buildJsonObject {
-            put("ok", process.exitValue() == 0)
-            put("exit", process.exitValue())
-            put("output", output)
-        }.toString()
-    }
-
     private fun parseObject(body: String): Map<String, kotlinx.serialization.json.JsonElement> =
         runCatching { json.parseToJsonElement(body).jsonObject }.getOrElse { return emptyMap() }
-
-    private fun localIp(): String {
-        val candidates = Collections.list(NetworkInterface.getNetworkInterfaces())
-            .flatMap { Collections.list(it.inetAddresses) }
-            .filter { !it.isLoopbackAddress && it.isSiteLocalAddress }
-        return candidates.firstOrNull()?.hostAddress ?: "127.0.0.1"
-    }
 
     private fun readRequest(input: InputStream): Request? {
         val header = ByteArrayOutputStream()
@@ -429,6 +381,12 @@ object DebugHttpServer {
             val index = line.indexOf(':')
             if (index <= 0) null else line.substring(0, index).trim().lowercase() to line.substring(index + 1).trim()
         }.toMap()
+        // A host browser can reach an ADB-forwarded port. Keep it restricted to local HTTP clients.
+        if ("origin" in headers || headers["host"]?.matches(loopbackHost) != true) return null
+        if (first[0] == "POST") {
+            val contentType = headers["content-type"]?.substringBefore(';')?.trim()
+            if (!contentType.equals("application/json", ignoreCase = true)) return null
+        }
         val length = headers["content-length"]?.toIntOrNull() ?: 0
         if (length < 0 || length > 1024 * 1024) error("body too large")
         val body = ByteArray(length)
@@ -449,13 +407,14 @@ object DebugHttpServer {
     private fun writeResponse(output: OutputStream, code: Int, body: String) {
         val bytes = body.toByteArray(Charsets.UTF_8)
         val reason = when (code) {
-            200 -> "OK"; 204 -> "No Content"; 400 -> "Bad Request"; 404 -> "Not Found"
-            500 -> "Internal Server Error"; 504 -> "Gateway Timeout"; else -> "OK"
+            200 -> "OK"
+            400 -> "Bad Request"
+            404 -> "Not Found"
+            500 -> "Internal Server Error"
+            else -> "OK"
         }
         val head = "HTTP/1.1 $code $reason\r\n" +
             "Content-Type: application/json; charset=utf-8\r\n" +
-            "Access-Control-Allow-Origin: *\r\n" +
-            "Access-Control-Allow-Headers: content-type\r\n" +
             "Content-Length: ${bytes.size}\r\nConnection: close\r\n\r\n"
         output.write(head.toByteArray(Charsets.UTF_8))
         if (bytes.isNotEmpty()) output.write(bytes)

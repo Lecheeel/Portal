@@ -43,6 +43,7 @@ import androidx.compose.ui.platform.ComposeView
 import com.system.location.service.ui.navigation.setPortalPageContent
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.Fragment
@@ -466,6 +467,7 @@ private fun EnvironmentScreen(
 
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         LazyColumn(
+            modifier = Modifier.testTag("environment-settings"),
             contentPadding = PaddingValues(20.dp, 24.dp, 20.dp, 32.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {

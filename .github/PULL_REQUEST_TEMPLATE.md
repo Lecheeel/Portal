@@ -31,7 +31,7 @@ For runtime changes, record results separately for each affected mode: Standard 
 | --- | --- | --- |
 | | | |
 
-## Compatibility, risks, and rollback（兼容性、风险与回退）
+## Compatibility, risks（兼容性、风险）
 
 <!-- Describe compatibility risks, mitigation, and how to roll back. Where relevant, cover upgrade and downgrade behavior, configuration or data migrations, IPC, permissions, Xposed scopes, and default settings for experimental features.
 说明兼容性风险、缓解措施和回退方式。按需涵盖升级与降级行为、配置或数据迁移、IPC、权限、Xposed 作用域，以及实验功能的默认设置。 -->

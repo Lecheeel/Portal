@@ -40,5 +40,6 @@ For runtime changes, record results separately for each affected mode: Standard 
 
 - [ ] I reviewed the diff and confirmed that every changed file serves the stated purpose.（已自查差异，确认所有变更文件均与本 PR 的目标相关。）
 - [ ] I updated the applicable tests and documentation.（已按需更新相关测试与文档。）
+- [ ] I confirm that this PR contains no implementation copied from GPL-licensed projects or projects without a license.（确认本 PR 未复制任何采用 GPL 许可证或未声明许可证的项目的实现。）
 - [ ] I confirmed license compatibility and preserved the required notices for any incorporated third-party material.（已确认引入的第三方材料与项目许可证兼容，并保留必要的声明。）
 - [ ] I removed sensitive information from the attached evidence.（已对所附验证材料中的敏感信息脱敏。）

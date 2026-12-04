@@ -1,0 +1,18 @@
+<resources>
+    <string name="settings_battery_group">バッテリー読み取り</string>
+    <string name="settings_battery_enabled">アプリに報告する残量をシミュレート</string>
+    <string name="settings_battery_enabled_summary">BatteryManager の容量読み取りのみを変更します。バッテリー通知とステータスバーは変更しません。</string>
+    <string name="settings_battery_level">報告する残量</string>
+    <string name="settings_battery_level_value">%1$d%%</string>
+    <string name="settings_battery_targets">対象アプリ</string>
+    <string name="settings_battery_targets_count">%1$d 個のアプリを選択</string>
+    <string name="settings_battery_scope">Xposed スコープを申請</string>
+    <string name="settings_battery_scope_summary">フレームワークで対象アプリを許可し、許可後に再起動してください。</string>
+    <string name="settings_scope_empty">先に対象アプリを選択してください。</string>
+    <string name="settings_scope_approved">%1$d 個のアプリが許可されました。Portal を読み込むため再起動してください。</string>
+    <string name="settings_scope_partial">%1$d 個が許可され、%2$d 個は未許可です。フレームワークの確認後、許可したアプリを再起動してください。</string>
+    <string name="settings_scope_failed">Xposed スコープを申請できませんでした：%1$s</string>
+    <string name="settings_sensor_scope_title">センサー対象の許可</string>
+    <string name="settings_sensor_scope_action">センサー対象スコープを申請</string>
+    <string name="settings_app_scope_note">Xposed Hook はフレームワークで許可されたアプリでのみ動作します。この画面のアプリ別ルールはフレームワークのスコープを自動許可しません。</string>
+</resources>

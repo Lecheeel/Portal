@@ -18,8 +18,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.system.location.service.R
 import com.system.location.service.core.backend.BackendType
 import com.system.location.service.core.runtime.RouteEndPosition
 import com.system.location.service.designsystem.components.PortalActionRow
@@ -27,6 +29,9 @@ import com.system.location.service.designsystem.components.PortalSettingGroup
 import com.system.location.service.designsystem.components.PortalSwitchRow
 import com.system.location.service.ext.accuracy
 import com.system.location.service.ext.altitude
+import com.system.location.service.ext.batterySimulationEnabled
+import com.system.location.service.ext.batterySimulationLevel
+import com.system.location.service.ext.batteryTargetPackages
 import com.system.location.service.ext.antiDetectEnabled
 import com.system.location.service.ext.carrierIdentityEnabled
 import com.system.location.service.ext.debug
@@ -102,6 +107,9 @@ private data class SettingsValues(
     val crashReporting: Boolean,
     val crashReportingEnabled: Boolean,
     val crashReportingPendingRestart: Boolean,
+    val batterySimulationEnabled: Boolean,
+    val batterySimulationLevel: Int,
+    val batteryTargets: Set<String>,
 )
 
 @Composable
@@ -118,6 +126,10 @@ internal fun SettingsScreen(
     onEditReportInterval: () -> Unit,
     onEditSpeed: () -> Unit,
     onEditSatelliteCount: () -> Unit,
+    onEditBatteryLevel: () -> Unit,
+    onBatteryTargets: () -> Unit,
+    onRequestBatteryScope: () -> Unit,
+    onRequestSensorScope: () -> Unit,
     onRouteEndPosition: () -> Unit,
     onAppRouting: () -> Unit,
     onSensorTargets: () -> Unit,
@@ -166,10 +178,14 @@ internal fun SettingsScreen(
             crashReporting = SdkPrivacy.crashReportingRequested,
             crashReportingEnabled = SdkPrivacy.crashReportingEnabled,
             crashReportingPendingRestart = SdkPrivacy.crashReportingPendingRestart,
+            batterySimulationEnabled = context.batterySimulationEnabled,
+            batterySimulationLevel = context.batterySimulationLevel,
+            batteryTargets = context.batteryTargetPackages,
         )
     }
     val runtime by ScenarioRuntime.state.collectAsStateWithLifecycle()
     val backend = runtime.backend
+    val xposedEnabled = backend == BackendType.XPOSED
     val sensorTargets = remember(context, revision, preferencesRevision) { context.sensorTargetPackages }
     val routingSummary by produceState("正在读取应用规则" to "正在读取应用规则", preferencesRevision, category) {
         if (category == SettingsCategory.APPS) value = withContext(Dispatchers.IO) {
@@ -308,8 +324,26 @@ internal fun SettingsScreen(
                     }
                 }
                 if (category == SettingsCategory.APPS) {
+                    item(key = "app-scope-guidance") {
+                        Text(
+                            stringResource(R.string.settings_app_scope_note),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                     item(key = "sensors") {
                         SensorSettingsControls(sensorTargets, onSensorTargets, onEditSensorPackages)
+                    }
+                    item(key = "sensor-app-scope") {
+                        PortalSettingGroup(stringResource(R.string.settings_sensor_scope_title), 1) { _, rowModifier ->
+                            PortalActionRow(
+                                title = stringResource(R.string.settings_sensor_scope_action),
+                                subtitle = stringResource(R.string.settings_battery_scope_summary),
+                                onClick = onRequestSensorScope,
+                                enabled = xposedEnabled && sensorTargets.isNotEmpty(),
+                                modifier = rowModifier,
+                            )
+                        }
                     }
                 }
                 if (category == SettingsCategory.SYSTEM) {
@@ -336,6 +370,51 @@ internal fun SettingsScreen(
                                         title = "编辑运营商身份",
                                         subtitle = "双卡、国家/运营商、全局与分应用路由",
                                         onClick = onCarrierIdentity,
+                                        modifier = rowModifier,
+                                    )
+                                }
+                            }
+                            PortalSettingGroup(stringResource(R.string.settings_battery_group), 4) { index, rowModifier ->
+                                when (index) {
+                                    0 -> PortalSwitchRow(
+                                        title = stringResource(R.string.settings_battery_enabled),
+                                        subtitle = stringResource(R.string.settings_battery_enabled_summary),
+                                        status = APPLY_WHILE_RUNNING,
+                                        checked = values.batterySimulationEnabled,
+                                        onCheckedChange = if (xposedEnabled) {
+                                            { enabled ->
+                                                context.batterySimulationEnabled = enabled
+                                                refresh()
+                                                onConfigChanged()
+                                            }
+                                        } else null,
+                                        modifier = rowModifier,
+                                    )
+                                    1 -> PortalActionRow(
+                                        title = stringResource(R.string.settings_battery_level),
+                                        subtitle = stringResource(
+                                            R.string.settings_battery_level_value,
+                                            values.batterySimulationLevel,
+                                        ),
+                                        onClick = onEditBatteryLevel,
+                                        enabled = xposedEnabled,
+                                        modifier = rowModifier,
+                                    )
+                                    2 -> PortalActionRow(
+                                        title = stringResource(R.string.settings_battery_targets),
+                                        subtitle = stringResource(
+                                            R.string.settings_battery_targets_count,
+                                            values.batteryTargets.size,
+                                        ),
+                                        onClick = onBatteryTargets,
+                                        enabled = xposedEnabled,
+                                        modifier = rowModifier,
+                                    )
+                                    3 -> PortalActionRow(
+                                        title = stringResource(R.string.settings_battery_scope),
+                                        subtitle = stringResource(R.string.settings_battery_scope_summary),
+                                        onClick = onRequestBatteryScope,
+                                        enabled = xposedEnabled && values.batteryTargets.isNotEmpty(),
                                         modifier = rowModifier,
                                     )
                                 }

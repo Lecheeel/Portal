@@ -55,6 +55,7 @@ class AppSelectionFragment : Fragment() {
                                     Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0,
                                 ).map { it.activityInfo.applicationInfo }
                                     .filter { it.flags and ApplicationInfo.FLAG_SYSTEM == 0 }
+                                    .filter { it.packageName != appContext.packageName }
                                     .distinctBy { it.packageName }
                                     .map { SelectableApp(it.packageName, pm.getApplicationLabel(it).toString()) }
                                 val visible = installed.map { it.packageName }.toSet()
@@ -108,7 +109,7 @@ class AppSelectionFragment : Fragment() {
                             }
                         }
                         val limit = when (arguments.getString("purpose")) {
-                            "sensors" -> 128
+                            "sensors", "battery" -> 128
                             "carrier" -> com.system.location.service.core.carrier.CarrierIdentityConfig.MAX_ROUTES
                             else -> Int.MAX_VALUE
                         }

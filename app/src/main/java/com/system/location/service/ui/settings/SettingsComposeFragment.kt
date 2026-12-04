@@ -28,6 +28,8 @@ import com.system.location.service.core.runtime.RouteEndPosition
 import com.system.location.service.designsystem.theme.PortalTheme
 import com.system.location.service.ext.accuracy
 import com.system.location.service.ext.altitude
+import com.system.location.service.ext.batterySimulationLevel
+import com.system.location.service.ext.batteryTargetPackages
 import com.system.location.service.ext.minSatelliteCount
 import com.system.location.service.ext.reportDuration
 import com.system.location.service.ext.routeEndPosition
@@ -37,6 +39,7 @@ import com.system.location.service.ext.speed
 import com.system.location.service.maps.mapProvider
 import com.system.location.service.privacy.SdkPrivacy
 import com.system.location.service.runtime.ScenarioRuntime
+import com.system.location.service.runtime.XposedServiceBridge
 import com.system.location.service.ui.PortalDialog
 import com.system.location.service.ui.PortalDialogContent
 import com.system.location.service.ui.navigation.setPortalPageContent
@@ -65,6 +68,10 @@ class SettingsComposeFragment : Fragment() {
                 "sensors" -> {
                     if (selected.size > 128) { showToast("最多选择 128 个应用"); return@setFragmentResultListener }
                     context.sensorTargetPackages = selected
+                }
+                "battery" -> {
+                    if (selected.size > 128) { showToast("最多选择 128 个应用"); return@setFragmentResultListener }
+                    context.batteryTargetPackages = selected
                 }
                 "excluded", "point" -> {
                     val existing = runCatching {
@@ -105,6 +112,17 @@ class SettingsComposeFragment : Fragment() {
                     onEditReportInterval = { numberSetting = NumberSetting.INTERVAL },
                     onEditSpeed = { numberSetting = NumberSetting.SPEED },
                     onEditSatelliteCount = { numberSetting = NumberSetting.SATELLITES },
+                    onEditBatteryLevel = { numberSetting = NumberSetting.BATTERY_LEVEL },
+                    onBatteryTargets = {
+                        val context = requireContext()
+                        openAppSelection(
+                            "battery",
+                            getString(R.string.settings_battery_targets),
+                            context.batteryTargetPackages,
+                        )
+                    },
+                    onRequestBatteryScope = ::requestBatteryScope,
+                    onRequestSensorScope = ::requestSensorScope,
                     onRouteEndPosition = ::showRouteEndPosition,
                     onAppRouting = ::showAppRouting,
                     onSensorTargets = {
@@ -132,6 +150,7 @@ class SettingsComposeFragment : Fragment() {
                         NumberSetting.INTERVAL -> context.reportDuration.toString()
                         NumberSetting.SPEED -> context.speed.toString()
                         NumberSetting.SATELLITES -> context.minSatelliteCount.toString()
+                        NumberSetting.BATTERY_LEVEL -> context.batterySimulationLevel.toString()
                     }
                     NumberSettingDialog(setting, initial, onDismiss = { numberSetting = null },
                         onSave = { raw -> saveNumber(setting, raw) })
@@ -187,8 +206,42 @@ class SettingsComposeFragment : Fragment() {
                 refresh()
                 applyConfigNowWithToast()
             }
+            NumberSetting.BATTERY_LEVEL -> {
+                val value = raw.toIntOrNull() ?: error("电量不合法")
+                require(value in 0..100) { "电量需在 0–100 之间" }
+                context.batterySimulationLevel = value
+                refresh()
+                applyConfigNowWithToast()
+            }
         }
     }.exceptionOrNull()?.let { it.message ?: "输入不合法" }
+
+    private fun requestBatteryScope() = requestAppScope(requireContext().batteryTargetPackages)
+
+    private fun requestSensorScope() = requestAppScope(requireContext().sensorTargetPackages)
+
+    private fun requestAppScope(packages: Set<String>) {
+        if (packages.isEmpty()) {
+            showToast(getString(R.string.settings_scope_empty))
+            return
+        }
+        lifecycleScope.launch {
+            runCatching {
+                withContext(Dispatchers.IO) { XposedServiceBridge.requestAppScope(packages) }
+            }
+                .onSuccess { approved ->
+                    val remaining = packages - approved
+                    showToast(if (remaining.isEmpty()) {
+                        getString(R.string.settings_scope_approved, approved.size)
+                    } else {
+                        getString(R.string.settings_scope_partial, approved.size, remaining.size)
+                    })
+                }
+                .onFailure { error ->
+                    showToast(getString(R.string.settings_scope_failed, error.message ?: "unknown"))
+                }
+        }
+    }
 
     private fun showMapProvider() {
         val context = requireContext()

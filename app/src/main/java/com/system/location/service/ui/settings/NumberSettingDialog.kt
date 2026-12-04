@@ -24,6 +24,7 @@ internal enum class NumberSetting(val title: String, val unit: String, val range
     INTERVAL("设置上报间隔", "毫秒", "50–1000 毫秒，整数", false),
     SPEED("设置速度", "米/秒", "0–1000 米/秒"),
     SATELLITES("可见卫星下限", "颗", "0–128，整数；0 表示按所选模式和目标天空自动生成", false),
+    BATTERY_LEVEL("设置应用报告电量", "%", "0–100%，整数", false),
 }
 
 /** The draft belongs to this dialog; only an explicit successful save changes preferences. */

@@ -216,6 +216,28 @@ var Context.sensorTargetPackages: Set<String>
         sharedPrefs.edit { putString("sensorTargetPackages", validated.sorted().joinToString(",")) }
     }
 
+var Context.batterySimulationEnabled: Boolean
+    get() = sharedPrefs.getBoolean("batterySimulationEnabled", false)
+    set(value) = sharedPrefs.edit { putBoolean("batterySimulationEnabled", value) }
+
+var Context.batterySimulationLevel: Int
+    get() = sharedPrefs.getInt("batterySimulationLevel", 50).coerceIn(0, 100)
+    set(value) {
+        require(value in 0..100)
+        sharedPrefs.edit { putInt("batterySimulationLevel", value) }
+    }
+
+var Context.batteryTargetPackages: Set<String>
+    get() = runCatching {
+        com.system.location.service.core.sensors.SensorTargets.parse(
+            sharedPrefs.getString("batteryTargetPackages", "").orEmpty(),
+        )
+    }.getOrDefault(emptySet())
+    set(value) {
+        val validated = com.system.location.service.core.sensors.SensorTargets.parse(value.joinToString(","))
+        sharedPrefs.edit { putString("batteryTargetPackages", validated.sorted().joinToString(",")) }
+    }
+
 var Context.sensorCadenceScale: Double
     get() = sharedPrefs.getFloat("sensorCadenceScale", 1.0f).toDouble()
     set(value) = sharedPrefs.edit {

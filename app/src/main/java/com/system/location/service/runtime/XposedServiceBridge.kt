@@ -5,6 +5,9 @@ import io.github.libxposed.service.HookedTarget
 import io.github.libxposed.service.HotReloadResult
 import io.github.libxposed.service.XposedService
 import io.github.libxposed.service.XposedServiceHelper
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
@@ -44,6 +47,35 @@ object XposedServiceBridge : XposedServiceHelper.OnServiceListener {
 
     fun runningTargets(): List<HookedTarget> =
         service?.getRunningTargets() ?: emptyList()
+
+    /** Requests module scope only for user-selected application packages. */
+    suspend fun requestAppScope(packages: Set<String>): Set<String> {
+        val current = service ?: error("Xposed 管理器服务未连接")
+        val requested = packages.toList().distinct().sorted()
+        val alreadyApproved = current.scope.toSet().intersect(requested.toSet())
+        val missing = requested.filterNot(alreadyApproved::contains)
+        if (missing.isEmpty()) return alreadyApproved
+
+        return suspendCancellableCoroutine { continuation ->
+            runCatching {
+                current.requestScope(missing, object : XposedService.OnScopeEventListener {
+                    override fun onScopeRequestApproved(approved: List<String>) {
+                        if (continuation.isActive) {
+                            continuation.resume(alreadyApproved + approved.filter(missing::contains))
+                        }
+                    }
+
+                    override fun onScopeRequestFailed(message: String) {
+                        if (continuation.isActive) {
+                            continuation.resumeWithException(IllegalStateException(message))
+                        }
+                    }
+                })
+            }.onFailure { error ->
+                if (continuation.isActive) continuation.resumeWithException(error)
+            }
+        }
+    }
 
     fun hotReloadSystemServer(): String {
         val current = service ?: return "service not bound".also { lastResult = it }

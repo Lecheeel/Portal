@@ -1,7 +1,9 @@
 package com.system.location.service.ui.environment
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -483,6 +485,25 @@ private fun EnvironmentScreen(
             }
             item {
                 EnvironmentCreationActions(onCreate, onCapture, onImport, capture, onCancelCapture)
+            }
+            item(key = "guise-recommendation") {
+                PortalSettingGroup(stringResource(R.string.environment_guise_title), 1) { _, rowModifier ->
+                    PortalActionRow(
+                        title = stringResource(R.string.environment_guise_name),
+                        subtitle = stringResource(R.string.environment_guise_description),
+                        status = stringResource(R.string.environment_guise_action),
+                        onClick = {
+                            runCatching {
+                                context.startActivity(
+                                    Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/Lecheeel/Guise/releases")),
+                                )
+                            }.onFailure {
+                                Toast.makeText(context, R.string.environment_guise_open_failed, Toast.LENGTH_SHORT).show()
+                            }
+                        },
+                        modifier = rowModifier,
+                    )
+                }
             }
             item(key = "sim-environment") {
                 val enabled = context.sharedPrefs.getBoolean("carrierIdentityEnabled", false)

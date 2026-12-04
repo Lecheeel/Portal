@@ -123,6 +123,9 @@ class FakeLocation {
                 install("settings") { SettingsHook.hook(loader) }
             }
             com.system.location.service.hook.scope.HookScope.TARGET_APP -> {
+                install("application-battery") {
+                    com.system.location.service.hook.hooks.device.BatteryManagerHook.install(loader, identity.packageName)
+                }
                 install("application-carrier-identity") {
                     com.system.location.service.hook.hooks.telephony.CarrierClientHook.install(loader)
                 }

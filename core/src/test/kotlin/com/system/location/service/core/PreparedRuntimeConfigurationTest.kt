@@ -72,6 +72,30 @@ class PreparedRuntimeConfigurationTest {
         assertNull(cleared.configuration.carrierIdentity)
     }
 
+    @Test fun batterySimulationTargetsAndLevelUpdateAtomically() {
+        val configured = PreparedRuntimeConfiguration.prepare(mapOf(
+            "battery_simulation_enabled" to true,
+            "battery_simulation_level" to 23,
+            "battery_targets" to "com.example.first,com.example.second",
+        )).applyTo(initial)
+
+        assertTrue(configured.configuration.batterySimulationEnabled)
+        assertEquals(23, configured.configuration.batterySimulationLevel)
+        assertEquals(setOf("com.example.first", "com.example.second"), configured.configuration.batteryTargets)
+
+        val partial = PreparedRuntimeConfiguration.prepare(mapOf("battery_simulation_level" to 81)).applyTo(configured)
+        assertTrue(partial.configuration.batterySimulationEnabled)
+        assertEquals(81, partial.configuration.batterySimulationLevel)
+        assertEquals(configured.configuration.batteryTargets, partial.configuration.batteryTargets)
+
+        assertThrows(IllegalArgumentException::class.java) {
+            PreparedRuntimeConfiguration.prepare(mapOf("battery_simulation_level" to 101))
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            PreparedRuntimeConfiguration.prepare(mapOf("battery_targets" to "not a package"))
+        }
+    }
+
     @Test fun gnssPolicyUpdatesAtomicallyAndSurvivesRuntimeSerialization() {
         val changed = PreparedRuntimeConfiguration.prepare(mapOf("gnss_mode" to "AUTONOMOUS",
             "gnss_minimum_policy" to "GUARANTEE_QUANTITY", "gnss_environment" to "INDOOR",

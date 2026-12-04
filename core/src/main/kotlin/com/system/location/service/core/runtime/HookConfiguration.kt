@@ -31,6 +31,9 @@ data class HookConfiguration(
     /** Master switch for SIM/operator identity; saved profiles are retained while this is off. */
     val carrierIdentityEnabled: Boolean = false,
     val carrierIdentity: CarrierIdentityConfig? = null,
+    val batterySimulationEnabled: Boolean = false,
+    val batterySimulationLevel: Int = 50,
+    val batteryTargets: Set<String> = emptySet(),
     /** Experimental native path rewriting; default off and only applied to explicit targets. */
     val antiDetectEnabled: Boolean = false,
     /** Experimental global stack-frame filtering; default off, changes observable stack length. */
@@ -67,6 +70,8 @@ data class HookConfiguration(
         require(minimumSatellites in 0..GnssFrame.MAX_SATELLITES)
         require(reportIntervalMs in 50..1000)
         require(sensorCadenceScale in 0.5..2.0 && sensorVariation in 0.0..0.5)
+        require(batterySimulationLevel in 0..100)
         com.system.location.service.core.sensors.SensorTargets.validate(sensorTargets)
+        com.system.location.service.core.sensors.SensorTargets.validate(batteryTargets)
     }
 }

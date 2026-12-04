@@ -30,6 +30,7 @@ class PreparedRuntimeConfiguration private constructor(
     private val environment: EnvironmentProfile?,
     private val navigation: RinexNavigationResource?,
     private val carrierIdentity: CarrierIdentityConfig?,
+    private val batteryTargets: Set<String>?,
 ) {
     @Suppress("UNCHECKED_CAST")
     private fun <T> value(key: String, fallback: T): T =
@@ -56,6 +57,9 @@ class PreparedRuntimeConfiguration private constructor(
             hideMock = value("hide_mock", old.hideMock),
             carrierIdentityEnabled = value("carrier_identity_enabled", old.carrierIdentityEnabled),
             carrierIdentity = if ("carrier_identity_json" in values) carrierIdentity else old.carrierIdentity,
+            batterySimulationEnabled = value("battery_simulation_enabled", old.batterySimulationEnabled),
+            batterySimulationLevel = value("battery_simulation_level", old.batterySimulationLevel),
+            batteryTargets = batteryTargets ?: old.batteryTargets,
             antiDetectEnabled = value("experimental_anti_detect", old.antiDetectEnabled),
             stackTraceCleanEnabled = value("experimental_stack_trace", old.stackTraceCleanEnabled),
             stackTraceReplaceEnabled = value("experimental_stack_trace_replace", old.stackTraceReplaceEnabled),
@@ -154,11 +158,15 @@ class PreparedRuntimeConfiguration private constructor(
             val carrierIdentity = (values["carrier_identity_json"] as String?)?.let {
                 com.system.location.service.core.carrier.CarrierIdentityCodec.decode(it)
             }
+            val batteryTargets = (values["battery_targets"] as? String?)?.let {
+                com.system.location.service.core.sensors.SensorTargets.parse(it)
+            }
             (values["sensor_targets"] as String?)?.let {
                 values["sensor_targets"] = com.system.location.service.core.sensors.SensorTargets.parse(it)
             }
             return PreparedRuntimeConfiguration(
                 values.toMap(), source, captureRejected, routing, environment, navigation, carrierIdentity,
+                batteryTargets,
             )
         }
     }

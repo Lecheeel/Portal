@@ -35,6 +35,10 @@ object HookConfigurationPreferences {
             "hide_mock" to flag("hideMock", policy.hideMock),
             "carrier_identity_enabled" to flag("carrierIdentityEnabled", policy.carrierIdentityEnabled),
             "carrier_identity_json" to text("carrierIdentityJson").takeIf { it.isNotBlank() },
+            "battery_simulation_enabled" to flag("batterySimulationEnabled", policy.batterySimulationEnabled),
+            "battery_simulation_level" to integer("batterySimulationLevel", policy.batterySimulationLevel)
+                .coerceIn(0, 100),
+            "battery_targets" to text("batteryTargetPackages"),
             "experimental_anti_detect" to flag("antiDetectEnabled", policy.antiDetectEnabled),
             "experimental_stack_trace" to flag("stackTraceCleanEnabled", policy.stackTraceCleanEnabled),
             "experimental_stack_trace_replace" to flag("stackTraceReplaceEnabled", policy.stackTraceReplaceEnabled),

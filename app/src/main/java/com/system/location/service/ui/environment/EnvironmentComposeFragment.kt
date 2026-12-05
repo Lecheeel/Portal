@@ -1,9 +1,7 @@
 package com.system.location.service.ui.environment
 
 import android.Manifest
-import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -11,6 +9,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -23,6 +22,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -41,11 +43,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.ComposeView
 import com.system.location.service.ui.navigation.setPortalPageContent
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.Fragment
@@ -486,25 +491,6 @@ private fun EnvironmentScreen(
             item {
                 EnvironmentCreationActions(onCreate, onCapture, onImport, capture, onCancelCapture)
             }
-            item(key = "guise-recommendation") {
-                PortalSettingGroup(stringResource(R.string.environment_guise_title), 1) { _, rowModifier ->
-                    PortalActionRow(
-                        title = stringResource(R.string.environment_guise_name),
-                        subtitle = stringResource(R.string.environment_guise_description),
-                        status = stringResource(R.string.environment_guise_action),
-                        onClick = {
-                            runCatching {
-                                context.startActivity(
-                                    Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/Lecheeel/Guise/releases")),
-                                )
-                            }.onFailure {
-                                Toast.makeText(context, R.string.environment_guise_open_failed, Toast.LENGTH_SHORT).show()
-                            }
-                        },
-                        modifier = rowModifier,
-                    )
-                }
-            }
             item(key = "sim-environment") {
                 val enabled = context.sharedPrefs.getBoolean("carrierIdentityEnabled", false)
                 val config = remember(revision) {
@@ -588,7 +574,36 @@ private fun EnvironmentScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            item(key = "guise-recommendation") {
+                GuiseRecommendation()
+            }
         }
+    }
+}
+
+@Composable
+private fun GuiseRecommendation() {
+    val context = LocalContext.current
+    val uriHandler = LocalUriHandler.current
+    val colors = MaterialTheme.colorScheme
+    ListItem(
+        supportingContent = { Text(stringResource(R.string.environment_guise_description)) },
+        trailingContent = { Icon(painterResource(R.drawable.ic_open_in_new), contentDescription = null) },
+        colors = ListItemDefaults.colors(
+            containerColor = colors.secondaryContainer,
+            headlineColor = colors.onSecondaryContainer,
+            supportingColor = colors.onSecondaryContainer,
+            trailingIconColor = colors.onSecondaryContainer,
+        ),
+        modifier = Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium).clickable(role = Role.Button) {
+            try {
+                uriHandler.openUri("https://github.com/Lecheeel/Guise/releases")
+            } catch (_: IllegalArgumentException) {
+                Toast.makeText(context, R.string.environment_guise_open_failed, Toast.LENGTH_SHORT).show()
+            }
+        },
+    ) {
+        Text(stringResource(R.string.environment_guise_action))
     }
 }
 

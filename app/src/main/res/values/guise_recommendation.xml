@@ -1,7 +1,5 @@
 <resources>
-    <string name="environment_guise_title">更多设备环境选项</string>
-    <string name="environment_guise_name">Guise</string>
-    <string name="environment_guise_description">Portal 专注定位、路线和 GNSS。Guise 提供更完整的设备资料和分应用环境设置。</string>
-    <string name="environment_guise_action">查看 Guise 发布版本</string>
+    <string name="environment_guise_description">在 Guise 中配置设备资料、修改机型、模拟相机和分应用模拟环境。</string>
+    <string name="environment_guise_action">查看 Guise</string>
     <string name="environment_guise_open_failed">无法打开 Guise 发布页面。</string>
 </resources>

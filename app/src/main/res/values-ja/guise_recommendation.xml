@@ -1,7 +1,5 @@
 <resources>
-    <string name="environment_guise_title">その他の端末環境設定</string>
-    <string name="environment_guise_name">Guise</string>
-    <string name="environment_guise_description">Portal は位置情報、ルート、GNSS に重点を置いています。Guise はより広い端末プロファイルとアプリ別環境設定を提供します。</string>
-    <string name="environment_guise_action">Guise のリリースを見る</string>
+    <string name="environment_guise_description">Guise で端末プロファイルやアプリごとのシミュレーション環境を設定できます。</string>
+    <string name="environment_guise_action">Guise を見る</string>
     <string name="environment_guise_open_failed">Guise のリリースページを開けませんでした。</string>
 </resources>

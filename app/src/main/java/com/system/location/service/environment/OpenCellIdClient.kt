@@ -111,8 +111,10 @@ private fun fetchOpenCellId(uri: URI): String {
         connection.connectTimeout = 5_000
         connection.readTimeout = 5_000
         connection.setRequestProperty("Accept", "application/json")
+        connection.setRequestProperty("User-Agent", "Portal (https://github.com/Lecheeel/Portal)")
         when (connection.responseCode) {
             200 -> Unit
+            400, 422 -> throw NearbyLookupException(NearbyLookupIssue.BAD_RESPONSE)
             401, 403 -> throw NearbyLookupException(NearbyLookupIssue.ACCESS_DENIED)
             429 -> throw NearbyLookupException(NearbyLookupIssue.QUOTA)
             else -> throw NearbyLookupException(NearbyLookupIssue.NETWORK)

@@ -35,11 +35,12 @@ internal class NearbyCellCache(private val directory: File) {
     private fun store(area: NearbyCellArea) =
         AtomicDocumentStore(File(directory, "${area.row}-${area.column}.json"))
 
-    private companion object {
-        const val MAX_AREAS = 128
-        val AREA_FILE = Regex("[0-9]+-[0-9]+\\.json")
-        val RECORD_TTL = TimeUnit.DAYS.toMillis(7)
-        val EMPTY_TTL = TimeUnit.HOURS.toMillis(6)
-        val STALE_TTL = TimeUnit.DAYS.toMillis(30)
+    companion object {
+        const val DIRECTORY_NAME = "nearby-cells-v2"
+        private const val MAX_AREAS = 128
+        private val AREA_FILE = Regex("[0-9]+-[0-9]+\\.json")
+        private val RECORD_TTL = TimeUnit.DAYS.toMillis(7)
+        private val EMPTY_TTL = TimeUnit.HOURS.toMillis(6)
+        private val STALE_TTL = TimeUnit.DAYS.toMillis(30)
     }
 }

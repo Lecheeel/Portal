@@ -39,7 +39,7 @@ class NearbyCellsUiTest {
         val context = instrumentation.targetContext
         val point = Wgs84(35.683, 139.767)
         val area = NearbyCellArea.at(point)
-        val directory = File(context.noBackupFilesDir, "nearby-cells-v1")
+        val directory = File(context.noBackupFilesDir, NearbyCellCache.DIRECTORY_NAME)
         val cacheFile = File(directory, "${area.row}-${area.column}.json")
         val savedCache = cacheFile.takeIf { it.isFile }?.readBytes()
         val settings = context.getSharedPreferences("nearby_cells", Context.MODE_PRIVATE)

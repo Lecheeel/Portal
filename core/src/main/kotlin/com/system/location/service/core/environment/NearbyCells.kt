@@ -6,25 +6,34 @@ import kotlinx.serialization.Serializable
 
 /** A cache area and the area in which a published cell selection can be used. */
 @Serializable
-data class NearbyCellArea(val row: Int, val column: Int) {
+data class NearbyCellArea(
+    val row: Int,
+    val column: Int,
+    private val tilesPerDegree: Int = LEGACY_TILES_PER_DEGREE,
+) {
     init {
-        require(row in 0 until ROWS && column in 0 until COLUMNS)
+        require(tilesPerDegree == TILES_PER_DEGREE || tilesPerDegree == LEGACY_TILES_PER_DEGREE)
+        require(row in 0 until 180 * tilesPerDegree && column in 0 until 360 * tilesPerDegree)
     }
 
-    val center: Wgs84 get() = Wgs84((row + 0.5) / TILES_PER_DEGREE - 90.0,
-        (column + 0.5) / TILES_PER_DEGREE - 180.0)
+    val center: Wgs84 get() = Wgs84((row + 0.5) / tilesPerDegree - 90.0,
+        (column + 0.5) / tilesPerDegree - 180.0)
 
-    /** Include adjacent tiles so a user near a boundary can still choose nearby candidates. */
+    operator fun contains(point: Wgs84): Boolean = at(point, tilesPerDegree) == this
+
+    /** Keep a margin around the tile while staying below OpenCelliD's 4 km² limit at the equator. */
     fun queryBounds(): List<Bounds> {
-        val south = (row - 1).coerceAtLeast(0).toDouble() / TILES_PER_DEGREE - 90.0
-        val north = (row + 2).coerceAtMost(ROWS).toDouble() / TILES_PER_DEGREE - 90.0
-        fun bounds(west: Int, east: Int) = Bounds(south,
-            west.toDouble() / TILES_PER_DEGREE - 180.0, north,
-            east.toDouble() / TILES_PER_DEGREE - 180.0)
-        return when (column) {
-            0 -> listOf(bounds(COLUMNS - 1, COLUMNS), bounds(0, 2))
-            COLUMNS - 1 -> listOf(bounds(COLUMNS - 2, COLUMNS), bounds(0, 1))
-            else -> listOf(bounds(column - 1, column + 2))
+        require(tilesPerDegree == TILES_PER_DEGREE) { "Recompute the lookup area for a legacy tile" }
+        val halfWidth = 0.5 / TILES_PER_DEGREE + QUERY_MARGIN_DEGREES
+        val south = (center.latitude - halfWidth).coerceAtLeast(-90.0)
+        val north = (center.latitude + halfWidth).coerceAtMost(90.0)
+        val west = center.longitude - halfWidth
+        val east = center.longitude + halfWidth
+        fun bounds(west: Double, east: Double) = Bounds(south, west, north, east)
+        return when {
+            west < -180 -> listOf(bounds(west + 360.0, 180.0), bounds(-180.0, east))
+            east > 180 -> listOf(bounds(west, 180.0), bounds(-180.0, east - 360.0))
+            else -> listOf(bounds(west, east))
         }
     }
 
@@ -34,14 +43,17 @@ data class NearbyCellArea(val row: Int, val column: Int) {
     }
 
     companion object {
-        private const val TILES_PER_DEGREE = 50
-        private const val ROWS = 180 * TILES_PER_DEGREE
-        private const val COLUMNS = 360 * TILES_PER_DEGREE
+        private const val LEGACY_TILES_PER_DEGREE = 50
+        private const val TILES_PER_DEGREE = 100
+        private const val QUERY_MARGIN_DEGREES = 0.003
 
-        fun at(point: Wgs84) = NearbyCellArea(
-            floor((point.latitude + 90) * TILES_PER_DEGREE).toInt().coerceAtMost(ROWS - 1),
+        fun at(point: Wgs84): NearbyCellArea = at(point, TILES_PER_DEGREE)
+
+        private fun at(point: Wgs84, scale: Int) = NearbyCellArea(
+            floor((point.latitude + 90) * scale).toInt().coerceAtMost(180 * scale - 1),
             if (point.longitude == 180.0) 0 else
-                floor((point.longitude + 180) * TILES_PER_DEGREE).toInt().coerceAtMost(COLUMNS - 1),
+                floor((point.longitude + 180) * scale).toInt().coerceAtMost(360 * scale - 1),
+            scale,
         )
     }
 }
@@ -72,7 +84,7 @@ data class NearbyCellSnapshot(val area: NearbyCellArea, val cells: List<CellTowe
         })
     }
 
-    fun cellsAt(point: Wgs84): List<CellTower>? = cells.takeIf { NearbyCellArea.at(point) == area }
+    fun cellsAt(point: Wgs84): List<CellTower>? = cells.takeIf { point in area }
 
     companion object {
         const val MAX_CELLS = 16

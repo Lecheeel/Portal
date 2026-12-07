@@ -45,6 +45,23 @@ class NearbyCellsTest {
         assertEquals(NearbyCellArea.at(Wgs84(90.0, -180.0)), NearbyCellArea.at(Wgs84(90.0, 180.0)))
     }
 
+    @Test fun lookupFitsOpenCellIdAreaLimitAtTheEquator() {
+        val point = Wgs84(0.005, 0.005)
+        val bounds = NearbyCellArea.at(point).queryBounds().single()
+        val maxMetersPerDegree = 112_000
+        val width = (bounds.east - bounds.west) * maxMetersPerDegree
+        val height = (bounds.north - bounds.south) * maxMetersPerDegree
+        assertTrue(width * height < 4_000_000)
+        assertTrue(point in bounds)
+    }
+
+    @Test fun oldSerializedSelectionKeepsItsOriginalCoordinateArea() {
+        val legacy = Json.decodeFromString(NearbyCellArea.serializer(), """{"row":6284,"column":15988}""")
+        val selected = NearbyCellSnapshot.select(legacy, primary, emptyList())
+        assertEquals(selected.cells, selected.cellsAt(target))
+        assertNull(selected.cellsAt(Wgs84(31.23, 121.47)))
+    }
+
     @Test fun configurationPreservesUnrelatedStateAndClearsOnNewSession() {
         val selected = NearbyCellSnapshot.select(area, primary, emptyList())
         val initial = RuntimeSnapshot(environmentVersion = 12)

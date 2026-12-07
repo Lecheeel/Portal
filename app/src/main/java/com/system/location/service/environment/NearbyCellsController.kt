@@ -66,7 +66,7 @@ internal object NearbyCellsController {
     private val context get() = LocationServiceApp.appContext
     private val prefs get() = context.getSharedPreferences("nearby_cells", Context.MODE_PRIVATE)
     private val tokenStore = EncryptedKeyStore("portal.opencellid.key", "opencellid-key.v1")
-    private val cache by lazy { NearbyCellCache(File(context.noBackupFilesDir, "nearby-cells-v1")) }
+    private val cache by lazy { NearbyCellCache(File(context.noBackupFilesDir, NearbyCellCache.DIRECTORY_NAME)) }
     private val api = OpenCellIdClient()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val preview = MutableStateFlow<Wgs84?>(null)

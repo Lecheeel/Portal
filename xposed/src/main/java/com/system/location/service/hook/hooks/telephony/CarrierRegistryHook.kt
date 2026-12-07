@@ -24,6 +24,7 @@ internal object CarrierRegistryHook {
         @Volatile var lastSignal: android.telephony.SignalStrength? = null
         val movementGate = com.system.location.service.core.carrier.CarrierCellPublicationGate()
         @Volatile var cellsSent = false
+        @Volatile var frameworkDeliveredCells = false
         @Volatile var lastRealState: ServiceState? = null
         @Volatile var virtualSent = false
     }
@@ -75,6 +76,9 @@ internal object CarrierRegistryHook {
                 signalSent = previous?.signalSent ?: false
                 lastSignal = previous?.lastSignal
                 cellsSent = previous?.cellsSent ?: false
+                frameworkDeliveredCells = previous?.let {
+                    it.uid == uid && it.subId == subId && it.cellInfo && it.frameworkDeliveredCells
+                } == true
                 lastRealState = previous?.lastRealState
                 virtualSent = previous?.virtualSent ?: false
             }
@@ -175,6 +179,7 @@ internal object CarrierRegistryHook {
             if (dispatching.get() == true) return@Hooker callback.proceed()
             val target = callback.thisObject as? IInterface ?: return@Hooker callback.proceed()
             val entry = listeners[target.asBinder()] ?: return@Hooker callback.proceed()
+            if (entry.cellInfo) entry.frameworkDeliveredCells = true
             val identity = CarrierIdentityRuntime.profileForCall("getAllCellInfo", listOf(entry.subId), entry.uid)
             if (identity == null && !CarrierIdentityRuntime.protectsLocation(entry.uid)) return@Hooker callback.proceed()
             val result = runCatching { CellInfoSynthesis.resultForCaller(null, entry.uid, entry.subId) }
@@ -188,7 +193,8 @@ internal object CarrierRegistryHook {
             if (args.isEmpty()) return@Hooker null
             args[0] = cells
             val delivered = callback.proceed(args)
-            entry.cellsSent = identity?.virtual == true && cells.isNotEmpty()
+            entry.cellsSent = (identity?.virtual == true ||
+                CellInfoSynthesis.nearbyServingForCaller(entry.uid, false) != null) && cells.isNotEmpty()
             delivered
         })
     }
@@ -243,7 +249,12 @@ internal object CarrierRegistryHook {
         if (!entry.cellInfo || listeners[binder] !== entry || !binder.isBinderAlive) return
         runCatching {
             val profile = CarrierIdentityRuntime.profileForCall("getAllCellInfo", listOf(entry.subId), entry.uid)
-            val cells = if (profile?.virtual == true) {
+            // Framework can silently drop requested cell events. Only proactively deliver a
+            // nearby selection after the framework has actually delivered cell data to this entry.
+            val nearby = entry.frameworkDeliveredCells &&
+                CellInfoSynthesis.nearbyServingForCaller(entry.uid, false) != null &&
+                CarrierIdentityRuntime.protectsLocation(entry.uid)
+            val cells = if (profile?.virtual == true || nearby) {
                 when (val result = CellInfoSynthesis.resultForCaller(null, entry.uid, entry.subId)) {
                     is CellInfoSynthesisResult.Synthetic -> result.cells
                     else -> emptyList()
@@ -255,7 +266,7 @@ internal object CarrierRegistryHook {
             dispatching.set(true)
             try {
                 listener.javaClass.getMethod("onCellInfoChanged", List::class.java).invoke(listener, cells)
-                entry.cellsSent = profile?.virtual == true && cells.isNotEmpty()
+                entry.cellsSent = (profile?.virtual == true || nearby) && cells.isNotEmpty()
             } finally { dispatching.set(false) }
         }.onFailure {
             com.system.location.service.hook.utils.Logger.warn("Carrier cell update failed: ${it.javaClass.simpleName}")

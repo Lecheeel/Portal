@@ -230,7 +230,7 @@ GGA/RMC/GSA/GSV/GST/ZDA
 
 ## 🔗 相关项目
 
-**[Guise](https://github.com/Lecheeel/Guise)** 是一个 Android Xposed 模块，可以按应用配置品牌、机型、Android 版本和构建指纹，也支持虚拟相机。
+**[Guise](https://github.com/Lecheeel/Guise)** 是一个 Android 模块，可以自由的修改设备品牌、机型、Android 版本和构建指纹与ID，也支持虚拟相机。
 
 ## 许可证
 

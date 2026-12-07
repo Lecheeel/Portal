@@ -11,6 +11,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -60,6 +61,7 @@ private fun NearbyCellsPicker(manageKey: Boolean, onDismiss: () -> Unit, secure:
     val model = NearbyCellsController
     val state by model.state.collectAsStateWithLifecycle()
     var editKey by remember { mutableStateOf(false) }
+    var showList by remember { mutableStateOf(manageKey) }
     DisposableEffect(Unit) {
         model.openPicker()
         onDispose(model::closePicker)
@@ -74,7 +76,8 @@ private fun NearbyCellsPicker(manageKey: Boolean, onDismiss: () -> Unit, secure:
     }
     val uri = LocalUriHandler.current
     PortalDialogContent(stringResource(R.string.nearby_cells_title), body = {
-        state.target?.let {
+        PickerStatus(state)
+        if (manageKey) state.target?.let {
             Text(stringResource(R.string.nearby_cells_target, it.latitude, it.longitude),
                 style = MaterialTheme.typography.labelMedium)
         }
@@ -82,13 +85,12 @@ private fun NearbyCellsPicker(manageKey: Boolean, onDismiss: () -> Unit, secure:
             state.mode == NearbyCellsController.Mode.DISABLED) { model.chooseMode(NearbyCellsController.Mode.DISABLED) }
         CellRadioRow(stringResource(R.string.nearby_cells_auto),
             state.mode == NearbyCellsController.Mode.AUTO) { model.chooseMode(NearbyCellsController.Mode.AUTO) }
-        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
+        if (showList) Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
             .toggleable(state.supplementNr, role = Role.Switch, onValueChange = model::supplementNr),
             verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.nearby_cells_supplement), Modifier.weight(1f))
             Switch(state.supplementNr, onCheckedChange = null)
         }
-        PickerStatus(state)
         when {
             state.target == null -> Text(stringResource(R.string.nearby_cells_no_target))
             state.loading -> Text(stringResource(R.string.nearby_cells_loading))
@@ -101,7 +103,14 @@ private fun NearbyCellsPicker(manageKey: Boolean, onDismiss: () -> Unit, secure:
                 Text(stringResource(R.string.nearby_cells_attribution))
             }
         }
-        state.choices.forEach { choice ->
+        if (!manageKey && (showList || state.choices.isNotEmpty())) {
+            OutlinedButton(onClick = { showList = !showList }, modifier = Modifier.fillMaxWidth()
+                .testTag("nearby_cells_manual_toggle")) {
+                Text(stringResource(if (showList) R.string.nearby_cells_hide_candidates
+                    else R.string.nearby_cells_choose_manual))
+            }
+        }
+        if (showList) state.choices.forEach { choice ->
             val source = if (choice.modeled) stringResource(R.string.nearby_cells_modeled)
                 else stringResource(R.string.nearby_cells_database, requireNotNull(choice.distanceMeters))
             val radio = if (choice.cell.type == CellType.NR) "5G NR" else "4G LTE"
@@ -109,7 +118,10 @@ private fun NearbyCellsPicker(manageKey: Boolean, onDismiss: () -> Unit, secure:
             CellRadioRow(stringResource(R.string.nearby_cells_row, choice.cell.operatorName ?: plmn, radio),
                 state.mode == NearbyCellsController.Mode.MANUAL && state.selected == choice.id,
                 stringResource(R.string.nearby_cells_row_details, plmn, choice.cell.cellId, source),
-                modifier = Modifier.testTag("nearby_cell_${choice.id}")) { model.chooseCell(choice.id) }
+                modifier = Modifier.testTag("nearby_cell_${choice.id}")) {
+                model.chooseCell(choice.id)
+                if (!manageKey) showList = false
+            }
         }
     }, buttons = {
         if (manageKey) TextButton(onClick = { editKey = true }) { Text(stringResource(R.string.nearby_cells_key)) }
@@ -123,11 +135,20 @@ private fun NearbyCellsPicker(manageKey: Boolean, onDismiss: () -> Unit, secure:
 @Composable
 private fun PickerStatus(state: NearbyCellsController.UiState) {
     val chosen = state.choices.firstOrNull { it.id == state.selected }
-    if (chosen != null && state.mode == NearbyCellsController.Mode.AUTO) {
-        Text(stringResource(R.string.nearby_cells_auto_selected, chosen.cell.operatorNumeric.orEmpty(),
-            chosen.cell.cellId, if (chosen.modeled) stringResource(R.string.nearby_cells_modeled)
-            else if (chosen.cell.type == CellType.NR) "5G NR" else "4G LTE"),
-            style = MaterialTheme.typography.labelMedium)
+    if (chosen != null) {
+        val radio = if (chosen.modeled) stringResource(R.string.nearby_cells_modeled)
+            else if (chosen.cell.type == CellType.NR) "5G NR" else "4G LTE"
+        val operator = chosen.cell.operatorName ?: chosen.cell.operatorNumeric.orEmpty()
+        val mode = stringResource(if (state.mode == NearbyCellsController.Mode.AUTO)
+            R.string.nearby_cells_status_auto else R.string.nearby_cells_status_manual)
+        val status = stringResource(if (state.delivery == NearbyCellsController.Delivery.APPLIED)
+            R.string.nearby_cells_current else R.string.nearby_cells_selected)
+        Text(stringResource(R.string.nearby_cells_serving_summary, status, mode, operator, radio),
+            modifier = Modifier.testTag("nearby_cells_serving_summary"),
+            style = MaterialTheme.typography.titleSmall)
+        Text(stringResource(R.string.nearby_cells_serving_details,
+            chosen.cell.operatorNumeric.orEmpty(), chosen.cell.cellId),
+            style = MaterialTheme.typography.bodySmall)
     }
     val message = when {
         state.delivery == NearbyCellsController.Delivery.CELL_MODE_DISABLED ->

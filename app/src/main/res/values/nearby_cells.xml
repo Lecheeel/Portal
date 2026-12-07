@@ -14,7 +14,12 @@
     <string name="nearby_cells_database">数据库记录 · 约 %1$d 米</string>
     <string name="nearby_cells_row">%1$s · %2$s</string>
     <string name="nearby_cells_row_details">%1$s · 小区 %2$d · %3$s</string>
-    <string name="nearby_cells_auto_selected">自动选中 %1$s · 小区 %2$d · %3$s</string>
+    <string name="nearby_cells_current">当前模拟</string>
+    <string name="nearby_cells_selected">已选小区</string>
+    <string name="nearby_cells_serving_summary">%1$s（%2$s） · %3$s · %4$s</string>
+    <string name="nearby_cells_serving_details">%1$s · 小区 %2$d</string>
+    <string name="nearby_cells_choose_manual">手动选择小区</string>
+    <string name="nearby_cells_hide_candidates">收起候选小区</string>
     <string name="nearby_cells_key">OpenCelliD API Key</string>
     <string name="nearby_cells_retry">重试</string>
     <string name="nearby_cells_mode_unavailable">当前基站模式不应用附近小区。</string>

@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.ParcelFileDescriptor
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -80,9 +81,20 @@ class NearbyCellsUiTest {
                 }
                 compose.onNodeWithTag("rocker_expand").performClick()
                 compose.onNodeWithTag("rocker_nearby_cells").performClick()
+                compose.onNodeWithTag("nearby_cells_serving_summary").assertTextContains(
+                    context.getString(R.string.nearby_cells_status_manual), substring = true)
+                compose.onNodeWithTag(tag).assertDoesNotExist()
+                compose.onNodeWithTag("nearby_cells_manual_toggle").performScrollTo().performClick()
                 compose.onNodeWithTag(tag).performScrollTo().assertIsSelected()
+                compose.onNodeWithTag("nearby_cell_LTE:440:10:44:55").performScrollTo().performClick()
+                compose.onNodeWithTag(tag).assertDoesNotExist()
+                compose.onNodeWithTag("nearby_cells_serving_summary").assertTextContains("4G LTE", substring = true)
                 compose.onNodeWithText(context.getString(R.string.nearby_cells_auto)).performScrollTo().performClick()
                 compose.onNodeWithText(context.getString(R.string.nearby_cells_auto)).assertIsSelected()
+                compose.onNodeWithTag("nearby_cells_serving_summary").assertTextContains(
+                    context.getString(R.string.nearby_cells_status_auto), substring = true)
+                compose.onNodeWithText(context.getString(android.R.string.ok)).performClick()
+                activity.onActivity { RockerOverlay.setEnabled(false) }
             }
         } finally {
             instrumentation.runOnMainSync {

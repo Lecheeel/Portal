@@ -15,6 +15,8 @@
     <string name="overlay_route_running">ルート再生中</string>
     <string name="overlay_paused">一時停止中</string>
     <string name="overlay_idle">停止中</string>
+    <string name="overlay_steps_enabled">歩数シミュレーションを有効にしました</string>
+    <string name="overlay_steps_disabled">歩数シミュレーションを無効にしました</string>
     <string name="overlay_speed_number">%1$.2f</string>
     <string name="overlay_speed_toggle">速度調整</string>
     <string name="overlay_speed_edit">速度を入力</string>

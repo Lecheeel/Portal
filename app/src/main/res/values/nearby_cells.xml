@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nearby_cells_title">附近基站小区</string>
+    <string name="nearby_cells_title">目标地点基站</string>
     <string name="nearby_cells_target">目标坐标 %1$.4f，%2$.4f</string>
     <string name="nearby_cells_off">关闭附近小区模拟</string>
     <string name="nearby_cells_auto">自动选择服务小区</string>

@@ -187,8 +187,12 @@ object RockerOverlay {
         scope.launch {
             try {
                 val result = ScenarioRuntime.updateStepSimulation { it.copy(enabled = enabled) }.await()
-                if (result is BackendResult.Failure) {
-                    Toast.makeText(context, "${result.reason}\n${result.suggestion}", Toast.LENGTH_LONG).show()
+                when (result) {
+                    is BackendResult.Failure ->
+                        Toast.makeText(context, "${result.reason}\n${result.suggestion}", Toast.LENGTH_LONG).show()
+                    BackendResult.Success ->
+                        Toast.makeText(context, if (enabled) R.string.overlay_steps_enabled
+                            else R.string.overlay_steps_disabled, Toast.LENGTH_SHORT).show()
                 }
             } finally {
                 stepUpdating = false

@@ -1,8 +1,6 @@
 <resources>
     <string name="overlay_route_speed">路线速度</string>
     <string name="overlay_speed_value">%1$.2f m/s</string>
-    <string name="overlay_speed_decrease">速度降低 0.1 米/秒</string>
-    <string name="overlay_speed_increase">速度增加 0.1 米/秒</string>
     <string name="overlay_speed_failed">场景状态已变化或调速失败，请重试</string>
     <string name="overlay_expand">展开摇杆，拖动可移动悬浮窗</string>
     <string name="overlay_minimize">最小化摇杆</string>
@@ -17,10 +15,11 @@
     <string name="overlay_idle">未运行</string>
     <string name="overlay_steps_enabled">已启用步频模拟</string>
     <string name="overlay_steps_disabled">已关闭步频模拟</string>
-    <string name="overlay_speed_number">%1$.2f</string>
+    <string name="overlay_settings">悬浮窗设置</string>
+    <string name="overlay_opacity">悬浮窗透明度</string>
+    <string name="overlay_opacity_percent">%1$d%%</string>
+    <string name="overlay_opacity_reset">恢复默认</string>
     <string name="overlay_speed_toggle">速度调节</string>
-    <string name="overlay_speed_edit">输入速度</string>
-    <string name="overlay_speed_input_range">速度（0–1000 m/s）</string>
     <string name="overlay_expanded">已展开</string>
     <string name="overlay_collapsed">已收起</string>
     <string name="overlay_target_menu">选择路线或地点</string>

@@ -26,6 +26,8 @@ import com.system.location.service.runtime.ScenarioRuntime
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -34,6 +36,13 @@ import kotlinx.coroutines.launch
 object RockerOverlay {
     private val context get() = LocationServiceApp.appContext
     private val preferences get() = context.getSharedPreferences("rocker_overlay", Context.MODE_PRIVATE)
+    const val DEFAULT_OPACITY = 85
+    const val MIN_OPACITY = 25
+    private const val OPACITY_KEY = "opacity_percent"
+    private val savedOpacity by lazy {
+        MutableStateFlow(((preferences.all[OPACITY_KEY] as? Int) ?: DEFAULT_OPACITY).coerceIn(MIN_OPACITY, 100))
+    }
+    val opacity by lazy { savedOpacity.asStateFlow() }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var rocker: Rocker? = null
     private var observing = false
@@ -136,6 +145,7 @@ object RockerOverlay {
             updatePlaybackState()
             updateSpeedState()
             updateStepState()
+            window.setOpacity(savedOpacity.value)
             window.show()
             isVisible = window.isStart
             true
@@ -154,6 +164,14 @@ object RockerOverlay {
         rocker?.hide()
         isVisible = false
         return true
+    }
+
+    fun setOpacity(percent: Int) {
+        val value = percent.coerceIn(MIN_OPACITY, 100)
+        if (savedOpacity.value == value) return
+        preferences.edit().putInt(OPACITY_KEY, value).apply()
+        savedOpacity.value = value
+        rocker?.setOpacity(value)
     }
 
     private fun publishMotion() {

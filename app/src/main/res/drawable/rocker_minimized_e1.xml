@@ -1,0 +1,11 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="36dp"
+    android:height="36dp"
+    android:viewportWidth="200"
+    android:viewportHeight="200">
+    <!-- E1 with the white artboard removed and the glyph centered for the circular rocker. -->
+    <group android:translateX="-30" android:translateY="-26">
+        <path android:fillColor="#17523C" android:fillType="evenOdd"
+            android:pathData="M59 182 91 87c8-25 29-40 54-40 34 0 58 22 58 53 0 34-26 56-62 56h-36l-13 37a17 17 0 0 1-33-11zm56-55h26c19 0 31-10 31-26s-11-25-27-25c-13 0-22 7-26 19l-11 32z" />
+    </group>
+</vector>

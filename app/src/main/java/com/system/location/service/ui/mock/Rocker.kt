@@ -51,8 +51,9 @@ class Rocker(private val context: Context) {
     private var targetsEnabled by mutableStateOf(true)
     private var stepEnabled by mutableStateOf(false)
     private var canToggleSteps by mutableStateOf(false)
-    private var speedInput: PortalDialog? = null
     private var cellPicker: PortalDialog? = null
+    private var settings: PortalDialog? = null
+    private var opacity = 1f
     var onSpeedChanged: ((Double) -> Unit)? = null
     var onStepSimulationChanged: ((Boolean) -> Unit)? = null
 
@@ -62,6 +63,7 @@ class Rocker(private val context: Context) {
         // A detached ComposeView retains its AndroidComposeView and window recomposer linkage.
         // Each attachment needs a fresh view as well as a fresh lifecycle owner.
         root = ComposeView(context).apply {
+            alpha = opacity
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
             addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> clampPosition() }
         }
@@ -70,8 +72,9 @@ class Rocker(private val context: Context) {
             PortalTheme {
                 RockerPanel(isMinimized, speedExpanded, status, displayedSpeed, route, canMove,
                     targetsEnabled, stepEnabled, canToggleSteps, rockerView, ::minimize, { speedExpanded = !speedExpanded },
+                    ::openSettings,
                     { resetMovement(); rockerView.listener?.onFinished(); targetMenu.open() },
-                    ::changeSpeed, ::editSpeed, ::openNearbyCells, { onStepSimulationChanged?.invoke(it) },
+                    ::changeSpeed, ::openNearbyCells, { onStepSimulationChanged?.invoke(it) },
                     ::drag, ::savePosition)
             }
         }
@@ -90,7 +93,7 @@ class Rocker(private val context: Context) {
     fun hide() {
         targetMenu.close()
         cellPicker?.dismiss()
-        speedInput?.dismiss()
+        settings?.dismiss()
         resetMovement()
         if (isStart) windowManager.removeViewImmediate(root)
         isStart = false
@@ -102,8 +105,8 @@ class Rocker(private val context: Context) {
     fun minimize(value: Boolean) {
         if (value) {
             speedExpanded = false
-            speedInput?.dismiss()
             cellPicker?.dismiss()
+            settings?.dismiss()
         }
         isMinimized = value
         if (isStart) root.post { clampPosition() }
@@ -126,6 +129,10 @@ class Rocker(private val context: Context) {
     }
 
     fun resetMovement() { rockerView.auto(false); rockerView.reset() }
+    fun setOpacity(percent: Int) {
+        opacity = percent / 100f
+        if (::root.isInitialized) root.alpha = opacity
+    }
     fun setRockerListener(listener: RockerView.Companion.OnMoveListener) { rockerView.listener = listener }
     fun setSpeedState(route: Boolean, speed: Double) {
         this.route = route
@@ -139,20 +146,12 @@ class Rocker(private val context: Context) {
         displayedSpeed = (round(speed * 100.0) / 100.0).coerceIn(0.0, 1000.0)
         onSpeedChanged?.invoke(displayedSpeed)
     }
-    private fun editSpeed() {
-        if (speedInput?.isShowing == true) return
-        resetMovement()
-        rockerView.listener?.onFinished()
-        speedInput = showRockerSpeedInput(context, displayedSpeed, ::changeSpeed)?.also { dialog ->
-            dialog.setOnDismissListener { if (speedInput === dialog) speedInput = null }
-        }
-    }
     private fun openNearbyCells() {
         if (cellPicker?.isShowing == true) return
         resetMovement()
         rockerView.listener?.onFinished()
         targetMenu.close()
-        speedInput?.dismiss()
+        settings?.dismiss()
         cellPicker = try {
             showNearbyCellsPicker(context, overlay = true).also { dialog ->
                 dialog.setOnDismissListener { if (cellPicker === dialog) cellPicker = null }
@@ -160,6 +159,14 @@ class Rocker(private val context: Context) {
         } catch (_: WindowManager.BadTokenException) {
             null
         }
+    }
+    private fun openSettings() {
+        if (settings?.isShowing == true) return
+        resetMovement()
+        rockerView.listener?.onFinished()
+        targetMenu.close()
+        cellPicker?.dismiss()
+        settings = showRockerSettings(context)
     }
     private fun drag(dx: Float, dy: Float) {
         if (!isStart) return

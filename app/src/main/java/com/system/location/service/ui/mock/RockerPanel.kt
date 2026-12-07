@@ -28,8 +28,8 @@ import kotlin.math.ceil
 @Composable
 internal fun RockerPanel(minimized: Boolean, expanded: Boolean, status: String, speed: Double,
     route: Boolean, canMove: Boolean, targetsEnabled: Boolean, stepEnabled: Boolean, canToggleSteps: Boolean, rocker: RockerView,
-    onMinimize: (Boolean) -> Unit, onExpand: () -> Unit, onTargets: () -> Unit,
-    onSpeed: (Double) -> Unit, onEditSpeed: () -> Unit, onCells: () -> Unit, onStepSimulation: (Boolean) -> Unit,
+    onMinimize: (Boolean) -> Unit, onExpand: () -> Unit, onSettings: () -> Unit, onTargets: () -> Unit,
+    onSpeed: (Double) -> Unit, onCells: () -> Unit, onStepSimulation: (Boolean) -> Unit,
     onDrag: (Float, Float) -> Unit, onDragEnd: () -> Unit) {
     val drag = Modifier.pointerInput(Unit) {
         detectDragGestures(onDragEnd = onDragEnd, onDragCancel = onDragEnd) { change, delta ->
@@ -38,24 +38,29 @@ internal fun RockerPanel(minimized: Boolean, expanded: Boolean, status: String, 
         }
     }
     val title = stringResource(if (route) R.string.overlay_route_speed else R.string.rocker_speed)
+    var speedDraft by remember(expanded) { mutableStateOf<Float?>(null) }
+    val visibleSpeed = speedDraft?.toDouble() ?: speed
     val shape = if (minimized) CircleShape else MaterialTheme.shapes.large
     Surface(Modifier.padding(5.dp).shadow(3.dp, shape,
         ambientColor = Color.Black.copy(alpha = .12f),
         spotColor = Color.Black.copy(alpha = .16f)).testTag("rocker_overlay"),
         shape = shape, border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = .08f)),
-        color = MaterialTheme.colorScheme.surface) {
+        color = if (minimized) Color(0xFFF4F9F4) else MaterialTheme.colorScheme.surface) {
         if (minimized) IconButton(onClick = { onMinimize(false) },
             modifier = drag.size(48.dp).semantics { stateDescription = status }.testTag("rocker_expand")) {
-            Icon(painterResource(R.drawable.ic_home_rocker), stringResource(R.string.overlay_expand),
-                tint = MaterialTheme.colorScheme.primary)
-        } else Column(Modifier.width(168.dp).padding(4.dp), horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
+            Icon(painterResource(R.drawable.rocker_minimized_e1), stringResource(R.string.overlay_expand),
+                modifier = Modifier.size(36.dp), tint = Color.Unspecified)
+        } else Column(Modifier.width(176.dp).padding(4.dp), horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                 Icon(painterResource(R.drawable.rocker_grip), stringResource(R.string.overlay_drag),
-                    modifier = drag.weight(1f).height(40.dp).padding(10.dp).semantics { stateDescription = status })
-                IconButton(onClick = onTargets, enabled = targetsEnabled, modifier = Modifier.size(48.dp).testTag("rocker_targets")) {
-                    Icon(painterResource(R.drawable.ic_portal_location), stringResource(R.string.overlay_target_menu))
+                    modifier = drag.weight(1f).height(48.dp).padding(8.dp).semantics { stateDescription = status })
+                IconButton(onClick = onSettings, modifier = Modifier.size(44.dp).testTag("rocker_settings")) {
+                    Icon(painterResource(R.drawable.baseline_settings_24), stringResource(R.string.overlay_settings))
                 }
-                IconButton(onClick = { onMinimize(true) }, modifier = Modifier.size(48.dp)) {
+                IconButton(onClick = onTargets, enabled = targetsEnabled, modifier = Modifier.size(44.dp).testTag("rocker_targets")) {
+                    Icon(painterResource(R.drawable.baseline_robot_24), stringResource(R.string.overlay_target_menu))
+                }
+                IconButton(onClick = { onMinimize(true) }, modifier = Modifier.size(44.dp)) {
                     Icon(painterResource(R.drawable.rocker_minimize), stringResource(R.string.overlay_minimize))
                 }
             }
@@ -73,7 +78,7 @@ internal fun RockerPanel(minimized: Boolean, expanded: Boolean, status: String, 
                 TextButton(onClick = onExpand, modifier = Modifier.weight(1f).testTag("rocker_speed_toggle")
                     .semantics { stateDescription = expandedLabel },
                     contentPadding = PaddingValues(horizontal = 1.dp)) {
-                    Text(stringResource(R.string.overlay_speed_value, speed),
+                    Text(stringResource(R.string.overlay_speed_value, visibleSpeed),
                         style = MaterialTheme.typography.labelMedium, maxLines = 1)
                 }
                 IconButton(onClick = onCells, modifier = Modifier.size(48.dp).testTag("rocker_nearby_cells")) {
@@ -92,33 +97,14 @@ internal fun RockerPanel(minimized: Boolean, expanded: Boolean, status: String, 
                 }
             }
             if (expanded) {
-                var draft by remember { mutableStateOf<Float?>(null) }
-                val visibleSpeed = draft?.toDouble() ?: speed
-                val editSpeedLabel = stringResource(R.string.overlay_speed_edit)
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                    IconButton(onClick = { onSpeed(speed - .1) }, enabled = speed > 0,
-                        modifier = Modifier.testTag("rocker_speed_down")) {
-                        Icon(painterResource(R.drawable.rocker_minimize), stringResource(R.string.overlay_speed_decrease))
-                    }
-                    TextButton(onClick = onEditSpeed, modifier = Modifier.weight(1f)
-                        .semantics { contentDescription = editSpeedLabel }
-                        .testTag("rocker_speed_edit"), contentPadding = PaddingValues(horizontal = 2.dp)) {
-                        Text(stringResource(R.string.overlay_speed_number, visibleSpeed), maxLines = 1)
-                    }
-                    IconButton(onClick = { onSpeed(speed + .1) }, enabled = speed < 1000,
-                        modifier = Modifier.testTag("rocker_speed_up")) {
-                        Icon(painterResource(R.drawable.rocker_plus), stringResource(R.string.overlay_speed_increase))
-                    }
-                }
-                Text(stringResource(R.string.speed_kmh, visibleSpeed * 3.6), style = MaterialTheme.typography.bodySmall)
-                Slider(value = visibleSpeed.toFloat(), onValueChange = { draft = it },
+                Slider(value = visibleSpeed.toFloat(), onValueChange = { speedDraft = it },
                     onValueChangeFinished = {
-                        draft?.let { onSpeed(it.toDouble()) }
-                        draft = null
+                        speedDraft?.let { onSpeed(it.toDouble()) }
+                        speedDraft = null
                     },
                     valueRange = 0f..maxOf(50.0, ceil(speed / 10.0) * 10.0).toFloat(),
-                    modifier = Modifier.semantics { contentDescription = title }.testTag("rocker_speed_slider"))
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp)
+                        .semantics { contentDescription = title }.testTag("rocker_speed_slider"))
             }
         }
     }

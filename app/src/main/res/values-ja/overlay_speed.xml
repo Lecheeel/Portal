@@ -1,8 +1,6 @@
 <resources>
     <string name="overlay_route_speed">ルート速度</string>
     <string name="overlay_speed_value">%1$.2f m/s</string>
-    <string name="overlay_speed_decrease">速度を 0.1 m/s 下げる</string>
-    <string name="overlay_speed_increase">速度を 0.1 m/s 上げる</string>
     <string name="overlay_speed_failed">シーンの状態が変わったか、速度変更に失敗しました。再試行してください</string>
     <string name="overlay_expand">ジョイスティックを展開。ドラッグして移動</string>
     <string name="overlay_minimize">ジョイスティックを最小化</string>
@@ -17,10 +15,11 @@
     <string name="overlay_idle">停止中</string>
     <string name="overlay_steps_enabled">歩数シミュレーションを有効にしました</string>
     <string name="overlay_steps_disabled">歩数シミュレーションを無効にしました</string>
-    <string name="overlay_speed_number">%1$.2f</string>
+    <string name="overlay_settings">フローティングパネルの設定</string>
+    <string name="overlay_opacity">フローティングパネルの不透明度</string>
+    <string name="overlay_opacity_percent">%1$d%%</string>
+    <string name="overlay_opacity_reset">既定値に戻す</string>
     <string name="overlay_speed_toggle">速度調整</string>
-    <string name="overlay_speed_edit">速度を入力</string>
-    <string name="overlay_speed_input_range">速度（0–1000 m/s）</string>
     <string name="overlay_expanded">展開中</string>
     <string name="overlay_collapsed">折りたたみ中</string>
     <string name="overlay_target_menu">ルートまたは地点を選択</string>

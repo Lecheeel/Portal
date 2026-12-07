@@ -1,5 +1,5 @@
 <resources>
-    <string name="environment_guise_description">在 Guise 中配置设备资料、修改机型、模拟相机和分应用模拟环境。</string>
+    <string name="environment_guise_description">在 Guise 中虚拟相机 以及自由的修改你的手机型号 指纹 标识符 运营商 基站 Android ID </string>
     <string name="environment_guise_action">查看 Guise</string>
     <string name="environment_guise_open_failed">无法打开 Guise 发布页面。</string>
 </resources>

@@ -12,6 +12,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -63,7 +64,8 @@ class NearbyCellsUiTest {
             AtomicDocumentStore(cacheFile).writeAtomically(Json.encodeToString(NearbyCellCache.Entry.serializer(),
                 NearbyCellCache.Entry(System.currentTimeMillis(), records)))
             shell("appops set $packageName SYSTEM_ALERT_WINDOW allow")
-            ActivityScenario.launch(MainActivity::class.java).use { activity ->
+            val activity = ActivityScenario.launch(MainActivity::class.java)
+            try {
                 compose.openPage(activity, R.id.nav_environment)
                 activity.onActivity {
                     NearbyCellsController.chooseMode(NearbyCellsController.Mode.DISABLED)
@@ -94,7 +96,10 @@ class NearbyCellsUiTest {
                 compose.onNodeWithTag("nearby_cells_serving_summary").assertTextContains(
                     context.getString(R.string.nearby_cells_status_auto), substring = true)
                 compose.onNodeWithText(context.getString(android.R.string.ok)).performClick()
-                activity.onActivity { RockerOverlay.setEnabled(false) }
+            } finally {
+                activity.onActivity { it.finish() }
+                compose.waitUntil(5_000) { activity.state == Lifecycle.State.DESTROYED }
+                activity.close()
             }
         } finally {
             instrumentation.runOnMainSync {

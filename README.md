@@ -224,7 +224,7 @@ GGA/RMC/GSA/GSV/GST/ZDA
 - [ ] 临时内核提权（CVE-2026-43499、CVE-2026-43284）
 - [ ] Shizuku模式
 
-在「设置 → 环境 → 附近基站小区」填写具有区域查询权限的 OpenCelliD API Key。选定模拟目标后，Portal 优先从本地缓存读取附近的 4G 和 5G 候选。设置页和展开后的悬浮窗都可启用自动选择或手动选择服务小区。5G 资料不足时，可按需生成标有「模拟 5G SA」的小区。小区模拟在 Xposed 或 Native 场景中应用。[OpenCelliD API 文档](https://wiki.opencellid.org/docs/api/overview)
+选定模拟目标后，Portal 优先从本地缓存读取附近的 4G 和 5G 候选。联网查询默认使用 Portal 预置的 OpenCelliD Key，共享查询额度，也可在「设置 → 环境 → 附近基站小区」填写有区域查询权限的自定义 Key。设置页和展开后的悬浮窗都可启用自动选择或手动选择服务小区。5G 资料不足时，可按需生成标有「模拟 5G SA」的小区。小区模拟在 Xposed 或 Native 场景中应用。[OpenCelliD API 文档](https://wiki.opencellid.org/docs/api/overview)
 
 ## 🚀 快速开始
 

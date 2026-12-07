@@ -31,7 +31,7 @@ import kotlin.math.ceil
 internal fun RockerPanel(minimized: Boolean, expanded: Boolean, status: String, speed: Double,
     route: Boolean, canMove: Boolean, targetsEnabled: Boolean, stepEnabled: Boolean, canToggleSteps: Boolean, rocker: RockerView,
     onMinimize: (Boolean) -> Unit, onExpand: () -> Unit, onTargets: () -> Unit,
-    onSpeed: (Double) -> Unit, onEditSpeed: () -> Unit, onStepSimulation: (Boolean) -> Unit,
+    onSpeed: (Double) -> Unit, onEditSpeed: () -> Unit, onCells: () -> Unit, onStepSimulation: (Boolean) -> Unit,
     onDrag: (Float, Float) -> Unit, onDragEnd: () -> Unit) {
     val drag = Modifier.pointerInput(Unit) {
         detectDragGestures(onDragEnd = onDragEnd, onDragCancel = onDragEnd) { change, delta ->
@@ -97,6 +97,9 @@ internal fun RockerPanel(minimized: Boolean, expanded: Boolean, status: String, 
                     },
                     valueRange = 0f..maxOf(50.0, ceil(speed / 10.0) * 10.0).toFloat(),
                     modifier = Modifier.semantics { contentDescription = title }.testTag("rocker_speed_slider"))
+            }
+            TextButton(onClick = onCells, modifier = Modifier.fillMaxWidth().testTag("rocker_nearby_cells")) {
+                Text(stringResource(R.string.nearby_cells_title))
             }
             Row(Modifier.fillMaxWidth().testTag("rocker_step_simulation")
                 .toggleable(stepEnabled, enabled = canToggleSteps, role = Role.Switch, onValueChange = onStepSimulation)

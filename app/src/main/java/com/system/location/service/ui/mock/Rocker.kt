@@ -19,6 +19,7 @@ import com.system.location.service.core.runtime.RuntimePhase
 import com.system.location.service.designsystem.theme.PortalTheme
 import com.system.location.service.ext.rockerCoords
 import com.system.location.service.ui.PortalDialog
+import com.system.location.service.ui.environment.showNearbyCellsPicker
 import kotlin.math.round
 
 /** A single application-owned Compose overlay; it never retains an Activity or Fragment. */
@@ -51,6 +52,7 @@ class Rocker(private val context: Context) {
     private var stepEnabled by mutableStateOf(false)
     private var canToggleSteps by mutableStateOf(false)
     private var speedInput: PortalDialog? = null
+    private var cellPicker: PortalDialog? = null
     var onSpeedChanged: ((Double) -> Unit)? = null
     var onStepSimulationChanged: ((Boolean) -> Unit)? = null
 
@@ -69,7 +71,8 @@ class Rocker(private val context: Context) {
                 RockerPanel(isMinimized, speedExpanded, status, displayedSpeed, route, canMove,
                     targetsEnabled, stepEnabled, canToggleSteps, rockerView, ::minimize, { speedExpanded = !speedExpanded },
                     { resetMovement(); rockerView.listener?.onFinished(); targetMenu.open() },
-                    ::changeSpeed, ::editSpeed, { onStepSimulationChanged?.invoke(it) }, ::drag, ::savePosition)
+                    ::changeSpeed, ::editSpeed, ::openNearbyCells, { onStepSimulationChanged?.invoke(it) },
+                    ::drag, ::savePosition)
             }
         }
         try {
@@ -86,6 +89,7 @@ class Rocker(private val context: Context) {
 
     fun hide() {
         targetMenu.close()
+        cellPicker?.dismiss()
         speedInput?.dismiss()
         resetMovement()
         if (isStart) windowManager.removeViewImmediate(root)
@@ -99,6 +103,7 @@ class Rocker(private val context: Context) {
         if (value) {
             speedExpanded = false
             speedInput?.dismiss()
+            cellPicker?.dismiss()
         }
         isMinimized = value
         if (isStart) root.post { clampPosition() }
@@ -140,6 +145,20 @@ class Rocker(private val context: Context) {
         rockerView.listener?.onFinished()
         speedInput = showRockerSpeedInput(context, displayedSpeed, ::changeSpeed)?.also { dialog ->
             dialog.setOnDismissListener { if (speedInput === dialog) speedInput = null }
+        }
+    }
+    private fun openNearbyCells() {
+        if (cellPicker?.isShowing == true) return
+        resetMovement()
+        rockerView.listener?.onFinished()
+        targetMenu.close()
+        speedInput?.dismiss()
+        cellPicker = try {
+            showNearbyCellsPicker(context, overlay = true).also { dialog ->
+                dialog.setOnDismissListener { if (cellPicker === dialog) cellPicker = null }
+            }
+        } catch (_: WindowManager.BadTokenException) {
+            null
         }
     }
     private fun drag(dx: Float, dy: Float) {

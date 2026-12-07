@@ -48,7 +48,7 @@ class RockerView(context: Context, attributeSet: AttributeSet? = null): View(con
 
     private var mAreaRadius = 0.0f
     private var mRockerInnerCircleRadius = 0.0f
-    private var mRockerColor = 0
+    private var mRockerColor = ContextCompat.getColor(context, R.color.primary)
     private var mAreaColor = 0
     private var isLocked = AtomicBoolean(false)
     private var isAuto = AtomicBoolean(false)
@@ -141,32 +141,48 @@ class RockerView(context: Context, attributeSet: AttributeSet? = null): View(con
         drawDirection(canvas)
 
         mRockerInnerCircleRadius = mAreaRadius * 0.24f
+        drawHandle(canvas)
+    }
+
+    private fun drawHandle(canvas: Canvas) {
+        val x = mRockerPosition.x.toFloat()
+        val y = mRockerPosition.y.toFloat()
+        val radius = mRockerInnerCircleRadius
+        val active = isPressed || isLocked.get()
+
+        if (active) {
+            ringPaint.color = mRockerColor
+            ringPaint.alpha = 180
+            ringPaint.strokeWidth = 3 * density
+            val centerX = mCenterPoint.x.toFloat()
+            val centerY = mCenterPoint.y.toFloat()
+            canvas.drawLine(centerX, centerY, x, y, ringPaint)
+            detailPaint.color = ringPaint.color
+            canvas.drawCircle(centerX, centerY, 2.5f * density, detailPaint)
+        }
+
         detailPaint.color = android.graphics.Color.argb(18, 0, 0, 0)
-        canvas.drawCircle(mRockerPosition.x.toFloat(), mRockerPosition.y + 2 * density,
-            mRockerInnerCircleRadius + density, detailPaint)
-        canvas.drawCircle(
-            mRockerPosition.x.toFloat(),
-            mRockerPosition.y.toFloat(), mRockerInnerCircleRadius, mRockerPaint
-        )
+        canvas.drawCircle(x, y + 2 * density, radius + density, detailPaint)
+        canvas.drawCircle(x, y, radius, mRockerPaint)
         ringPaint.color = gripColor
-        ringPaint.alpha = 70
-        ringPaint.strokeWidth = density
-        canvas.drawCircle(mRockerPosition.x.toFloat(), mRockerPosition.y.toFloat(),
-            mRockerInnerCircleRadius - 2 * density, ringPaint)
+        ringPaint.alpha = if (active) 255 else 150
+        ringPaint.strokeWidth = density * if (active) 1.75f else 1f
+        canvas.drawCircle(x, y, radius * 0.79f, ringPaint)
         ringPaint.alpha = 255
         if (isLocked.get()) {
             drawLock(canvas)
         } else if (isAuto.get()) {
             robotBitmap?.let {
-                val half = mRockerInnerCircleRadius * 0.55f
-                canvas.drawBitmap(it, null, RectF(mRockerPosition.x - half, mRockerPosition.y - half,
-                    mRockerPosition.x + half, mRockerPosition.y + half), lockPaint)
+                val half = radius * 0.55f
+                canvas.drawBitmap(it, null, RectF(x - half, y - half, x + half, y + half), lockPaint)
             }
         } else {
             detailPaint.color = gripColor
-            for (offset in -1..1) {
-                canvas.drawCircle(mRockerPosition.x + offset * 4 * density,
-                    mRockerPosition.y.toFloat(), density, detailPaint)
+            for (row in -1..1 step 2) {
+                for (column in -1..1) {
+                    canvas.drawCircle(x + column * radius * 0.36f,
+                        y + row * radius * 0.18f, radius * 0.10f, detailPaint)
+                }
             }
         }
     }
@@ -200,6 +216,7 @@ class RockerView(context: Context, attributeSet: AttributeSet? = null): View(con
         when (event.action) {
             MotionEvent.ACTION_DOWN -> {
                 returnAnimator?.cancel()
+                isPressed = true
                 listener?.onStarted()
 
                 val moveX = event.x
@@ -249,6 +266,7 @@ class RockerView(context: Context, attributeSet: AttributeSet? = null): View(con
             }
 
             MotionEvent.ACTION_UP -> {
+                isPressed = false
                 cancelPendingLock()
                 if (!isLocked.get()) {
                     listener?.onFinished()
@@ -257,6 +275,7 @@ class RockerView(context: Context, attributeSet: AttributeSet? = null): View(con
             }
 
             MotionEvent.ACTION_CANCEL -> {
+                isPressed = false
                 cancelPendingLock()
                 isLocked.set(false)
                 listener?.onLockChanged(false)
@@ -320,6 +339,7 @@ class RockerView(context: Context, attributeSet: AttributeSet? = null): View(con
 
     fun reset() {
         returnAnimator?.cancel()
+        isPressed = false
         // joystick back to center
         lockRunnable?.let { handler.removeCallbacks(it) }
         lockRunnable = null

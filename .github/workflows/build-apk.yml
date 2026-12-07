@@ -100,6 +100,7 @@ jobs:
           KEY_PASSWORD: ${{ secrets.SIGN_KEY_PASSWORD }}
           AMAP_ANDROID_KEY: ${{ secrets.AMAP_ANDROID_KEY }}
           TENCENT_MAP_KEY: ${{ secrets.TENCENT_MAP_KEY }}
+          OPENCELLID_API_KEY: ${{ secrets.OPENCELLID_API_KEY }}
       - name: Verify signed APKs and upgrade certificate
         if: github.event_name == 'workflow_dispatch'
         env:

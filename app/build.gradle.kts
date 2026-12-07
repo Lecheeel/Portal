@@ -1,5 +1,6 @@
 import com.android.build.api.dsl.ApplicationExtension
 import com.android.build.api.artifact.SingleArtifact
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
@@ -10,6 +11,11 @@ plugins {
 val releaseVersionName = providers.gradleProperty("APP_VERSION_NAME").orElse("2.3.5")
 val releaseVersionCode = providers.gradleProperty("APP_VERSION_CODE").orElse("1790000107").map(String::toInt)
 val revision = providers.gradleProperty("BUILD_REVISION").orElse("unknown")
+val openCellIdKey = providers.environmentVariable("OPENCELLID_API_KEY")
+    .orElse(providers.fileContents(rootProject.layout.projectDirectory.file("local.properties")).asText.map { text ->
+        Properties().apply { text.reader().use(::load) }.getProperty("OPENCELLID_API_KEY", "")
+    })
+    .orElse("")
 require(releaseVersionName.get().matches(Regex("[0-9]+\\.[0-9]+\\.[0-9]+(?:-(?:beta|canary|rc)\\.[0-9]+)?"))) { "APP_VERSION_NAME must be major.minor.patch with optional -beta.N, -canary.N, or -rc.N" }
 require(releaseVersionCode.get() in 1..2_100_000_000) { "Invalid APP_VERSION_CODE" }
 require(revision.get().matches(Regex("[A-Za-z0-9._-]{1,64}"))) { "Invalid BUILD_REVISION" }
@@ -46,6 +52,11 @@ android {
         require(tencentKey.matches(Regex("[A-Za-z0-9-]*"))) { "Invalid TENCENT_MAP_KEY" }
         manifestPlaceholders["TENCENT_MAP_KEY"] = tencentKey
         buildConfigField("String", "TENCENT_MAP_KEY", "\"$tencentKey\"")
+        val cellKey = openCellIdKey.get().trim()
+        require(cellKey.isEmpty() || cellKey.matches(Regex("[A-Za-z0-9._-]{1,256}"))) {
+            "Invalid OPENCELLID_API_KEY"
+        }
+        buildConfigField("String", "OPENCELLID_API_KEY", "\"$cellKey\"")
         manifestPlaceholders["APP_CHANNEL"] = "local"
 
     }

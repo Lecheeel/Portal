@@ -8,8 +8,12 @@ import com.system.location.service.core.geo.Wgs84
 import com.system.location.service.core.runtime.PreparedRuntimeConfiguration
 import com.system.location.service.core.runtime.RuntimeSnapshot
 import com.system.location.service.core.runtime.RuntimeStart
+import com.system.location.service.core.runtime.RuntimeTransfer
+import com.system.location.service.core.runtime.RuntimeTransferWire
+import java.util.zip.GZIPInputStream
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -56,5 +60,16 @@ class NearbyCellsTest {
         assertThrows(IllegalArgumentException::class.java) {
             NearbyCellSnapshot(area, listOf(primary.copy(registered = true), primary.copy(mnc = 1)))
         }
+    }
+
+    @Test fun anInactiveSelectionDoesNotChangeTheExistingPeerWireShape() {
+        val inactive = RuntimeTransfer(RuntimeSnapshot(), false)
+        val encoded = RuntimeTransferWire.encode(inactive)
+        val raw = GZIPInputStream(encoded.inputStream()).bufferedReader().use { it.readText() }
+        assertFalse(raw.contains("nearbyCells"))
+
+        val selected = NearbyCellSnapshot.select(area, primary, emptyList())
+        val active = inactive.copy(state = inactive.state.copy(nearbyCells = selected))
+        assertEquals(active, RuntimeTransferWire.decode(RuntimeTransferWire.encode(active)))
     }
 }

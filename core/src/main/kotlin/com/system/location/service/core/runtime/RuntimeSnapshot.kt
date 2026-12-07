@@ -11,6 +11,8 @@ import com.system.location.service.core.providers.ProviderKind
 import com.system.location.service.core.routing.RoutingConfig
 import java.util.concurrent.atomic.AtomicReference
 import java.util.UUID
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 
 /** P5-07: immutable hand-off between config/sample/environment producers and hook readers. */
@@ -37,6 +39,8 @@ data class RuntimeSnapshot(
     val bearingDeg: Double = 0.0,
     val hasBearings: Boolean = false,
     val configuration: HookConfiguration = HookConfiguration(),
+    @OptIn(ExperimentalSerializationApi::class)
+    @EncodeDefault(EncodeDefault.Mode.NEVER)
     val nearbyCells: NearbyCellSnapshot? = null,
 ) {
     init {

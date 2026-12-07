@@ -4,6 +4,7 @@ import com.system.location.service.core.environment.EnvironmentConfig
 import com.system.location.service.core.environment.CellMode
 import com.system.location.service.core.environment.EnvironmentProfile
 import com.system.location.service.core.environment.EnvironmentSourceMode
+import com.system.location.service.core.environment.NearbyCellSnapshot
 import com.system.location.service.core.location.LocationSample
 import com.system.location.service.core.location.LocationSanitizer
 import com.system.location.service.core.providers.ProviderKind
@@ -36,6 +37,7 @@ data class RuntimeSnapshot(
     val bearingDeg: Double = 0.0,
     val hasBearings: Boolean = false,
     val configuration: HookConfiguration = HookConfiguration(),
+    val nearbyCells: NearbyCellSnapshot? = null,
 ) {
     init {
         require(configRevision >= 0L) { "configRevision must be non-negative" }

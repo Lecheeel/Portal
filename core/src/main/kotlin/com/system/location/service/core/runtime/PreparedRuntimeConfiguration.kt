@@ -4,6 +4,7 @@ import com.system.location.service.core.environment.CellMode
 import com.system.location.service.core.environment.EnvironmentProfile
 import com.system.location.service.core.environment.EnvironmentProfileCodec
 import com.system.location.service.core.environment.EnvironmentSourceMode
+import com.system.location.service.core.environment.NearbyCellSnapshot
 import com.system.location.service.core.carrier.CarrierIdentityConfig
 import com.system.location.service.core.environment.WifiFingerprintImporter
 import com.system.location.service.core.gnss.CapturedGnssSource
@@ -31,6 +32,7 @@ class PreparedRuntimeConfiguration private constructor(
     private val navigation: RinexNavigationResource?,
     private val carrierIdentity: CarrierIdentityConfig?,
     private val batteryTargets: Set<String>?,
+    private val nearbyCells: NearbyCellSnapshot?,
 ) {
     @Suppress("UNCHECKED_CAST")
     private fun <T> value(key: String, fallback: T): T =
@@ -97,13 +99,14 @@ class PreparedRuntimeConfiguration private constructor(
             environment = if ("environment_json" in values) environment else current.environment,
             environmentVersion = if ("environment_json" in values)
                 Math.addExact(current.environmentVersion, 1) else current.environmentVersion,
+            nearbyCells = if ("nearby_cells_json" in values) nearbyCells else current.nearbyCells,
         )
     }
 
     companion object {
         private val nullableStrings = setOf(
             "gnss_capture", "gnss_navigation", "routing_json", "environment_json",
-            "wifi_fingerprint_json", "carrier_identity_json",
+            "wifi_fingerprint_json", "carrier_identity_json", "nearby_cells_json",
         )
         private val extraKeys = nullableStrings + "enable"
         val keys: Set<String> = PortalSettingsSchema.schema.keys() + extraKeys
@@ -145,6 +148,10 @@ class PreparedRuntimeConfiguration private constructor(
                 Json.decodeFromString(RoutingConfig.serializer(), it)
             }
             val environment = (values["environment_json"] as String?)?.let(EnvironmentProfileCodec::decode)
+            val nearbyCells = (values["nearby_cells_json"] as String?)?.let {
+                require(it.length <= 16_384) { "nearby_cells_json too large" }
+                Json.decodeFromString(NearbyCellSnapshot.serializer(), it)
+            }
             (values["wifi_fingerprint_json"] as String?)?.let { WifiFingerprintImporter.importJson(it) }
             (values["cell_mode"] as String?)?.let { values["cell_mode"] = CellMode.valueOf(it) }
             (values["environment_source"] as String?)?.let { values["environment_source"] = EnvironmentSourceMode.valueOf(it) }
@@ -166,7 +173,7 @@ class PreparedRuntimeConfiguration private constructor(
             }
             return PreparedRuntimeConfiguration(
                 values.toMap(), source, captureRejected, routing, environment, navigation, carrierIdentity,
-                batteryTargets,
+                batteryTargets, nearbyCells,
             )
         }
     }

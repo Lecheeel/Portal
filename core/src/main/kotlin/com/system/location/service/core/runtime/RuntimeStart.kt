@@ -29,6 +29,7 @@ data class RuntimeStart(
         accuracyMeters = accuracyMeters ?: current.accuracyMeters,
         sample = null,
         provider = null,
+        nearbyCells = null,
         configuration = current.configuration.copy(enabled = true, reportIntervalMs = reportIntervalMs),
     )
 }

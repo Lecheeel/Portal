@@ -228,7 +228,9 @@ GGA/RMC/GSA/GSV/GST/ZDA
 1. 从 [Releases](https://github.com/Lecheeel/Portal/releases) 安装。
 2. 授予权限
 
+## 🔗 相关项目
 
+**[Guise](https://github.com/Lecheeel/Guise)** 是一个 Android Xposed 模块，可以按应用配置品牌、机型、Android 版本和构建指纹，也支持虚拟相机。
 
 ## 许可证
 

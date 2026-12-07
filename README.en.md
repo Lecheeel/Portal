@@ -228,7 +228,9 @@ Stopping the simulation **leaves the Native Hook loaded**!! ** Restart the relev
 1. Install from [Releases](https://github.com/Lecheeel/Portal/releases).
 2. Grant permissions
 
+## 🔗 Related project
 
+**[Guise](https://github.com/Lecheeel/Guise)** is an Android Xposed module that lets you customize the brand, model, Android version, and build fingerprint reported to each app. It also supports a virtual camera.
 
 ## License
 

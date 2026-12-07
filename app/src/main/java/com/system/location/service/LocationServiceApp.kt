@@ -16,6 +16,7 @@ open class LocationServiceApp: Application() {
         SdkPrivacy.initialize(this)
 
         com.system.location.service.runtime.ScenarioRuntime.initialize()
+        com.system.location.service.environment.NearbyCellsController.initialize()
 
         // Optional SDK restore failures are isolated by SdkPrivacy; runtime remains usable.
     }

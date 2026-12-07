@@ -246,6 +246,7 @@ open class HomeComposeFragment : Fragment() {
             is HomeSelection.Route -> selected.saved.route.points.first()
             null -> null
         }
+        com.system.location.service.environment.NearbyCellsController.setTarget(point)
         mapModel.markedLoc = (selected as? HomeSelection.Point)?.coordinate?.let { it.latitude to it.longitude }
         mapModel.markName = (selected as? HomeSelection.Point)?.name
 

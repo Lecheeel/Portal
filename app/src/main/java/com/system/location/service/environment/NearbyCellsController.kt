@@ -12,7 +12,6 @@ import com.system.location.service.core.geo.Wgs84
 import com.system.location.service.core.runtime.RuntimePhase
 import com.system.location.service.ext.cellMode
 import com.system.location.service.ext.sharedPrefs
-import com.system.location.service.maps.EncryptedKeyStore
 import com.system.location.service.runtime.ScenarioRuntime
 import java.io.File
 import kotlinx.coroutines.CancellationException
@@ -45,6 +44,7 @@ internal object NearbyCellsController {
         val loading: Boolean = false,
         val cached: Boolean = false,
         val issue: NearbyLookupIssue? = null,
+        val lookupKeySource: OpenCellIdKeySource? = null,
         val delivery: Delivery = Delivery.PREVIEW,
     )
 
@@ -60,12 +60,12 @@ internal object NearbyCellsController {
         val loading: Boolean = false,
         val cached: Boolean = false,
         val issue: NearbyLookupIssue? = null,
+        val keySource: OpenCellIdKeySource? = null,
     )
     private data class Publication(val session: Session, val snapshot: NearbyCellSnapshot?, val generation: Int)
 
     private val context get() = LocationServiceApp.appContext
     private val prefs get() = context.getSharedPreferences("nearby_cells", Context.MODE_PRIVATE)
-    private val tokenStore = EncryptedKeyStore("portal.opencellid.key", "opencellid-key.v1")
     private val cache by lazy { NearbyCellCache(File(context.noBackupFilesDir, NearbyCellCache.DIRECTORY_NAME)) }
     private val api = OpenCellIdClient()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -121,7 +121,7 @@ internal object NearbyCellsController {
                     update.cellMode != CellMode.LEGACY_CDMA.name
                 val baseState = UiState(current?.point, selection.mode, selection.supplementNr, choices, choice?.id,
                     loading = current != null && (data == null || data.loading),
-                    cached = data?.cached == true, issue = data?.issue)
+                    cached = data?.cached == true, issue = data?.issue, lookupKeySource = data?.keySource)
                 if (session == null || session.backend == BackendType.MOCK_PROVIDER) {
                     previous = null
                     lastPublished = null
@@ -172,13 +172,13 @@ internal object NearbyCellsController {
 
     fun supplementNr(enabled: Boolean) { persist(selected.value.copy(supplementNr = enabled)) }
 
+    suspend fun keySource(): OpenCellIdKeySource? = withContext(Dispatchers.IO) {
+        OpenCellIdKeySettings.effectiveKey(context)?.source
+    }
+
     suspend fun saveKey(value: String): Boolean {
-        val key = value.trim()
-        if (key.toByteArray(Charsets.UTF_8).size > 256 || key.any { it.isWhitespace() || it.isISOControl() }) return false
         val saved = withContext(Dispatchers.IO) {
-            runCatching {
-                if (key.isEmpty()) tokenStore.clear(context) else tokenStore.write(context, key)
-            }.isSuccess
+            runCatching { OpenCellIdKeySettings.saveCustomKey(context, value) }.isSuccess
         }
         if (saved) retry()
         return saved
@@ -205,7 +205,7 @@ internal object NearbyCellsController {
         val fresh = entry?.fresh(System.currentTimeMillis()) == true
         lookup.value = Lookup(area, entry?.records.orEmpty(), loading = !fresh, cached = entry != null)
         if (fresh) return
-        val key = withContext(Dispatchers.IO) { runCatching { tokenStore.read(context) }.getOrNull() }
+        val key = withContext(Dispatchers.IO) { OpenCellIdKeySettings.effectiveKey(context) }
         if (key == null) {
             lookup.value = lookup.value.copy(loading = false, issue = NearbyLookupIssue.KEY_REQUIRED)
             return
@@ -214,13 +214,13 @@ internal object NearbyCellsController {
             delay(maxOf(350L, 3_000L - (SystemClock.elapsedRealtime() - lastOnlineRequest)))
             lastOnlineRequest = SystemClock.elapsedRealtime()
             val rows = withContext(Dispatchers.IO) {
-                api.cells(area, key).also { runCatching { cache.save(area, System.currentTimeMillis(), it) } }
+                api.cells(area, key.value).also { runCatching { cache.save(area, System.currentTimeMillis(), it) } }
             }
             lookup.value = Lookup(area, rows)
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {
-            lookup.value = lookup.value.copy(loading = false,
+            lookup.value = lookup.value.copy(loading = false, keySource = key.source,
                 issue = (error as? NearbyLookupException)?.issue ?: NearbyLookupIssue.NETWORK)
         }
     }

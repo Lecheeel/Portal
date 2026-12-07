@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -35,6 +36,8 @@ import com.system.location.service.R
 import com.system.location.service.core.environment.CellType
 import com.system.location.service.environment.NearbyCellsController
 import com.system.location.service.environment.NearbyLookupIssue
+import com.system.location.service.environment.OpenCellIdKeySettings
+import com.system.location.service.environment.OpenCellIdKeySource
 import com.system.location.service.ui.PortalDialog
 import com.system.location.service.ui.PortalDialogContent
 import kotlinx.coroutines.launch
@@ -89,7 +92,7 @@ private fun NearbyCellsPicker(manageKey: Boolean, onDismiss: () -> Unit, secure:
         when {
             state.target == null -> Text(stringResource(R.string.nearby_cells_no_target))
             state.loading -> Text(stringResource(R.string.nearby_cells_loading))
-            state.issue != null -> Text(stringResource(lookupMessage(state.issue)))
+            state.issue != null -> Text(stringResource(lookupMessage(state.issue, state.lookupKeySource)))
             state.choices.isEmpty() -> Text(stringResource(R.string.nearby_cells_empty))
         }
         if (state.cached) Text(stringResource(R.string.nearby_cells_cached), style = MaterialTheme.typography.labelMedium)
@@ -160,6 +163,9 @@ private fun CellRadioRow(title: String, selected: Boolean, detail: String? = nul
 private fun OpenCellIdKeyEditor(onDismiss: () -> Unit) {
     val scope = rememberCoroutineScope()
     val uri = LocalUriHandler.current
+    val activeSource by produceState<OpenCellIdKeySource?>(null) {
+        value = NearbyCellsController.keySource()
+    }
     var input by remember { mutableStateOf("") }
     var saving by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
@@ -172,15 +178,25 @@ private fun OpenCellIdKeyEditor(onDismiss: () -> Unit) {
     }
     PortalDialogContent(stringResource(R.string.nearby_cells_key), stringResource(R.string.nearby_cells_key_explanation),
         body = {
+            activeSource?.let {
+                Text(stringResource(if (it == OpenCellIdKeySource.CUSTOM) R.string.nearby_cells_key_custom_active
+                    else R.string.nearby_cells_key_builtin_active),
+                    modifier = Modifier.padding(vertical = 8.dp), style = MaterialTheme.typography.labelLarge)
+            }
             OutlinedTextField(input, { input = it.take(256); failed = false }, Modifier.fillMaxWidth(),
-                label = { Text(stringResource(R.string.nearby_cells_key)) }, enabled = !saving,
+                label = { Text(stringResource(R.string.nearby_cells_key_custom)) }, enabled = !saving,
                 isError = failed, singleLine = true, visualTransformation = PasswordVisualTransformation())
             if (failed) Text(stringResource(R.string.nearby_cells_key_failed))
             TextButton(onClick = { uri.openUri("https://opencellid.org/") }) {
                 Text(stringResource(R.string.nearby_cells_key_site))
             }
         }, buttons = {
-            TextButton(onClick = { save("") }, enabled = !saving) { Text(stringResource(R.string.nearby_cells_key_remove)) }
+            if (activeSource == OpenCellIdKeySource.CUSTOM) {
+                TextButton(onClick = { save("") }, enabled = !saving) {
+                    Text(stringResource(if (OpenCellIdKeySettings.hasBuiltInKey)
+                        R.string.nearby_cells_key_builtin_restore else R.string.nearby_cells_key_remove))
+                }
+            }
             TextButton(onClick = onDismiss, enabled = !saving) { Text(stringResource(android.R.string.cancel)) }
             TextButton(onClick = { save(input) }, enabled = input.isNotBlank() && !saving) {
                 Text(stringResource(R.string.nearby_cells_key_save))
@@ -188,10 +204,12 @@ private fun OpenCellIdKeyEditor(onDismiss: () -> Unit) {
         })
 }
 
-private fun lookupMessage(issue: NearbyLookupIssue?) = when (issue) {
+internal fun lookupMessage(issue: NearbyLookupIssue?, source: OpenCellIdKeySource?) = when (issue) {
     NearbyLookupIssue.KEY_REQUIRED -> R.string.nearby_cells_need_key
-    NearbyLookupIssue.ACCESS_DENIED -> R.string.nearby_cells_key_denied
-    NearbyLookupIssue.QUOTA -> R.string.nearby_cells_quota
+    NearbyLookupIssue.ACCESS_DENIED -> if (source == OpenCellIdKeySource.BUILT_IN)
+        R.string.nearby_cells_builtin_denied else R.string.nearby_cells_key_denied
+    NearbyLookupIssue.QUOTA -> if (source == OpenCellIdKeySource.BUILT_IN)
+        R.string.nearby_cells_builtin_quota else R.string.nearby_cells_quota
     NearbyLookupIssue.BAD_RESPONSE -> R.string.nearby_cells_bad_response
     NearbyLookupIssue.NETWORK, null -> R.string.nearby_cells_network_error
 }

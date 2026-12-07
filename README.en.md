@@ -217,12 +217,15 @@ Stopping the simulation **leaves the Native Hook loaded**!! ** Restart the relev
 - [x] Native sensor extensions (experimental)
 - [x] HIDL/AIDL sensor event injection
 - [ ] PPP/RTK
-- [ ] Neighboring cell list
+- [x] Nearby cell lookup and serving cell selection (experimental)
 - [ ] 5G NSA/SA switching
 - [ ] Mixed physical and virtual SIMs
 - [ ] Scenario template sharing
 - [ ] Temporary kernel privilege escalation (CVE-2026-43499, CVE-2026-43284)
 - [ ] Shizuku mode
+
+Enter an OpenCelliD API key with area-lookup access under Settings → Environment → Nearby cells. After you pick a simulation target, Portal checks the local cache for nearby 4G and 5G candidates first. The settings page and expanded floating joystick both support automatic and manual serving cell selection. When 5G records are sparse, you can generate candidates labeled “Simulated 5G SA.” Cell simulation applies to Xposed or Native scenarios. [OpenCelliD API documentation](https://wiki.opencellid.org/docs/api/overview)
+
 ## 🚀 Quick Start
 
 1. Install from [Releases](https://github.com/Lecheeel/Portal/releases).

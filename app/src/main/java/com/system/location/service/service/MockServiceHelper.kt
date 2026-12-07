@@ -340,6 +340,20 @@ object MockServiceHelper {
         return true
     }
 
+    internal fun putNearbyCells(locationManager: LocationManager,
+        snapshot: com.system.location.service.core.environment.NearbyCellSnapshot?): Boolean {
+        val json = snapshot?.let {
+            kotlinx.serialization.json.Json.encodeToString(
+                com.system.location.service.core.environment.NearbyCellSnapshot.serializer(), it)
+        }
+        val values = mapOf("nearby_cells_json" to json)
+        val request = configurationBundle(values)
+        if (!commandClient.send(locationManager, request) || !request.getBoolean("nearby_cells_applied")) return false
+        FakeLoc.runtimeSnapshots.update(
+            com.system.location.service.core.runtime.PreparedRuntimeConfiguration.prepare(values)::applyTo)
+        return true
+    }
+
     private fun configurationBundle(values: Map<String, Any?>) = Bundle().apply {
         putString("command_id", "put_config")
         values.forEach { (key, value) ->

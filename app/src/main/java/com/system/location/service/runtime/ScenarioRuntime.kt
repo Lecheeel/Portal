@@ -81,6 +81,30 @@ object ScenarioRuntime {
         }
     }
 
+    internal suspend fun applyNearbyCells(
+        scenarioId: String,
+        startedAt: Long?,
+        area: com.system.location.service.core.environment.NearbyCellArea,
+        snapshot: com.system.location.service.core.environment.NearbyCellSnapshot?,
+    ): Boolean? {
+        initialized.await()
+        return commands.withLock {
+            val current = state.value
+            if (current.scenarioId != scenarioId || current.startedAt != startedAt ||
+                current.phase !in setOf(RuntimePhase.RUNNING, RuntimePhase.PAUSED, RuntimePhase.HOLDING) ||
+                current.backend == BackendType.MOCK_PROVIDER ||
+                current.sample?.coordinate?.let(com.system.location.service.core.environment.NearbyCellArea::at) != area
+            ) return@withLock null
+            val manager = context.getSystemService(LocationManager::class.java) ?: return@withLock false
+            withContext(Dispatchers.IO) {
+                runCatching {
+                    if (!MockServiceHelper.isServiceInit()) MockServiceHelper.tryInitService(manager)
+                    MockServiceHelper.putNearbyCells(manager, snapshot)
+                }.getOrDefault(false)
+            }
+        }
+    }
+
     internal fun updateStepSimulation(change: (StepSimulationSettings) -> StepSimulationSettings) = scope.async {
         initialized.await()
         stepChanges.withLock {

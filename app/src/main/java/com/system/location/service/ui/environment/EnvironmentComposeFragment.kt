@@ -492,6 +492,7 @@ private fun EnvironmentScreen(
                 EnvironmentCreationActions(onCreate, onCapture, onImport, capture, onCancelCapture)
             }
             item(key = "sim-environment") {
+                val nearby by com.system.location.service.environment.NearbyCellsController.state.collectAsStateWithLifecycle()
                 val enabled = context.sharedPrefs.getBoolean("carrierIdentityEnabled", false)
                 val config = remember(revision) {
                     runCatching {
@@ -501,8 +502,8 @@ private fun EnvironmentScreen(
                 }
                 val summary = config?.sims.orEmpty().filter { it.enabled }
                     .sortedBy { it.slot }.joinToString(" · ") { "SIM ${it.slot} ${it.carrierName}" }
-                PortalSettingGroup("SIM 与蜂窝环境", 1) { _, rowModifier ->
-                    PortalActionRow(
+                PortalSettingGroup("SIM 与蜂窝环境", 2) { index, rowModifier ->
+                    if (index == 0) PortalActionRow(
                         title = "双卡与运营商",
                         subtitle = if (summary.isEmpty()) "配置国家、运营商和 NR 频段；支持无卡模拟"
                             else summary,
@@ -511,6 +512,19 @@ private fun EnvironmentScreen(
                             com.system.location.service.core.carrier.CarrierIdentityMode.PER_APP)
                             "分应用" else "全局",
                         modifier = rowModifier,
+                    ) else PortalActionRow(
+                        title = stringResource(R.string.nearby_cells_title),
+                        subtitle = stringResource(R.string.nearby_cells_settings_description),
+                        status = stringResource(when (nearby.mode) {
+                            com.system.location.service.environment.NearbyCellsController.Mode.AUTO ->
+                                R.string.nearby_cells_status_auto
+                            com.system.location.service.environment.NearbyCellsController.Mode.MANUAL ->
+                                R.string.nearby_cells_status_manual
+                            com.system.location.service.environment.NearbyCellsController.Mode.DISABLED ->
+                                R.string.nearby_cells_status_off
+                        }),
+                        onClick = { showNearbyCellsPicker(context) },
+                        modifier = rowModifier.testTag("nearby_cells_settings"),
                     )
                 }
             }

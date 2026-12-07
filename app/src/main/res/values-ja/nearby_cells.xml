@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nearby_cells_title">周辺のセル</string>
+    <string name="nearby_cells_target">目標座標 %1$.4f、%2$.4f</string>
+    <string name="nearby_cells_off">周辺セルのシミュレーションを無効にする</string>
+    <string name="nearby_cells_auto">接続セルを自動選択</string>
+    <string name="nearby_cells_supplement">5G データが少ない場合にセルを生成</string>
+    <string name="nearby_cells_no_target">地図で目標を選択するか、シナリオを開始してください。</string>
+    <string name="nearby_cells_loading">目標周辺のセルを検索中…</string>
+    <string name="nearby_cells_empty">この地域に利用できる 4G または 5G の記録がありません。</string>
+    <string name="nearby_cells_cached">ローカルキャッシュの結果を表示中</string>
+    <string name="nearby_cells_attribution">セルデータ提供 OpenCelliD (CC BY-SA 4.0)</string>
+    <string name="nearby_cells_modeled">シミュレーション 5G SA</string>
+    <string name="nearby_cells_database">データベースの記録・約 %1$d m</string>
+    <string name="nearby_cells_row">%1$s・%2$s</string>
+    <string name="nearby_cells_row_details">%1$s・セル %2$d・%3$s</string>
+    <string name="nearby_cells_auto_selected">自動選択 %1$s・セル %2$d・%3$s</string>
+    <string name="nearby_cells_key">OpenCelliD API キー</string>
+    <string name="nearby_cells_retry">再試行</string>
+    <string name="nearby_cells_mode_unavailable">現在の基地局モードでは周辺セルを適用できません。</string>
+    <string name="nearby_cells_manual_unavailable">手動で選択したセルはここでは利用できません。選び直すか自動選択に切り替えてください。</string>
+    <string name="nearby_cells_applied">現在のシナリオに適用済み</string>
+    <string name="nearby_cells_apply_failed">適用に失敗しました。Xposed モジュールのバージョンと接続を確認してください。</string>
+    <string name="nearby_cells_applying">現在のシナリオに適用中…</string>
+    <string name="nearby_cells_preview">選択を保存しました。Xposed または Native のシナリオで有効になります。</string>
+    <string name="nearby_cells_key_explanation">地域検索が許可されたキーを使用してください。キャッシュがない場合、目標周辺の検索範囲を OpenCelliD に送信します。</string>
+    <string name="nearby_cells_key_failed">キーを保存できませんでした。入力を確認してください。</string>
+    <string name="nearby_cells_key_site">OpenCelliD を開く</string>
+    <string name="nearby_cells_key_remove">キーを削除</string>
+    <string name="nearby_cells_key_save">保存</string>
+    <string name="nearby_cells_need_key">新しいキャッシュがありません。「設定 → 環境 → 周辺のセル」で OpenCelliD キーを設定してください。</string>
+    <string name="nearby_cells_key_denied">OpenCelliD がリクエストを拒否しました。キーと地域検索の権限を確認してください。</string>
+    <string name="nearby_cells_quota">OpenCelliD の検索上限に達しました。</string>
+    <string name="nearby_cells_bad_response">OpenCelliD の応答を読み取れませんでした。</string>
+    <string name="nearby_cells_network_error">検索に失敗しました。ネットワーク接続を確認してください。</string>
+    <string name="nearby_cells_settings_description">目標周辺の 4G・5G セルから接続セルを選択</string>
+    <string name="nearby_cells_status_off">無効</string>
+    <string name="nearby_cells_status_auto">自動</string>
+    <string name="nearby_cells_status_manual">手動</string>
+</resources>

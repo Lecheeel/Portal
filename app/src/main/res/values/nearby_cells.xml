@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nearby_cells_title">附近基站小区</string>
+    <string name="nearby_cells_target">目标坐标 %1$.4f，%2$.4f</string>
+    <string name="nearby_cells_off">关闭附近小区模拟</string>
+    <string name="nearby_cells_auto">自动选择服务小区</string>
+    <string name="nearby_cells_supplement">5G 资料不足时生成模拟小区</string>
+    <string name="nearby_cells_no_target">请先在地图选择模拟目标，或启动场景。</string>
+    <string name="nearby_cells_loading">正在查找目标附近的小区…</string>
+    <string name="nearby_cells_empty">此区域暂无可用的 4G 或 5G 记录。</string>
+    <string name="nearby_cells_cached">当前列表来自本地缓存</string>
+    <string name="nearby_cells_attribution">小区数据来自 OpenCelliD（CC BY-SA 4.0）</string>
+    <string name="nearby_cells_modeled">模拟 5G SA</string>
+    <string name="nearby_cells_database">数据库记录 · 约 %1$d 米</string>
+    <string name="nearby_cells_row">%1$s · %2$s</string>
+    <string name="nearby_cells_row_details">%1$s · 小区 %2$d · %3$s</string>
+    <string name="nearby_cells_auto_selected">自动选中 %1$s · 小区 %2$d · %3$s</string>
+    <string name="nearby_cells_key">OpenCelliD API Key</string>
+    <string name="nearby_cells_retry">重试</string>
+    <string name="nearby_cells_mode_unavailable">当前基站模式不应用附近小区。</string>
+    <string name="nearby_cells_manual_unavailable">手动选中的小区在此处不可用，可以重新选择或切换到自动。</string>
+    <string name="nearby_cells_applied">已应用到当前场景</string>
+    <string name="nearby_cells_apply_failed">应用失败，请检查 Xposed 模块版本和连接后重试。</string>
+    <string name="nearby_cells_applying">正在应用到当前场景…</string>
+    <string name="nearby_cells_preview">选择已保存，在 Xposed 或 Native 场景中生效。</string>
+    <string name="nearby_cells_key_explanation">请使用有区域查询权限的 Key。缓存不足时，Portal 会向 OpenCelliD 发送目标附近的查询范围。</string>
+    <string name="nearby_cells_key_failed">无法保存 Key，请检查输入后重试。</string>
+    <string name="nearby_cells_key_site">打开 OpenCelliD</string>
+    <string name="nearby_cells_key_remove">清除 Key</string>
+    <string name="nearby_cells_key_save">保存</string>
+    <string name="nearby_cells_need_key">本地无新缓存。请在「设置 → 环境 → 附近基站小区」填写 OpenCelliD Key。</string>
+    <string name="nearby_cells_key_denied">OpenCelliD 拒绝请求，请检查 Key 和区域查询权限。</string>
+    <string name="nearby_cells_quota">已达到 OpenCelliD 查询额度。</string>
+    <string name="nearby_cells_bad_response">无法读取 OpenCelliD 返回的小区数据。</string>
+    <string name="nearby_cells_network_error">查询失败，请检查网络后重试。</string>
+    <string name="nearby_cells_settings_description">按模拟目标查找 4G、5G 小区，并选择服务小区</string>
+    <string name="nearby_cells_status_off">关闭</string>
+    <string name="nearby_cells_status_auto">自动</string>
+    <string name="nearby_cells_status_manual">手动</string>
+</resources>

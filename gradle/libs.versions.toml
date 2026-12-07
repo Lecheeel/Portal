@@ -19,7 +19,7 @@ fragment = "1.9.1"
 transition = "1.7.2"
 jetbrainsKotlinJvm = "2.4.21"
 amap3dLocationSearch = "11.2.000_loc11.2.000_sea9.8.0"
-composeBom = "2026.11.01"
+composeBom = "2026.12.00"
 activityCompose = "1.13.0"
 
 [libraries]

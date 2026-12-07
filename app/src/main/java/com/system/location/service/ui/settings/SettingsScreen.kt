@@ -61,6 +61,7 @@ import com.system.location.service.privacy.SdkPrivacy
 import com.system.location.service.runtime.ScenarioRuntime
 import com.system.location.service.ui.gnss.GnssCaptureStatus
 import com.system.location.service.ui.gnss.GnssPolicyControls
+import com.system.location.service.ui.mock.RockerOpacitySetting
 import com.system.location.service.ui.preferenceRevision
 import com.system.location.service.ui.viewmodel.GnssCaptureViewModel
 import com.system.location.service.update.UpdateChannel
@@ -249,7 +250,7 @@ internal fun SettingsScreen(
                 }
                 if (category == SettingsCategory.MOTION) {
                     item(key = "motion") {
-                        PortalSettingGroup("运动与摇杆", 4) { index, rowModifier ->
+                        PortalSettingGroup("运动与摇杆", 5) { index, rowModifier ->
                             when (index) {
                                 0 -> PortalActionRow("摇杆速度", "%.2f 米/秒".format(values.speed), onEditSpeed, status = "保存后立即更新",
                                     modifier = rowModifier,
@@ -276,6 +277,7 @@ internal fun SettingsScreen(
                                     onCheckedChange = hookAction { context.physicalNoise = it },
                                     modifier = rowModifier,
                                 )
+                                4 -> RockerOpacitySetting(rowModifier)
                             }
                         }
                     }

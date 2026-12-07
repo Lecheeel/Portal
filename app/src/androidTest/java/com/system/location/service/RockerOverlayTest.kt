@@ -16,6 +16,8 @@ import androidx.navigation.findNavController
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.system.location.service.core.backend.BackendType
+import com.system.location.service.data.persistence.StepSimulationPreferences
 import com.system.location.service.runtime.ScenarioRuntime
 import com.system.location.service.ui.mock.RockerOverlay
 import com.system.location.service.ext.speed
@@ -106,6 +108,12 @@ class RockerOverlayTest {
         val previouslyEnabled = preferences.getBoolean("enabled", true)
         val hadSpeed = context.sharedPrefs.contains("speed")
         val savedSpeed = context.speed
+        val savedSteps = context.sharedPrefs.all.filterKeys { it in StepSimulationPreferences.keys }
+        val savedBackend = runBlocking {
+            ScenarioRuntime.awaitInitialized()
+            ScenarioRuntime.state.value.backend
+        }
+        val savedOpacity = RockerOverlay.opacity.value
         context.speed = 3.05
         preferences.edit().remove("enabled").commit()
         try {
@@ -121,23 +129,47 @@ class RockerOverlayTest {
                 awaitOverlay("rocker_direction")
                 compose.onNodeWithTag("rocker_speed_slider").assertDoesNotExist()
                 captureUi("overlay-expanded")
+                val gear = compose.onNodeWithTag("rocker_settings")
+                val gripCenter = compose.onNodeWithContentDescription(context.getString(R.string.overlay_drag))
+                    .fetchSemanticsNode().boundsInRoot.center.x
+                val gearCenter = gear.fetchSemanticsNode().boundsInRoot.center.x
+                val targetCenter = compose.onNodeWithTag("rocker_targets").fetchSemanticsNode().boundsInRoot.center.x
+                assertTrue(gripCenter < gearCenter && gearCenter < targetCenter)
+                gear.performClick()
+                compose.onNodeWithTag("rocker_opacity").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.SetProgress) {
+                    it(70f)
+                }
+                assertEquals(70, RockerOverlay.opacity.value)
+                compose.onNodeWithText(context.getString(android.R.string.ok)).performClick()
+                compose.openPage(scenario, R.id.nav_settings_motion)
+                compose.scrollTo(hasTestTag("settings_rocker_opacity")).performClick()
+                compose.onNodeWithTag("settings_rocker_opacity")
+                    .assertTextContains(context.getString(R.string.overlay_opacity_percent, 70))
+                compose.onNodeWithText(context.getString(R.string.overlay_opacity_reset)).performClick()
+                assertEquals(RockerOverlay.DEFAULT_OPACITY, RockerOverlay.opacity.value)
+                runBlocking {
+                    check(ScenarioRuntime.selectBackend(BackendType.XPOSED).await())
+                    ScenarioRuntime.updateStepSimulation { it.copy(enabled = false) }.await()
+                }
+                val steps = compose.onNodeWithTag("rocker_step_simulation")
+                steps.assertIsOff().performClick()
+                compose.waitUntil(5_000) { StepSimulationPreferences.read(context.sharedPrefs.all).enabled }
+                steps.assertIsOn().performClick()
+                compose.waitUntil(5_000) { !StepSimulationPreferences.read(context.sharedPrefs.all).enabled }
+                steps.assertIsOff()
                 compose.onNodeWithTag("rocker_speed_toggle").performClick()
                 awaitOverlay("rocker_speed_slider")
                 compose.onNodeWithTag("rocker_speed_slider").assertContentDescriptionEquals(context.getString(R.string.rocker_speed))
                 compose.onNodeWithTag("rocker_speed_slider").assertIsDisplayed()
                 captureUi("overlay-speed-expanded")
-                compose.onNodeWithTag("rocker_speed_up").performClick()
-                runBlocking { withTimeout(5000) { while (kotlin.math.abs(context.speed - 3.15) > 0.001) delay(10) } }
-                compose.onNodeWithText(context.getString(R.string.overlay_speed_number, context.speed)).assertIsDisplayed()
-                compose.onNodeWithTag("rocker_speed_down").performClick()
-                runBlocking { withTimeout(5000) { while (kotlin.math.abs(context.speed - 3.05) > 0.001) delay(10) } }
-                compose.onNodeWithText(context.getString(R.string.speed_kmh, context.speed * 3.6)).assertIsDisplayed()
-                compose.onNodeWithTag("rocker_speed_edit").performClick()
-                awaitOverlay("rocker_speed_input")
-                compose.onNodeWithTag("rocker_speed_input").performTextReplacement("2.37")
-                compose.onNodeWithText(context.getString(android.R.string.ok)).performClick()
+                compose.onNodeWithTag("rocker_speed_up").assertDoesNotExist()
+                compose.onNodeWithTag("rocker_speed_down").assertDoesNotExist()
+                compose.onNodeWithTag("rocker_speed_edit").assertDoesNotExist()
+                compose.onNodeWithTag("rocker_speed_slider")
+                    .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.SetProgress) { it(2.37f) }
                 runBlocking { withTimeout(5000) { while (kotlin.math.abs(context.speed - 2.37) > 0.001) delay(10) } }
-                compose.onNodeWithText(context.getString(R.string.overlay_speed_number, context.speed)).assertIsDisplayed()
+                compose.onNodeWithTag("rocker_speed_toggle")
+                    .assertTextContains(context.getString(R.string.overlay_speed_value, context.speed))
                 compose.onNodeWithContentDescription(context.getString(R.string.overlay_minimize)).performClick()
                 awaitOverlay("rocker_expand")
                 compose.onNodeWithTag("rocker_expand").performClick()
@@ -167,11 +199,27 @@ class RockerOverlayTest {
                     compose.onNodeWithContentDescription("打开悬浮窗").performClick()
                     awaitOverlay("rocker_expand")
                 }
+                scenario.onActivity { it.finish() }
+                compose.waitUntil(5_000) { scenario.state == androidx.lifecycle.Lifecycle.State.DESTROYED }
             }
         } finally {
-            instrumentation.runOnMainSync { RockerOverlay.setEnabled(false) }
+            instrumentation.runOnMainSync {
+                RockerOverlay.setOpacity(savedOpacity)
+                RockerOverlay.setEnabled(false)
+            }
             preferences.edit().putBoolean("enabled", previouslyEnabled).commit()
             if (hadSpeed) context.speed = savedSpeed else context.sharedPrefs.edit().remove("speed").commit()
+            runBlocking { ScenarioRuntime.selectBackend(savedBackend).await() }
+            context.sharedPrefs.edit().apply {
+                StepSimulationPreferences.keys.forEach { key ->
+                    when (val value = savedSteps[key]) {
+                        is Boolean -> putBoolean(key, value)
+                        is Int -> putInt(key, value)
+                        is String -> putString(key, value)
+                        else -> remove(key)
+                    }
+                }
+            }.commit()
             if (!overlayWasAllowed) overlayPermission("default")
         }
     }

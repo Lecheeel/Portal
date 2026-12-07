@@ -238,4 +238,7 @@ object CarrierPresetCatalog {
 
     fun forCountry(countryIso: String): List<CarrierPreset> =
         presets.filter { it.countryIso.equals(countryIso, ignoreCase = true) }
+
+    fun forNetwork(mcc: Int, mnc: Int): CarrierPreset? =
+        presets.firstOrNull { it.mcc == mcc && it.mnc == mnc }
 }

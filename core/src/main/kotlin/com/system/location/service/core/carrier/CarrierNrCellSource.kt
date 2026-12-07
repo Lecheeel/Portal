@@ -14,12 +14,29 @@ object CarrierNrCellSource {
     fun cellsAt(point: Wgs84, seed: Long, profile: SimCarrierProfile,
         references: List<CellTower> = emptyList()): List<CellTower> {
         require(profile.radio == CarrierRadio.NR)
+        return generate(point, seed, profile.slot, profile.mcc, profile.mnc, profile.mncDigits,
+            profile.operatorName, profile.nrBand, profile.nrArfcn, references)
+    }
+
+    /** Model a serving network from nearby LTE records, independently of the SIM's home PLMN. */
+    fun fromNearbyLte(point: Wgs84, seed: Long, anchor: CellTower,
+        references: List<CellTower>, band: Int): List<CellTower> {
+        require(anchor.type == CellType.LTE)
+        val compatible = references.filter {
+            it.mcc == anchor.mcc && it.mnc == anchor.mnc && it.mncDigits == anchor.mncDigits
+        }
+        return generate(point, seed, 0, anchor.mcc, anchor.mnc, requireNotNull(anchor.mncDigits),
+            anchor.operatorName, band, CarrierNrChannel.defaultArfcn(band), compatible)
+    }
+
+    private fun generate(point: Wgs84, seed: Long, slot: Int, mcc: Int, mnc: Int, digits: Int,
+        operatorName: String?, band: Int, arfcn: Int, references: List<CellTower>): List<CellTower> {
         val candidates = references.filter { it.type == CellType.LTE }
             .sortedByDescending { it.rsrp }.take(5)
         val count = if (candidates.isEmpty()) 4 else (candidates.size + 1).coerceIn(2, 6)
         var base = seed
         listOf(floor(point.latitude * 200).toLong(), floor(point.longitude * 200).toLong(),
-            profile.mcc.toLong(), profile.mnc.toLong(), profile.slot.toLong()).forEach {
+            mcc.toLong(), mnc.toLong(), slot.toLong()).forEach {
             base = mix(base xor it)
         }
         val area = 1 + positive(base) % 16777214
@@ -32,13 +49,13 @@ object CarrierNrCellSource {
             val referenceSignal = candidates.getOrNull(index)?.rsrp
             val signal = if (index == 0) (referenceSignal ?: -85).coerceIn(-100, -65)
                 else minOf(referenceSignal ?: (-95 - index * 3), -90 - index * 2).coerceAtLeast(-130)
-            CellTower(type = CellType.NR, mcc = profile.mcc, mnc = profile.mnc,
+            CellTower(type = CellType.NR, mcc = mcc, mnc = mnc,
                 areaCode = area.toInt(), cellId = nci,
                 pci = (pciStart + index * 37) % 1008,
-                arfcn = profile.nrArfcn, rsrp = signal, rsrq = -10 - index,
+                arfcn = arfcn, rsrp = signal, rsrq = -10 - index,
                 rssnr = 22 - index * 3, registered = index == 0,
-                mncDigits = profile.mncDigits, operatorName = profile.operatorName,
-                bands = listOf(profile.nrBand))
+                mncDigits = digits, operatorName = operatorName,
+                bands = listOf(band))
         }
     }
 

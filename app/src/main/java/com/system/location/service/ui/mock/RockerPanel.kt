@@ -14,7 +14,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.disabled
@@ -27,7 +29,8 @@ import kotlin.math.ceil
 
 @Composable
 internal fun RockerPanel(minimized: Boolean, expanded: Boolean, status: String, speed: Double,
-    route: Boolean, canMove: Boolean, targetsEnabled: Boolean, stepEnabled: Boolean, canToggleSteps: Boolean, rocker: RockerView,
+    route: Boolean, canMove: Boolean, targetsEnabled: Boolean, stepEnabled: Boolean, canToggleSteps: Boolean,
+    stepFeedback: String?, rocker: RockerView,
     onMinimize: (Boolean) -> Unit, onExpand: () -> Unit, onSettings: () -> Unit, onTargets: () -> Unit,
     onSpeed: (Double) -> Unit, onCells: () -> Unit, onStepSimulation: (Boolean) -> Unit,
     onDrag: (Float, Float) -> Unit, onDragEnd: () -> Unit) {
@@ -105,6 +108,18 @@ internal fun RockerPanel(minimized: Boolean, expanded: Boolean, status: String, 
                     valueRange = 0f..maxOf(50.0, ceil(speed / 10.0) * 10.0).toFloat(),
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp)
                         .semantics { contentDescription = title }.testTag("rocker_speed_slider"))
+            }
+            if (stepFeedback != null) {
+                Surface(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp).padding(bottom = 4.dp),
+                    shape = MaterialTheme.shapes.small,
+                    color = MaterialTheme.colorScheme.inverseSurface,
+                    contentColor = MaterialTheme.colorScheme.inverseOnSurface,
+                ) {
+                    Text(stepFeedback, Modifier.padding(horizontal = 10.dp, vertical = 7.dp)
+                        .semantics { liveRegion = LiveRegionMode.Polite },
+                        style = MaterialTheme.typography.labelMedium)
+                }
             }
         }
     }

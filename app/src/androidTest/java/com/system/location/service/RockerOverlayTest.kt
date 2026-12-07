@@ -147,16 +147,6 @@ class RockerOverlayTest {
                     .assertTextContains(context.getString(R.string.overlay_opacity_percent, 70))
                 compose.onNodeWithText(context.getString(R.string.overlay_opacity_reset)).performClick()
                 assertEquals(RockerOverlay.DEFAULT_OPACITY, RockerOverlay.opacity.value)
-                runBlocking {
-                    check(ScenarioRuntime.selectBackend(BackendType.XPOSED).await())
-                    ScenarioRuntime.updateStepSimulation { it.copy(enabled = false) }.await()
-                }
-                val steps = compose.onNodeWithTag("rocker_step_simulation")
-                steps.assertIsOff().performClick()
-                compose.waitUntil(5_000) { StepSimulationPreferences.read(context.sharedPrefs.all).enabled }
-                steps.assertIsOn().performClick()
-                compose.waitUntil(5_000) { !StepSimulationPreferences.read(context.sharedPrefs.all).enabled }
-                steps.assertIsOff()
                 compose.onNodeWithTag("rocker_speed_toggle").performClick()
                 awaitOverlay("rocker_speed_slider")
                 compose.onNodeWithTag("rocker_speed_slider").assertContentDescriptionEquals(context.getString(R.string.rocker_speed))
@@ -199,6 +189,30 @@ class RockerOverlayTest {
                     compose.onNodeWithContentDescription("打开悬浮窗").performClick()
                     awaitOverlay("rocker_expand")
                 }
+                runBlocking {
+                    check(ScenarioRuntime.selectBackend(BackendType.XPOSED).await())
+                    ScenarioRuntime.updateStepSimulation { it.copy(enabled = false) }.await()
+                }
+                compose.onNodeWithTag("rocker_expand").performClick()
+                awaitOverlay("rocker_step_simulation")
+                scenario.onActivity { assertTrue(it.moveTaskToBack(true)) }
+                compose.waitUntil(5_000) { scenario.state == androidx.lifecycle.Lifecycle.State.CREATED }
+
+                val steps = compose.onNodeWithTag("rocker_step_simulation")
+                val enabledMessage = context.getString(R.string.overlay_steps_enabled)
+                val disabledMessage = context.getString(R.string.overlay_steps_disabled)
+                steps.assertIsOff().performTouchInput { click() }
+                compose.waitUntil(5_000) { compose.onAllNodesWithText(enabledMessage).fetchSemanticsNodes().isNotEmpty() }
+                assertTrue(StepSimulationPreferences.read(context.sharedPrefs.all).enabled)
+                steps.assertIsOn()
+                compose.onNodeWithText(enabledMessage).assertIsDisplayed()
+                steps.performTouchInput { click() }
+                compose.waitUntil(5_000) { compose.onAllNodesWithText(disabledMessage).fetchSemanticsNodes().isNotEmpty() }
+                assertFalse(StepSimulationPreferences.read(context.sharedPrefs.all).enabled)
+                steps.assertIsOff()
+                compose.onNodeWithText(disabledMessage).assertIsDisplayed()
+                compose.waitUntil(5_000) { compose.onAllNodesWithText(disabledMessage).fetchSemanticsNodes().isEmpty() }
+
                 scenario.onActivity { it.finish() }
                 compose.waitUntil(5_000) { scenario.state == androidx.lifecycle.Lifecycle.State.DESTROYED }
             }

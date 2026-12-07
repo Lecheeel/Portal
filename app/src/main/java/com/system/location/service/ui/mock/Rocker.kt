@@ -51,6 +51,8 @@ class Rocker(private val context: Context) {
     private var targetsEnabled by mutableStateOf(true)
     private var stepEnabled by mutableStateOf(false)
     private var canToggleSteps by mutableStateOf(false)
+    private var stepFeedback by mutableStateOf<String?>(null)
+    private val dismissStepFeedback = Runnable { stepFeedback = null }
     private var cellPicker: PortalDialog? = null
     private var settings: PortalDialog? = null
     private var opacity = 1f
@@ -71,7 +73,8 @@ class Rocker(private val context: Context) {
         root.setContent {
             PortalTheme {
                 RockerPanel(isMinimized, speedExpanded, status, displayedSpeed, route, canMove,
-                    targetsEnabled, stepEnabled, canToggleSteps, rockerView, ::minimize, { speedExpanded = !speedExpanded },
+                    targetsEnabled, stepEnabled, canToggleSteps, stepFeedback, rockerView,
+                    ::minimize, { speedExpanded = !speedExpanded },
                     ::openSettings,
                     { resetMovement(); rockerView.listener?.onFinished(); targetMenu.open() },
                     ::changeSpeed, ::openNearbyCells, { onStepSimulationChanged?.invoke(it) },
@@ -95,6 +98,7 @@ class Rocker(private val context: Context) {
         cellPicker?.dismiss()
         settings?.dismiss()
         resetMovement()
+        clearStepFeedback()
         if (isStart) windowManager.removeViewImmediate(root)
         isStart = false
         if (::root.isInitialized) root.disposeComposition()
@@ -105,6 +109,7 @@ class Rocker(private val context: Context) {
     fun minimize(value: Boolean) {
         if (value) {
             speedExpanded = false
+            clearStepFeedback()
             cellPicker?.dismiss()
             settings?.dismiss()
         }
@@ -142,6 +147,19 @@ class Rocker(private val context: Context) {
         stepEnabled = enabled
         canToggleSteps = canToggle
     }
+
+    fun showStepFeedback(message: String) {
+        if (!isStart || isMinimized) return
+        root.removeCallbacks(dismissStepFeedback)
+        stepFeedback = message
+        root.postDelayed(dismissStepFeedback, 3500L)
+    }
+
+    private fun clearStepFeedback() {
+        if (::root.isInitialized) root.removeCallbacks(dismissStepFeedback)
+        dismissStepFeedback.run()
+    }
+
     private fun changeSpeed(speed: Double) {
         displayedSpeed = (round(speed * 100.0) / 100.0).coerceIn(0.0, 1000.0)
         onSpeedChanged?.invoke(displayedSpeed)

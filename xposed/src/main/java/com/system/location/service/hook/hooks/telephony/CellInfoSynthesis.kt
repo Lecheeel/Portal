@@ -52,6 +52,13 @@ object CellInfoSynthesis {
             return CellInfoSynthesisResult.Unavailable
         }
         val point = pointForRoute(route, state) ?: return CellInfoSynthesisResult.Unavailable
+        // This list describes the serving network at the simulated point. SIM carrier identity
+        // remains separate and must not rewrite the selected network's PLMN or radio identifiers.
+        nearbyAt(state, point, hasVirtual)?.let { nearby ->
+            buildStandardCells(nearby, nearby = true).takeIf { it.isNotEmpty() }?.let {
+                return CellInfoSynthesisResult.Synthetic(it)
+            }
+        }
         val replay = capturedProfile(state, point)
         val hasCapturedCells = !replay?.cells.isNullOrEmpty() || !replay?.cdmaCells.isNullOrEmpty()
         if (!state.simReady && !hasCapturedCells && !hasVirtual) {
@@ -115,6 +122,22 @@ object CellInfoSynthesis {
     internal fun pointForCaller(uid: Int, state: RuntimeSnapshot): Wgs84? = pointForRoute(
         com.system.location.service.hook.hooks.ListenerRouting.decisionFor(null, uid, state.routing), state)
 
+    internal fun nearbyServing(state: RuntimeSnapshot, route: RoutingDecision, virtual: Boolean = false) =
+        pointForRoute(route, state)?.let { nearbyAt(state, it, virtual)?.firstOrNull() }
+
+    internal fun nearbyServingForCaller(uid: Int, virtual: Boolean): com.system.location.service.core.environment.CellTower? {
+        val state = FakeLoc.runtimeSnapshots.current()
+        if (state.nearbyCells == null) return null
+        val route = com.system.location.service.hook.hooks.ListenerRouting.decisionFor(null, uid, state.routing)
+        return nearbyServing(state, route, virtual)
+    }
+
+    private fun nearbyAt(state: RuntimeSnapshot, point: Wgs84, virtual: Boolean) =
+        state.nearbyCells?.takeIf {
+            state.configuration.enabled && (state.simReady || virtual) &&
+                state.cellMode != CellMode.NO_SIM_WIFI_ONLY && state.cellMode != CellMode.LEGACY_CDMA
+        }?.cellsAt(point)
+
     private fun pointForRoute(route: RoutingDecision, state: RuntimeSnapshot): Wgs84? = when (route) {
         RoutingDecision.Deny -> null
         is RoutingDecision.Point -> route.point
@@ -141,20 +164,24 @@ object CellInfoSynthesis {
                 com.system.location.service.core.carrier.CarrierNrCellSource.cellsAt(point, seed, it, records.cells)
             else matching
         } ?: records.cells
-        val standardCells = buildAllOrNothing(towers) { tower ->
-            when (tower.type) {
-                CellType.GSM -> buildGsm(tower)
-                CellType.WCDMA -> buildWcdma(tower)
-                CellType.LTE -> buildLte(tower)
-                CellType.NR -> buildNr(tower)
-            }
-        }
+        val standardCells = buildStandardCells(towers)
         if (towers.isNotEmpty() && standardCells.isEmpty()) return emptyList()
         val cdmaTowers = if (identity == null) records.cdmaCells else emptyList()
         val cdmaCells = buildAllOrNothing(cdmaTowers) { tower -> buildCdma(tower) }
         if (cdmaTowers.isNotEmpty() && cdmaCells.isEmpty()) return emptyList()
         return standardCells + cdmaCells
     }
+
+    private fun buildStandardCells(towers: List<com.system.location.service.core.environment.CellTower>,
+        nearby: Boolean = false) =
+        buildAllOrNothing(towers) { tower ->
+            when (tower.type) {
+                CellType.GSM -> buildGsm(tower)
+                CellType.WCDMA -> buildWcdma(tower)
+                CellType.LTE -> buildLte(tower, unknown = if (nearby) CellInfo.UNAVAILABLE else 0)
+                CellType.NR -> buildNr(tower)
+            }
+        }
 
     private fun buildGsm(tower: com.system.location.service.core.environment.CellTower): CellInfo? =
         runCatching {
@@ -232,13 +259,13 @@ object CellInfoSynthesis {
         cell
     }.getOrNull()
 
-    private fun buildLte(tower: com.system.location.service.core.environment.CellTower): CellInfo? =
+    private fun buildLte(tower: com.system.location.service.core.environment.CellTower, unknown: Int): CellInfo? =
         runCatching {
             val mncDigits = tower.mncDigits ?: return null
             val identity = Reflection.newInstance(
                 CellIdentityLte::class.java,
                 tower.mcc.toString().padStart(3, '0'), tower.mnc.toString().padStart(mncDigits, '0'),
-                tower.cellId.toInt(), tower.pci ?: 0, tower.areaCode, tower.arfcn ?: 0,
+                tower.cellId.toInt(), tower.pci ?: unknown, tower.areaCode, tower.arfcn ?: unknown,
             ) as CellIdentityLte
             val signal = Reflection.newInstance(CellSignalStrengthLte::class.java) as CellSignalStrengthLte
             Reflection.setIntField(signal, "mRsrp", tower.rsrp)
@@ -251,6 +278,9 @@ object CellInfoSynthesis {
             Reflection.setObjectField(cell, "mCellSignalStrengthLte", signal)
             Reflection.callMethod(cell, "setRegistered", tower.registered)
             Reflection.callMethod(cell, "setTimeStamp", SystemClock.elapsedRealtimeNanos())
+            if (unknown == CellInfo.UNAVAILABLE) {
+                Reflection.callMethod(cell, "setCellConnectionStatus", if (tower.registered) 1 else 0)
+            }
             cell
         }.getOrNull()
 

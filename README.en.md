@@ -224,8 +224,6 @@ Stopping the simulation **leaves the Native Hook loaded**!! ** Restart the relev
 - [ ] Temporary kernel privilege escalation (CVE-2026-43499, CVE-2026-43284)
 - [ ] Shizuku mode
 
-After you pick a simulation target, Portal checks the local cache for nearby 4G and 5G candidates first. Online lookup uses Portal’s built-in OpenCelliD key and its shared quota by default. You can enter your own key with area-lookup access under Settings → Environment → Nearby cells. The settings page and expanded floating joystick both support automatic and manual serving cell selection. When 5G records are sparse, you can generate candidates labeled “Simulated 5G SA.” Cell simulation applies to Xposed or Native scenarios. [OpenCelliD API documentation](https://wiki.opencellid.org/docs/api/overview)
-
 ## 🚀 Quick Start
 
 1. Install from [Releases](https://github.com/Lecheeel/Portal/releases).

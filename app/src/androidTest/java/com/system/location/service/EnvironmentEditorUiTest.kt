@@ -39,6 +39,7 @@ class EnvironmentEditorUiTest {
                 scenario.recreate()
                 compose.waitForPage(scenario, R.id.nav_environment_editor)
                 compose.scrollToText("SSID").assertTextContains("manual-ap")
+                androidx.test.espresso.Espresso.closeSoftKeyboard()
                 compose.onNodeWithText("保存 AP").performClick()
                 compose.waitUntil(5_000) { compose.onNodeWithText("保存环境").isDisplayed() }
                 compose.scrollToText("蓝牙").performClick()
@@ -49,10 +50,12 @@ class EnvironmentEditorUiTest {
                 compose.waitUntil(5_000) { compose.onNodeWithText("保存环境").isDisplayed() }
                 compose.scrollToText("蜂窝").performClick()
                 compose.scrollToText("添加蜂窝").performClick()
+                androidx.test.espresso.Espresso.closeSoftKeyboard()
                 compose.onNodeWithText("保存小区").performClick()
                 compose.waitUntil(5_000) { compose.onNodeWithText("保存环境").isDisplayed() }
                 compose.scrollToText("CDMA").performClick()
                 compose.scrollToText("添加CDMA").performClick()
+                androidx.test.espresso.Espresso.closeSoftKeyboard()
                 compose.onNodeWithText("保存 CDMA 小区").performClick()
                 captureUi("environment-manual-editor")
                 compose.onNodeWithText("保存环境").performClick()

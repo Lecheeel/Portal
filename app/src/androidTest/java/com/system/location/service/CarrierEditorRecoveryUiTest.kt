@@ -5,6 +5,7 @@ import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.system.location.service.core.carrier.CarrierAppRoute
 import com.system.location.service.core.carrier.CarrierIdentityConfig
 import com.system.location.service.core.carrier.SimCarrierProfile
 import com.system.location.service.debug.CarrierEditorTestActivity
@@ -32,10 +33,11 @@ class CarrierEditorRecoveryUiTest {
         val preferences = context.sharedPrefs
         val keys = listOf("carrierIdentityEnabled", "carrierIdentityJson")
         val snapshot = preferences.all
+        val selectedPackage = "com.example.saved.carrier.target"
         val config = CarrierIdentityConfig(sims = listOf(
             SimCarrierProfile(1, countryIso = "US", mcc = 310, mnc = 260, carrierName = "Saved one"),
             SimCarrierProfile(2, countryIso = "CN", mcc = 460, mnc = 0, mncDigits = 2, carrierName = "Saved two"),
-        ))
+        ), appRoutes = listOf(CarrierAppRoute(selectedPackage)))
         try {
             assertTrue(preferences.edit().putBoolean("carrierIdentityEnabled", false)
                 .putString("carrierIdentityJson", Json.encodeToString(CarrierIdentityConfig.serializer(), config)).commit())
@@ -56,12 +58,14 @@ class CarrierEditorRecoveryUiTest {
                         .hideSoftInputFromWindow(activity.window.decorView.windowToken, 0)
                 }
                 editorText("添加应用").performClick()
-                compose.onNodeWithText("搜索应用名称或包名").performTextInput(context.packageName)
+                compose.onNodeWithText("搜索应用名称或包名").performTextInput(selectedPackage)
                 scenario.onActivity { activity ->
                     activity.getSystemService(android.view.inputmethod.InputMethodManager::class.java)
                         .hideSoftInputFromWindow(activity.window.decorView.windowToken, 0)
                 }
-                compose.onNode(hasText(context.packageName) and isToggleable()).performClick()
+                val selectedPackageRow = compose.onNode(hasText(selectedPackage) and isToggleable())
+                selectedPackageRow.assertIsOn().performClick().assertIsOff()
+                selectedPackageRow.performClick().assertIsOn()
                 compose.onNodeWithText("保存选择（1）").performClick()
                 editorText("运营商名称")
                 compose.onNode(hasSetTextAction() and hasText("Unsaved two")).assertIsDisplayed()
@@ -75,7 +79,7 @@ class CarrierEditorRecoveryUiTest {
                 editorText("SIM 1").performClick()
                 editorText("运营商名称")
                 compose.onNode(hasSetTextAction() and hasText("Unsaved one")).assertIsDisplayed()
-                editorText(context.packageName).assertIsDisplayed()
+                editorText(selectedPackage).assertIsDisplayed()
             }
         } finally {
             val edit = preferences.edit()

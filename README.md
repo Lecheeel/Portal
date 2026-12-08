@@ -209,9 +209,9 @@ GGA/RMC/GSA/GSV/GST/ZDA
 - [x] GPS/北斗/GLONASS/Galileo/QZSS
 - [x] GnssStatus/NMEA 生成与投递
 - [x] GGA/RMC/GSA/GSV/GST/ZDA
-- [x] WiFi/基站环境采集、生成、回放（实验性）
+- [x] WiFi/基站环境采集、生成、回放
 - [x] 自建 WiFi 指纹库导入与回放
-- [x] 双卡运营商伪造、无卡虚拟 SIM（实验性）
+- [x] 双卡运营商伪造、无卡虚拟 SIM
 - [x] 中国/美国/澳大利亚 NR 频段与信道
 - [x] libxposed API 102 原生 Hooker/Chain
 - [x] Native 传感器扩展（实验性）

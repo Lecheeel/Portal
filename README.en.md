@@ -209,9 +209,9 @@ Stopping the simulation **leaves the Native Hook loaded**!! ** Restart the relev
 - [x] GPS/BeiDou/GLONASS/Galileo/QZSS
 - [x] GnssStatus/NMEA generation and delivery
 - [x] GGA/RMC/GSA/GSV/GST/ZDA
-- [x] WiFi/cell tower environment capture, generation, and playback (experimental)
+- [x] WiFi/cell tower environment capture, generation, and playback
 - [x] Import and replay custom WiFi fingerprint databases
-- [x] Dual-SIM carrier spoofing and virtual SIM without a physical SIM (experimental)
+- [x] Dual-SIM carrier spoofing and virtual SIM without a physical SIM
 - [x] NR bands and channels for China, the United States, and Australia
 - [x] libxposed API 102 native Hooker/Chain
 - [x] Native sensor extensions (experimental)

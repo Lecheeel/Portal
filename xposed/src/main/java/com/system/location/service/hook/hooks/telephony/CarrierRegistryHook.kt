@@ -15,24 +15,11 @@ internal object CarrierRegistryHook {
     private const val EVENT_CELL_INFO_CHANGED = 11
     private const val EVENT_SIGNAL_STRENGTHS_CHANGED = 9
     private const val EVENT_DISPLAY_INFO_CHANGED = 21
-    private class Entry(val uid: Int, val subId: Int, val death: IBinder.DeathRecipient,
-        val serviceState: Boolean, val cellInfo: Boolean, val signalStrength: Boolean, val displayInfo: Boolean) {
-        @Volatile var displaySent = false
-        @Volatile var lastDisplay: android.telephony.TelephonyDisplayInfo? = null
-        @Volatile var realDisplay: android.telephony.TelephonyDisplayInfo? = null
-        @Volatile var signalSent = false
-        @Volatile var lastSignal: android.telephony.SignalStrength? = null
-        val movementGate = com.system.location.service.core.carrier.CarrierCellPublicationGate()
-        @Volatile var cellsSent = false
-        @Volatile var frameworkDeliveredCells = false
-        @Volatile var lastRealState: ServiceState? = null
-        @Volatile var virtualSent = false
-    }
     private val dispatching = ThreadLocal.withInitial { false }
     private val updates = java.util.concurrent.Executors.newSingleThreadExecutor { runnable ->
         Thread(runnable, "PortalCarrierCallbacks").apply { isDaemon = true }
     }
-    private val listeners = ConcurrentHashMap<IBinder, Entry>()
+    private val listeners = ConcurrentHashMap<IBinder, CarrierListenerEntry>()
 
     fun install(registry: Class<*>) {
         registry.declaredMethods.filter { method ->
@@ -67,7 +54,7 @@ internal object CarrierRegistryHook {
             val previous = listeners[binder]
             val death = previous?.death ?: IBinder.DeathRecipient { remove(binder) }
             if (previous == null) binder.linkToDeath(death, 0)
-            listeners[binder] = Entry(Binder.getCallingUid(), subId, death,
+            listeners[binder] = CarrierListenerEntry(Binder.getCallingUid(), subId, death,
                 EVENT_SERVICE_STATE_CHANGED in events, EVENT_CELL_INFO_CHANGED in events,
                 EVENT_SIGNAL_STRENGTHS_CHANGED in events, EVENT_DISPLAY_INFO_CHANGED in events).apply {
                 displaySent = previous?.displaySent ?: false
@@ -199,7 +186,7 @@ internal object CarrierRegistryHook {
         })
     }
 
-    private fun updateDisplay(binder: IBinder, entry: Entry) {
+    private fun updateDisplay(binder: IBinder, entry: CarrierListenerEntry) {
         if (!entry.displayInfo || listeners[binder] !== entry || !binder.isBinderAlive) return
         runCatching {
             val profile = CarrierIdentityRuntime.profileForCall("getServiceStateForSubscriber", listOf(entry.subId), entry.uid)
@@ -222,7 +209,7 @@ internal object CarrierRegistryHook {
         }
     }
 
-    private fun updateSignal(binder: IBinder, entry: Entry) {
+    private fun updateSignal(binder: IBinder, entry: CarrierListenerEntry) {
         if (!entry.signalStrength || listeners[binder] !== entry || !binder.isBinderAlive) return
         runCatching {
             val modeled = CarrierSignalStrengthHook.forCaller(entry.uid, entry.subId)
@@ -245,7 +232,7 @@ internal object CarrierRegistryHook {
         }
     }
 
-    private fun updateCells(binder: IBinder, entry: Entry) {
+    private fun updateCells(binder: IBinder, entry: CarrierListenerEntry) {
         if (!entry.cellInfo || listeners[binder] !== entry || !binder.isBinderAlive) return
         runCatching {
             val profile = CarrierIdentityRuntime.profileForCall("getAllCellInfo", listOf(entry.subId), entry.uid)
@@ -377,7 +364,7 @@ internal object CarrierRegistryHook {
                 installCallback(listener)
                 val death = IBinder.DeathRecipient { remove(binder) }
                 binder.linkToDeath(death, 0)
-                listeners[binder] = Entry(row.getInt("uid"), row.getInt("subscription"), death,
+                listeners[binder] = CarrierListenerEntry(row.getInt("uid"), row.getInt("subscription"), death,
                     row.getBoolean("service_state", false), row.getBoolean("cell_info", false),
                     row.getBoolean("signal_strength", false), row.getBoolean("display_info", false)).apply {
                     displaySent = row.getBoolean("display_sent", false)

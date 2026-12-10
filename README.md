@@ -70,7 +70,7 @@
 
 # Portal
 
-[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/Lecheeel/Portal)
+[![Ask DeepWiki](https://raw.githubusercontent.com/Lecheeel/Portal/main/docs/badge.svg)](https://deepwiki.com/Lecheeel/Portal)
 [![Release](https://img.shields.io/badge/Release-brightgreen)](https://github.com/Lecheeel/Portal/releases)
 [![Android](https://img.shields.io/badge/Android-10%20--%2017-blue.svg?style=flat)](https://github.com/Lecheeel/Portal/releases)
 [![PR](https://img.shields.io/badge/PRs-Wellcome-brightgreen.svg?style=flat)](https://github.com/Lecheeel/Portal/pulls)
@@ -87,6 +87,7 @@ Based on [Portal](https://github.com/fuqiuluo/Portal) [@fuqiuluo](https://github
 Android 虚拟定位/环境伪造工具，支持路线播放和悬浮摇杆，模拟与伪造GNSS/NMEA/WiFi/基站/SIM卡
 
 <!--
+[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/Lecheeel/Portal)
 ##  ⚠已知问题
 
 已修复，请更新至(**v2.3.7**)[https://github.com/Lecheeel/Portal/releases/tag/v2.3.7]

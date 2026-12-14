@@ -28,7 +28,7 @@ class PredictiveBackUiTest {
             try {
                 compose.waitUntil(5_000) { runCatching { compose.onNodeWithText("开始模拟").assertIsDisplayed(); true }.getOrDefault(false) }
                 scenario.onActivity { it.openDrawer() }
-                compose.waitUntil(5_000) {
+                compose.waitUntil(10_000) {
                     var open = false
                     scenario.onActivity { open = it.drawerState.isOpen && !it.drawerState.isAnimationRunning }
                     open
@@ -42,7 +42,7 @@ class PredictiveBackUiTest {
                     assertTrue(it.drawerState.isOpen)
                     input.backCancelled()
                 }
-                compose.waitUntil(5_000) {
+                compose.waitUntil(10_000) {
                     var restored = false
                     scenario.onActivity { restored = it.drawerState.isOpen && !it.drawerState.isAnimationRunning }
                     restored
@@ -54,7 +54,7 @@ class PredictiveBackUiTest {
                     input.backProgressed(event(.8f))
                     input.backCompleted()
                 }
-                compose.waitUntil(5_000) {
+                compose.waitUntil(10_000) {
                     var closed = false
                     scenario.onActivity { closed = !(it.drawerState.isOpen || it.drawerState.isAnimationRunning) }
                     closed

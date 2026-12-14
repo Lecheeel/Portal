@@ -11,10 +11,18 @@ permissions:
   contents: read
 
 jobs:
-  ui:
+  ui-shards:
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        shard: [0, 1, 2, 3]
     runs-on: ubuntu-latest
+    timeout-minutes: 35
     env:
       JAVA_TOOL_OPTIONS: --enable-native-access=ALL-UNNAMED
+      UI_NUM_SHARDS: '4'
+      UI_SHARD_INDEX: ${{ matrix.shard }}
       # Keep live Release prompts out of unrelated interaction tests. These APKs are
       # disposable emulator fixtures; signed distribution builds use build-apk.yml.
       ORG_GRADLE_PROJECT_APP_VERSION_NAME: '999.0.0'
@@ -58,12 +66,42 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: |
             bash scripts/run-ui-verification.sh
-      - name: Upload device reports
+      - name: Upload shard reports
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v7.0.2
         with:
-          name: ui-verification-${{ github.sha }}
+          name: ui-verification-${{ github.sha }}-${{ matrix.shard }}
           path: |
             app/build/reports/androidTests/
             app/build/outputs/androidTest-results/
             app/build/ui-captures/
+          if-no-files-found: ignore
+
+  ui:
+    if: always()
+    needs: [ui-shards]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download shard reports
+        id: reports
+        if: always()
+        uses: actions/download-artifact@v8.0.2
+        with:
+          pattern: ui-verification-${{ github.sha }}-*
+          path: ui-reports
+      - name: Upload combined UI reports
+        if: always() && steps.reports.outcome == 'success'
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: ui-verification-${{ github.sha }}
+          path: ui-reports/
+          if-no-files-found: ignore
+      - name: Confirm all UI shards passed
+        if: always()
+        env:
+          SHARDS_RESULT: ${{ needs.ui-shards.result }}
+        run: |
+          if [ "$SHARDS_RESULT" != success ]; then
+            echo "UI shard result: $SHARDS_RESULT"
+            exit 1
+          fi

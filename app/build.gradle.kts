@@ -214,7 +214,7 @@ dependencies {
     implementation(libs.bugly)
 
     implementation(libs.amap.map3d.location.search)
-    implementation("com.tencent.map:tencent-map-vector-sdk:6.16.0.261118.8c30c976.249141535")
+    implementation("com.tencent.map:tencent-map-vector-sdk:6.17.0.261204.4448ae85.249141535")
     // Lite omits the embedded legacy Bugly implementation; Portal controls reporting separately.
     implementation("com.tencent.openmap:foundation:0.9.1.6875646-lite")
     implementation(libs.geotools)

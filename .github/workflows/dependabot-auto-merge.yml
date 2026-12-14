@@ -24,28 +24,20 @@ jobs:
       contents: write
       pull-requests: write
     steps:
-      # This privileged workflow only reads metadata. Never check out or run PR code here.
+      # Read the policy helper from trusted main. Never check out or run PR code here.
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
       - name: Fetch verified Dependabot metadata
         id: metadata
         uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
       - name: Check every dependency in the update
         id: policy
         env:
-          DEPENDENCIES: ${{ steps.metadata.outputs.updated-dependencies-json }}
-        run: |
-          node <<'NODE'
-          const fs = require('node:fs');
-          const allowed = new Set(['version-update:semver-minor', 'version-update:semver-patch']);
-          let eligible = false;
-          try {
-            const dependencies = JSON.parse(process.env.DEPENDENCIES);
-            eligible = Array.isArray(dependencies) && dependencies.length > 0 &&
-              dependencies.every(dependency => allowed.has(dependency?.updateType));
-          } catch {
-            // Missing or unrecognized metadata requires manual review.
-          }
-          fs.appendFileSync(process.env.GITHUB_OUTPUT, `eligible=${eligible}\n`);
-          NODE
+          DEPENDENCIES_JSON: ${{ steps.metadata.outputs.updated-dependencies-json }}
+          DEPENDENCY_GROUP: ${{ steps.metadata.outputs.dependency-group }}
+        run: python3 scripts/dependabot_update_policy.py
       - name: Configure auto-merge
         env:
           GH_TOKEN: ${{ github.token }}
@@ -54,11 +46,13 @@ jobs:
           PR_URL: ${{ github.event.pull_request.html_url }}
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           ELIGIBLE: ${{ steps.policy.outputs.eligible }}
+          CATEGORY: ${{ steps.policy.outputs.category }}
+          REASON: ${{ steps.policy.outputs.reason }}
         run: |
           set -euo pipefail
           if [ "$ELIGIBLE" != true ]; then
             gh pr merge "$PR_URL" --disable-auto
-            echo 'Major or unrecognized updates require manual review.'
+            echo "$REASON"
             exit 0
           fi
 
@@ -71,4 +65,5 @@ jobs:
           ' "$RUNNER_TEMP/dependabot-pr.json" > /dev/null
 
           # GitHub waits for the required verify and ui checks, including an up-to-date branch.
-          gh pr merge "$PR_URL" --auto --merge --match-head-commit "$PR_HEAD_SHA"
+          echo "Enabling squash auto-merge for $CATEGORY update after required checks pass."
+          gh pr merge "$PR_URL" --auto --squash --match-head-commit "$PR_HEAD_SHA"

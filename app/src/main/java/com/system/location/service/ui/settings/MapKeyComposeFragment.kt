@@ -107,7 +107,7 @@ class MapKeyComposeFragment : Fragment() {
         }
     }
 
-    private fun save(provider: MapProvider, value: String): String? {
+    private fun save(provider: MapProvider, value: String) {
         val context = requireContext().applicationContext
         if (value.isBlank()) {
             when (provider) {
@@ -121,25 +121,22 @@ class MapKeyComposeFragment : Fragment() {
                 Toast.makeText(requireContext(), "自定义 Key 已清除", Toast.LENGTH_SHORT).show()
                 requireActivity().recreate()
             }
-            return null
+            return
         }
-        return runCatching {
-            when (provider) {
-                MapProvider.AMAP -> {
-                    AMapKeySettings.saveCustomKey(context, value)
-                    if (SdkPrivacy.mapsAccepted) {
-                        SdkPrivacy.initialize(context)
-                        check(AMapKeySettings.apply(context)) { "高德 Key 为空，SDK 未应用" }
-                    }
-                }
-                MapProvider.TENCENT -> {
-                    TencentKeySettings.saveCustomKey(context, value)
-                    check(TencentKeySettings.apply(context)) { "腾讯 Key 为空，未应用" }
+        when (provider) {
+            MapProvider.AMAP -> {
+                AMapKeySettings.saveCustomKey(context, value)
+                if (SdkPrivacy.mapsAccepted) {
+                    SdkPrivacy.initialize(context)
+                    check(AMapKeySettings.apply(context)) { "高德 Key 为空，SDK 未应用" }
                 }
             }
-            if (isAdded) requireActivity().recreate()
-            null
-        }.exceptionOrNull()?.message ?: "保存失败，请检查 Key 或稍后重试"
+            MapProvider.TENCENT -> {
+                TencentKeySettings.saveCustomKey(context, value)
+                check(TencentKeySettings.apply(context)) { "腾讯 Key 为空，未应用" }
+            }
+        }
+        if (isAdded) requireActivity().recreate()
     }
 
     private fun copy(label: String, value: String) {
@@ -162,17 +159,24 @@ private fun MapKeyScreen(
     sha1Error: String?,
     loadCustomKey: (MapProvider) -> String?,
     effectiveKey: (MapProvider) -> String,
-    onSave: (MapProvider, String) -> String?,
+    onSave: (MapProvider, String) -> Unit,
     onCopy: (String, String) -> Unit,
     onOpen: (String) -> Unit,
 ) {
     var providerName by rememberSaveable { mutableStateOf(MapProvider.AMAP.name) }
     val provider = MapProvider.valueOf(providerName)
-    var keyText by rememberSaveable(providerName) { mutableStateOf("") }
-    var visible by rememberSaveable { mutableStateOf(false) }
+    var keyText by remember(providerName) { mutableStateOf("") }
+    var visible by remember(providerName) { mutableStateOf(false) }
     var status by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
     var revision by remember { mutableIntStateOf(0) }
+
+    fun submit(value: String) {
+        error = submitMapKeyChange(
+            change = { onSave(provider, value) },
+            onSuccess = { revision++ },
+        )
+    }
 
     LaunchedEffect(providerName, revision) {
         keyText = loadCustomKey(provider).orEmpty()
@@ -260,16 +264,10 @@ private fun MapKeyScreen(
                     ) {
                         Button(
                             enabled = validation == null,
-                            onClick = {
-                                error = onSave(provider, keyText)
-                                revision++
-                            },
+                            onClick = { submit(keyText) },
                         ) { Text("保存并应用") }
                         if (keyText.isNotBlank()) {
-                            TextButton(onClick = {
-                                error = onSave(provider, "")
-                                revision++
-                            }) { Text("清除自定义") }
+                            TextButton(onClick = { submit("") }) { Text("清除自定义") }
                         }
                     }
                     error?.let {

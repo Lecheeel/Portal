@@ -25,6 +25,24 @@ class PortalFlowsUiTest {
         grantUiPermissions()
     }
 
+    @Test fun overviewAndSettingsExposeStatusAndModeSeparately() {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            compose.openPage(scenario, R.id.nav_runtime)
+            compose.onNodeWithText("模拟配置").assertIsDisplayed()
+            compose.scrollToText("模拟目标天空").assertIsDisplayed()
+            captureUi("portal-overview")
+            scenario.onActivity { it.openDrawer() }
+            compose.onNodeWithTag("drawer-mode").assertTextEquals("Full").assertHasNoClickAction()
+            captureUi("portal-drawer")
+            scenario.onActivity { it.systemBackForUiTest() }
+            compose.openPage(scenario, R.id.nav_settings)
+            compose.scrollToText("选择运行模式").performClick()
+            compose.onNodeWithTag("setup-mode-FULL").assertIsSelected()
+            compose.onNodeWithTag("setup-mode-LITE").assertIsNotSelected()
+            captureUi("portal-modes")
+        }
+    }
+
     @Test fun multiSelectDoesNotStartScanningUntilConfirmed() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             compose.openPage(scenario, R.id.nav_route_gallery)
@@ -42,6 +60,7 @@ class PortalFlowsUiTest {
             compose.onNodeWithText("基站").assertIsOn()
             compose.onNodeWithText("Wi-Fi").assertIsOn()
             compose.onNodeWithText("开始采集").assertIsEnabled()
+            captureUi("portal-capture")
             compose.onNodeWithText("取消").performClick()
             compose.onNodeWithText("采集当前环境").assertIsEnabled()
         }
@@ -55,6 +74,7 @@ class PortalFlowsUiTest {
             builtIn.performClick().assertIsSelected()
             compose.onNodeWithText("申请 Key").assertDoesNotExist()
             compose.onNode(hasSetTextAction()).assertDoesNotExist()
+            captureUi("portal-key-source")
             custom.performClick().assertIsSelected()
             compose.scrollToText("申请 Key").assertIsDisplayed()
             compose.onNode(hasSetTextAction()).assertExists()
@@ -74,6 +94,7 @@ class PortalFlowsUiTest {
                 compose.openPage(scenario, R.id.nav_settings_apps)
                 compose.scrollToText("白名单 · 1 个应用").performClick()
                 compose.onNodeWithText("环境 · Wi-Fi").performClick()
+                captureUi("portal-routing")
                 compose.onNode(hasText("选择应用") and hasAnyAncestor(isDialog())).performClick()
                 compose.waitUntil(10_000) {
                     compose.onAllNodes(hasText("保存选择（1）") and isEnabled()).fetchSemanticsNodes().isNotEmpty()

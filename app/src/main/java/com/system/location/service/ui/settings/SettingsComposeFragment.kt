@@ -24,6 +24,9 @@ import com.system.location.service.R
 import com.system.location.service.core.routing.RoutingConfig
 import com.system.location.service.core.routing.withDeniedPackages
 import com.system.location.service.core.routing.withPointAssignments
+import com.system.location.service.core.routing.withPolicies
+import com.system.location.service.core.routing.RouteContent
+import com.system.location.service.core.routing.AppListPolicy
 import com.system.location.service.core.runtime.RouteEndPosition
 import com.system.location.service.designsystem.theme.PortalTheme
 import com.system.location.service.ext.accuracy
@@ -73,13 +76,20 @@ class SettingsComposeFragment : Fragment() {
                     if (selected.size > 128) { showToast("最多选择 128 个应用"); return@setFragmentResultListener }
                     context.batteryTargetPackages = selected
                 }
-                "excluded", "point" -> {
+                "policy", "excluded", "point" -> {
                     val existing = runCatching {
                         readRoutingSettings(context.routingJson)
                     }.getOrElse { showToast("原有应用规则无法读取，未覆盖配置"); return@setFragmentResultListener }
-                    val next = if (result.getString("purpose") == "excluded") existing.withDeniedPackages(selected)
-                    else existing.withPointAssignments(
-                        com.system.location.service.core.geo.Wgs84(result.getDouble("latitude"), result.getDouble("longitude")), selected)
+                    val next = runCatching {
+                        when (result.getString("purpose")) {
+                            "policy" -> existing.withPolicies(
+                                result.getStringArrayList("contents").orEmpty().map(RouteContent::valueOf).toSet(),
+                                if (selected.isEmpty()) null else AppListPolicy(result.getBoolean("allowOnly"), selected))
+                            "excluded" -> existing.withDeniedPackages(selected)
+                            else -> existing.withPointAssignments(
+                                com.system.location.service.core.geo.Wgs84(result.getDouble("latitude"), result.getDouble("longitude")), selected)
+                        }
+                    }.getOrElse { showToast("规则无效或超过应用数量限制，未修改配置"); return@setFragmentResultListener }
                     context.routingJson = Json.encodeToString(RoutingConfig.serializer(), next)
                 }
                 else -> return@setFragmentResultListener
@@ -138,6 +148,12 @@ class SettingsComposeFragment : Fragment() {
                     onRequestSensorScope = ::requestSensorScope,
                     onRouteEndPosition = ::showRouteEndPosition,
                     onAppRouting = ::showAppRouting,
+                    onPolicy = { contents, allow, packages ->
+                        openAppSelection("policy", if (allow) "白名单" else "黑名单", packages, Bundle().apply {
+                            putStringArrayList("contents", ArrayList(contents.map { it.name }))
+                            putBoolean("allowOnly", allow)
+                        })
+                    },
                     onSensorTargets = {
                         val context = requireContext()
                         openAppSelection("sensors", "传感器目标应用", context.sensorTargetPackages)

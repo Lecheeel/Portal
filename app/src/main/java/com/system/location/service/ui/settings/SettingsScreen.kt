@@ -138,6 +138,7 @@ internal fun SettingsScreen(
     onRequestSensorScope: () -> Unit,
     onRouteEndPosition: () -> Unit,
     onAppRouting: () -> Unit,
+    onPolicy: (Set<com.system.location.service.core.routing.RouteContent>, Boolean, Set<String>) -> Unit,
     onSensorTargets: () -> Unit,
     onEditSensorPackages: () -> Unit,
     onAppPoint: () -> Unit,
@@ -337,6 +338,9 @@ internal fun SettingsScreen(
                     }
                 }
                 if (category == SettingsCategory.APPS) {
+                    item(key = "policies") {
+                        RoutingPolicies(remember(preferencesRevision) { context.routingJson }, hooksEnabled, onPolicy)
+                    }
                     item(key = "app-scope-guidance") {
                         Text(
                             stringResource(R.string.settings_app_scope_note),

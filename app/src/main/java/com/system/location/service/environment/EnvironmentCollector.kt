@@ -43,20 +43,27 @@ import kotlin.coroutines.resume
  */
 class EnvironmentCollector(private val context: Context) {
 
-    suspend fun capture(
+    internal suspend fun capture(
         origin: Wgs84? = null,
         originAccuracyMeters: Double? = null,
         seed: Long = 0L,
         atMillis: Long = System.currentTimeMillis(),
         originElapsedRealtimeNanos: Long? = null,
+        selection: Set<CaptureData> = CaptureData.wireless,
         onProgress: (String) -> Unit = {},
     ): EnvironmentProfile {
-        onProgress("正在读取蜂窝小区…")
-        val cells = captureCells(originElapsedRealtimeNanos)
-        onProgress("正在扫描 Wi-Fi…")
-        val wifi = captureWifi(originElapsedRealtimeNanos)
-        onProgress("正在扫描蓝牙信标…")
-        val ble = captureBle(originElapsedRealtimeNanos)
+        val cells = if (CaptureData.CELLS in selection) {
+            onProgress("正在读取蜂窝小区…")
+            captureCells(originElapsedRealtimeNanos)
+        } else CellCapture(emptyList(), emptyList())
+        val wifi = if (CaptureData.WIFI in selection) {
+            onProgress("正在扫描 Wi-Fi…")
+            captureWifi(originElapsedRealtimeNanos)
+        } else emptyList()
+        val ble = if (CaptureData.BLUETOOTH in selection || CaptureData.BEACONS in selection) {
+            onProgress("正在扫描蓝牙广播…")
+            captureBle(originElapsedRealtimeNanos, selection)
+        } else emptyList()
         return EnvironmentProfile(
             source = EnvironmentSourceType.REPLAY,
             origin = origin,
@@ -350,7 +357,7 @@ class EnvironmentCollector(private val context: Context) {
     }.getOrNull()
 
     @Suppress("MissingPermission")
-    private suspend fun captureBle(originElapsedRealtimeNanos: Long?): List<BleBeacon> {
+    private suspend fun captureBle(originElapsedRealtimeNanos: Long?, selection: Set<CaptureData>): List<BleBeacon> {
         val scanPermissionGranted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             context.checkSelfPermission(Manifest.permission.BLUETOOTH_SCAN) == PackageManager.PERMISSION_GRANTED
         } else {
@@ -380,6 +387,8 @@ class EnvironmentCollector(private val context: Context) {
                         val address = result.device?.address ?: return
                         val beacon = runCatching {
                             val scanRecord = result.scanRecord
+                            if (!selection.acceptsBle(scanRecord?.getManufacturerSpecificData(0x004c),
+                                    scanRecord?.serviceData?.keys?.any { it.toString() == "0000feaa-0000-1000-8000-00805f9b34fb" } == true)) return
                             val scanRecordHex = scanRecord?.bytes
                                 ?.takeIf { it.isNotEmpty() && it.size <= BleBeacon.MAX_SCAN_RECORD_BYTES }
                                 ?.joinToString(separator = "") { byte -> "%02x".format(byte.toInt() and 0xff) }

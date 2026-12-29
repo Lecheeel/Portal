@@ -1,19 +1,12 @@
 package com.system.location.service.ui.gnss
 
-import android.Manifest
-import android.content.pm.PackageManager
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.system.location.service.designsystem.components.PortalCard
@@ -25,18 +18,15 @@ import com.system.location.service.ext.minSatelliteCount
 import java.util.Locale
 
 @Composable
-internal fun GnssCaptureCard(model: GnssCaptureViewModel, simulationActive: Boolean) {
+internal fun GnssCaptureCard(model: GnssCaptureViewModel) {
     val state by model.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val revision = preferenceRevision()
     val minimumSatellites = remember(context, revision) { context.minSatelliteCount }
-    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { granted ->
-        if (granted[Manifest.permission.ACCESS_FINE_LOCATION] == true) model.capture()
-    }
     PortalCard {
         Column(verticalArrangement = Arrangement.spacedBy(PortalSpacing.sm)) {
             PortalSectionTitle("卫星采集")
-            Text("停止模拟后，在室外采集 60 秒。记录保存在本机，可在上方选择回放。",
+            Text("通过「采集当前环境」更新卫星观测。记录保存在本机。",
                 style = MaterialTheme.typography.bodySmall)
             state.profile?.let { profile ->
                 Text("${profile.deviceModel} · ${profile.frameCount} 帧 · ${profile.totalSatelliteSamples} 个卫星样本",
@@ -48,16 +38,6 @@ internal fun GnssCaptureCard(model: GnssCaptureViewModel, simulationActive: Bool
             }
             GnssCaptureStatus(model, minimumSatellites)
             if (state.collecting) Text("正在采集：${state.frames} 帧", style = MaterialTheme.typography.bodyMedium)
-            Button(
-                onClick = {
-                    if (state.collecting) model.cancel()
-                    else if (context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) model.capture()
-                    else permission.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION))
-                },
-                enabled = !state.loading && (state.collecting || !simulationActive),
-                modifier = Modifier.fillMaxWidth(),
-            ) { Text(if (state.collecting) "取消采集" else "采集真实卫星（60 秒）") }
-            state.message?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
         }
     }
 }

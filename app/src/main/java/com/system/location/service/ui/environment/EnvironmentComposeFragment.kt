@@ -71,6 +71,8 @@ import com.system.location.service.designsystem.theme.PortalSpacing
 import com.system.location.service.designsystem.theme.PortalTheme
 import com.system.location.service.environment.EnvironmentCollector
 import com.system.location.service.environment.EnvironmentCaptureLocation
+import com.system.location.service.environment.CaptureData
+import com.system.location.service.runtime.ScenarioRuntime
 import com.system.location.service.environment.EnvironmentStore
 import com.system.location.service.ext.cellMode
 import com.system.location.service.ext.sharedPrefs
@@ -99,6 +101,12 @@ open class EnvironmentComposeFragment : Fragment() {
     private val library = MutableStateFlow(EnvironmentLibraryState())
     private var libraryJob: Job? = null
     private var captureJob: Job? = null
+    private val satellite by activityViewModels<com.system.location.service.ui.viewmodel.GnssCaptureViewModel>()
+    private val choices get() = requireContext().getSharedPreferences("environment_capture", 0)
+    private fun selectedData(): Set<CaptureData> {
+        val names = choices.getStringSet("types", null) ?: return CaptureData.wireless
+        return CaptureData.entries.filter { it.name in names }.toSet().ifEmpty { CaptureData.wireless }
+    }
     private val captureState = MutableStateFlow(EnvironmentCaptureState())
     private var pendingExport: Pair<String, EnvironmentProfile>? = null
 
@@ -212,23 +220,38 @@ open class EnvironmentComposeFragment : Fragment() {
         setPortalPageContent(this@EnvironmentComposeFragment) {
             PortalTheme {
                 val state by library.collectAsStateWithLifecycle()
-                val capture by captureState.collectAsStateWithLifecycle()
+                val wireless by captureState.collectAsStateWithLifecycle()
+                val gnss by satellite.state.collectAsStateWithLifecycle()
+                var picker by rememberSaveable { mutableStateOf(false) }
+                val capture = if (CaptureData.GNSS !in selectedData()) wireless else wireless.copy(
+                    busy = wireless.busy || gnss.collecting,
+                    message = listOfNotNull(wireless.message, if (gnss.collecting) "卫星：${gnss.frames} 帧" else gnss.message)
+                        .joinToString("\n").ifBlank { null },
+                )
+                val cancel: () -> Unit = { captureJob?.cancel(); satellite.cancel() }
+                if (picker) CapturePicker(selectedData(), ScenarioRuntime.state.collectAsStateWithLifecycle().value.isActive,
+                    gnss.loading, { picker = false }) { types ->
+                    picker = false
+                    choices.edit().putStringSet("types", types.map { it.name }.toSet()).apply()
+                    captureState.value = EnvironmentCaptureState()
+                    requestEnvironmentCapture()
+                }
                 val replay by replayModel.state.collectAsStateWithLifecycle()
                 if (arguments?.getBoolean("library") == true) {
                     EnvironmentLibraryScreen(state, ::refreshNames, ::exportEnvironment,
                         ::replayEnvironment, ::deleteEnvironment, ::renameEnvironment,
-                        ::editEnvironmentProfile, { editEnvironmentProfile("") }, ::requestEnvironmentCapture,
-                        ::importEnvironment, capture, { captureJob?.cancel() },
-                        if (replay.busy) "正在应用回放…" else replay.message)
+                        ::editEnvironmentProfile, { editEnvironmentProfile("") }, { picker = true },
+                        ::importEnvironment, capture, cancel,
+                        if (replay.busy) "正在应用回放…" else replay.message, satellite)
                 } else EnvironmentScreen(
                     replayModel = replayModel,
                     library = state,
                     onOpenLibrary = { findNavController().navigate(R.id.nav_environment_library) },
                     onOpenSim = { findNavController().navigate(R.id.nav_carrier_identity) },
-                    onCapture = ::requestEnvironmentCapture,
+                    onCapture = { picker = true },
                     onCreate = { editEnvironmentProfile("") },
                     capture = capture,
-                    onCancelCapture = { captureJob?.cancel() },
+                    onCancelCapture = cancel,
                     onImport = ::importEnvironment,
                     onImportFingerprint = { importWifiFingerprintDocument.launch(arrayOf("application/json", "text/plain", "*/*")) },
                     onApplyConfig = ::applyConfigNowWithToast,
@@ -275,7 +298,8 @@ open class EnvironmentComposeFragment : Fragment() {
 
     private fun requestBleScanPermissionOrCapture() {
         val context = requireContext()
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+        val types = selectedData()
+        if ((CaptureData.BLUETOOTH in types || CaptureData.BEACONS in types) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
             context.checkSelfPermission(Manifest.permission.BLUETOOTH_SCAN) != PackageManager.PERMISSION_GRANTED
         ) {
             bleScanPermission.launch(Manifest.permission.BLUETOOTH_SCAN)
@@ -286,6 +310,10 @@ open class EnvironmentComposeFragment : Fragment() {
 
     private fun captureEnvironment() {
         if (captureJob?.isActive == true) return
+        if (ScenarioRuntime.state.value.isActive) return showToast("请先停止模拟再采集真实数据")
+        val types = selectedData()
+        if (CaptureData.GNSS in types) satellite.capture()
+        if (types.none { it in CaptureData.wireless }) return
         val appContext = requireContext().applicationContext
         captureState.value = EnvironmentCaptureState(busy = true, message = "正在获取真实位置…")
         captureJob = viewLifecycleOwner.lifecycleScope.launch {
@@ -293,21 +321,23 @@ open class EnvironmentComposeFragment : Fragment() {
                 val (name, profile) = withContext(Dispatchers.IO) {
                     val origin = EnvironmentCaptureLocation(appContext).current()
                     val profile = EnvironmentCollector(appContext).capture(
+                        selection = types,
                         origin = origin.coordinate,
                         originAccuracyMeters = origin.accuracyMeters,
                         seed = System.currentTimeMillis(),
                         originElapsedRealtimeNanos = origin.elapsedRealtimeNanos,
                         onProgress = { captureState.value = EnvironmentCaptureState(true, it) },
                     )
+                    check(!ScenarioRuntime.state.value.isActive) { "模拟已启动，未保存本次无线数据" }
+                    check(profile.cells.isNotEmpty() || profile.cdmaCells.isNotEmpty() || profile.wifi.isNotEmpty() || profile.ble.isNotEmpty()) {
+                        "没有采集到所选无线数据，请检查权限和设备开关"
+                    }
                     val baseName = "capture-" + SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())
                     EnvironmentStore(appContext).saveNew(baseName, profile) to profile
                 }
                 captureState.value = EnvironmentCaptureState(message =
                     "已保存 $name · Wi-Fi ${profile.wifi.size} · 小区 ${profile.cells.size + profile.cdmaCells.size} · 蓝牙 ${profile.ble.size}")
                 refreshNames()
-                if (profile.wifi.isEmpty() && profile.cells.isEmpty() && profile.cdmaCells.isEmpty() && profile.ble.isEmpty()) {
-                    captureState.value = EnvironmentCaptureState(message = "已保存 $name，但未获取到无线数据。请检查 Wi-Fi、蓝牙及权限，也可手动添加。")
-                }
             } catch (cancelled: CancellationException) {
                 captureState.value = EnvironmentCaptureState(message = "已取消采集")
                 throw cancelled

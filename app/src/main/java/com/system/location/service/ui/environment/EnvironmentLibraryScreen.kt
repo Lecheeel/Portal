@@ -35,6 +35,7 @@ internal fun EnvironmentLibraryScreen(
     capture: EnvironmentCaptureState,
     onCancelCapture: () -> Unit,
     replayStatus: String? = null,
+    satellite: com.system.location.service.ui.viewmodel.GnssCaptureViewModel,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     var action by rememberSaveable { mutableStateOf<String?>(null) }
@@ -57,6 +58,7 @@ internal fun EnvironmentLibraryScreen(
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                item { com.system.location.service.ui.gnss.GnssCaptureCard(satellite) }
                 when {
                     state.loading -> item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
                     state.error != null -> item {
@@ -67,7 +69,7 @@ internal fun EnvironmentLibraryScreen(
                         Icon(painterResource(R.drawable.ic_portal_info), contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(24.dp))
                         Text("还没有保存环境")
-                        Text("手动新建、采集当前环境，或从文件导入。", style = MaterialTheme.typography.bodyMedium)
+                        Text("采集当前环境，或从文件导入。", style = MaterialTheme.typography.bodyMedium)
                     }
                     visible.isEmpty() -> item {
                         Icon(painterResource(R.drawable.ic_portal_info), contentDescription = null,

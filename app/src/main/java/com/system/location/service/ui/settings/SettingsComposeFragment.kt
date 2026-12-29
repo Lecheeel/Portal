@@ -112,7 +112,7 @@ class SettingsComposeFragment : Fragment() {
             PortalTheme {
                 if (choosingMode) {
                     com.system.location.service.ui.startup.StartupModeSetup(
-                        activity = requireActivity(), current = ScenarioRuntime.state.value.backend,
+                        activity = requireActivity(), current = ScenarioRuntime.state.collectAsStateWithLifecycle().value.backend,
                         onBack = { choosingMode = false },
                         onComplete = { mode ->
                             ScenarioRuntime.saveMode(mode).also { if (it) choosingMode = false }

@@ -111,7 +111,7 @@ class NavigationCompatibilityUiTest {
                     assertEquals(R.id.nav_settings_apps, it.selectedDrawerId)
                     it.onSupportNavigateUp()
                 }
-                compose.scrollToText("分应用路由（实验）").assertIsDisplayed()
+                compose.scrollToText("全局排除").assertIsDisplayed()
             }
         }
     }

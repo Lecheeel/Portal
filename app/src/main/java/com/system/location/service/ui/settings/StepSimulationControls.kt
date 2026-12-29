@@ -32,7 +32,7 @@ private enum class StepNumber(val title: Int, val unit: Int, val range: Int) {
 }
 
 @Composable
-internal fun StepSimulationControls(revision: Int, onTuningChanged: () -> Unit) {
+internal fun StepSimulationControls(revision: Int, onTuningChanged: () -> Unit, supported: Boolean) {
     val context = LocalContext.current
     val settings = remember(context, revision) { StepSimulationPreferences.read(context.sharedPrefs.all) }
     val scale = remember(context, revision) { context.sensorCadenceScale }
@@ -42,7 +42,7 @@ internal fun StepSimulationControls(revision: Int, onTuningChanged: () -> Unit) 
     var edit by rememberSaveable { mutableStateOf<StepNumber?>(null) }
 
     fun change(update: (StepSimulationSettings) -> StepSimulationSettings) {
-        if (busy) return
+        if (busy || !supported) return
         busy = true
         scope.launch {
             try {
@@ -61,11 +61,11 @@ internal fun StepSimulationControls(revision: Int, onTuningChanged: () -> Unit) 
             0 -> PortalSwitchRow(stringResource(R.string.step_enable),
                 subtitle = stringResource(R.string.step_supported_modes),
                 checked = settings.enabled, modifier = modifier,
-                onCheckedChange = if (busy) null else { enabled -> change { it.copy(enabled = enabled) } })
+                onCheckedChange = if (busy || !supported) null else { enabled -> change { it.copy(enabled = enabled) } })
             1 -> PortalActionRow(methodTitle,
                 subtitle = stringResource(if (settings.method == StepSimulationMethod.XPOSED)
                     R.string.step_method_xposed_details else R.string.step_method_native_details),
-                status = methods[settings.method.ordinal], enabled = !busy, modifier = modifier,
+                status = methods[settings.method.ordinal], enabled = supported && !busy, modifier = modifier,
                 onClick = {
                     showPortalChoiceDialog(context, methodTitle, methods, settings.method.ordinal) { selected ->
                         change { it.copy(method = StepSimulationMethod.entries[selected]) }
@@ -74,18 +74,18 @@ internal fun StepSimulationControls(revision: Int, onTuningChanged: () -> Unit) 
             2 -> PortalSwitchRow(stringResource(R.string.step_auto),
                 subtitle = stringResource(R.string.step_auto_details),
                 checked = settings.automatic, modifier = modifier,
-                onCheckedChange = if (busy) null else { automatic -> change { it.copy(automatic = automatic) } })
+                onCheckedChange = if (busy || !supported) null else { automatic -> change { it.copy(automatic = automatic) } })
             3 -> if (settings.automatic) {
                 PortalActionRow(stringResource(R.string.step_cadence_scale),
-                    status = stringResource(R.string.step_factor_value, scale), enabled = !busy,
+                    status = stringResource(R.string.step_factor_value, scale), enabled = supported && !busy,
                     onClick = { edit = StepNumber.SCALE }, modifier = modifier)
             } else {
                 PortalActionRow(stringResource(R.string.step_fixed_cadence),
-                    status = stringResource(R.string.step_frequency_value, settings.manualStepsPerMinute), enabled = !busy,
+                    status = stringResource(R.string.step_frequency_value, settings.manualStepsPerMinute), enabled = supported && !busy,
                     onClick = { edit = StepNumber.CADENCE }, modifier = modifier)
             }
             4 -> PortalActionRow(stringResource(R.string.step_variation), status = stringResource(R.string.step_factor_value, variation),
-                enabled = !busy, onClick = { edit = StepNumber.VARIATION }, modifier = modifier)
+                enabled = supported && !busy, onClick = { edit = StepNumber.VARIATION }, modifier = modifier)
         }
     }
 

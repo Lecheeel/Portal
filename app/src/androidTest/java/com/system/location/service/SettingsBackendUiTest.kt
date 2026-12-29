@@ -44,7 +44,8 @@ class SettingsBackendUiTest {
                     val noise = compose.onNode(hasText("物理漂移噪声") and isToggleable())
                     if (backend == BackendType.MOCK_PROVIDER) noise.assertIsNotEnabled() else noise.assertIsEnabled()
                     compose.openPage(scenario, R.id.nav_settings_apps)
-                    compose.onNodeWithText("需 Xposed：", substring = true).assertIsDisplayed()
+                    val rules = compose.scrollToText("配置规则")
+                    if (backend == BackendType.MOCK_PROVIDER) rules.assertIsNotEnabled() else rules.assertIsEnabled()
                     assertFalse("Reading capability states must not start a scene", ScenarioRuntime.state.value.isActive)
                     compose.openPage(scenario, R.id.nav_settings_gnss)
                 }

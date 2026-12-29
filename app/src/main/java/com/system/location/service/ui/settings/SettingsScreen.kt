@@ -193,7 +193,6 @@ internal fun SettingsScreen(
     }
     val runtime by ScenarioRuntime.state.collectAsStateWithLifecycle()
     val backend = runtime.backend
-    val xposedEnabled = backend != BackendType.MOCK_PROVIDER
     val sensorTargets = remember(context, revision, preferencesRevision) { context.sensorTargetPackages }
     val routingSummary by produceState("正在读取应用规则" to "正在读取应用规则", preferencesRevision, category) {
         if (category == SettingsCategory.APPS) value = withContext(Dispatchers.IO) {
@@ -285,7 +284,7 @@ internal fun SettingsScreen(
                                 3 -> PortalSwitchRow(
                                     title = "物理漂移噪声",
                                     status = APPLY_WHILE_RUNNING,
-                                    subtitle = "仅 Xposed/Native：为位置、海拔和精度添加有界微漂移。",
+                                    subtitle = "仅 Full：为位置、海拔和精度添加有界微漂移。",
                                     checked = values.physicalNoise,
                                     onCheckedChange = hookAction { context.physicalNoise = it },
                                     modifier = rowModifier,
@@ -295,7 +294,7 @@ internal fun SettingsScreen(
                         }
                     }
                     item(key = "step-simulation") {
-                        StepSimulationControls(preferencesRevision, onConfigChanged)
+                        StepSimulationControls(preferencesRevision, onConfigChanged, hooksEnabled)
                     }
                 }
                 if (category == SettingsCategory.ADVANCED) {
@@ -349,8 +348,55 @@ internal fun SettingsScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
+                    item(key = "battery") {
+                        PortalSettingGroup(stringResource(R.string.settings_battery_group), 4) { index, rowModifier ->
+                            when (index) {
+                                0 -> PortalSwitchRow(
+                                    title = stringResource(R.string.settings_battery_enabled),
+                                    subtitle = stringResource(R.string.settings_battery_enabled_summary),
+                                    status = APPLY_WHILE_RUNNING,
+                                    checked = values.batterySimulationEnabled,
+                                    onCheckedChange = if (hooksEnabled) {
+                                        { enabled ->
+                                            context.batterySimulationEnabled = enabled
+                                            refresh()
+                                            onConfigChanged()
+                                        }
+                                    } else null,
+                                    modifier = rowModifier,
+                                )
+                                1 -> PortalActionRow(
+                                    title = stringResource(R.string.settings_battery_level),
+                                    subtitle = stringResource(
+                                        R.string.settings_battery_level_value,
+                                        values.batterySimulationLevel,
+                                    ),
+                                    onClick = onEditBatteryLevel,
+                                    enabled = hooksEnabled,
+                                    modifier = rowModifier,
+                                )
+                                2 -> PortalActionRow(
+                                    title = stringResource(R.string.settings_battery_targets),
+                                    subtitle = stringResource(
+                                        R.string.settings_battery_targets_count,
+                                        values.batteryTargets.size,
+                                    ),
+                                    onClick = onBatteryTargets,
+                                    enabled = hooksEnabled,
+                                    modifier = rowModifier,
+                                )
+                                3 -> PortalActionRow(
+                                    title = stringResource(R.string.settings_battery_scope),
+                                    subtitle = stringResource(R.string.settings_battery_scope_summary),
+                                    onClick = onRequestBatteryScope,
+                                    enabled = hooksEnabled && values.batteryTargets.isNotEmpty(),
+                                    modifier = rowModifier,
+                                )
+                            }
+                        }
+                    }
                     item(key = "sensors") {
-                        SensorSettingsControls(sensorTargets, onSensorTargets, onEditSensorPackages)
+                        SensorSettingsControls(sensorTargets, onSensorTargets, onEditSensorPackages, hooksEnabled)
                     }
                     item(key = "sensor-app-scope") {
                         PortalSettingGroup(stringResource(R.string.settings_sensor_scope_title), 1) { _, rowModifier ->
@@ -358,7 +404,7 @@ internal fun SettingsScreen(
                                 title = stringResource(R.string.settings_sensor_scope_action),
                                 subtitle = stringResource(R.string.settings_battery_scope_summary),
                                 onClick = onRequestSensorScope,
-                                enabled = xposedEnabled && sensorTargets.isNotEmpty(),
+                                enabled = hooksEnabled && sensorTargets.isNotEmpty(),
                                 modifier = rowModifier,
                             )
                         }
@@ -378,7 +424,7 @@ internal fun SettingsScreen(
                     }
                     item(key = "system-hooks") {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("仅 Xposed/Native 后端有效；未运行或应用失败时，下次启动场景生效。", style = MaterialTheme.typography.bodySmall,
+                            Text("仅 Full 模式有效；未运行或应用失败时，下次启动场景生效。", style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                             PortalSettingGroup("运营商身份", 2) { index, rowModifier ->
                                 if (index == 0) {
@@ -387,63 +433,14 @@ internal fun SettingsScreen(
                                         status = APPLY_WHILE_RUNNING,
                                         subtitle = "默认关闭；开启后默认全局，可切换为分应用。",
                                         checked = values.carrierIdentityEnabled,
-                                        onCheckedChange = {
-                                            context.carrierIdentityEnabled = it
-                                            refresh()
-                                            onConfigChanged()
-                                        },
+                                        onCheckedChange = hookAction { context.carrierIdentityEnabled = it },
                                         modifier = rowModifier,
                                     )
                                 } else {
                                     PortalActionRow(
                                         title = "编辑运营商身份",
                                         subtitle = "双卡、国家/运营商、全局与分应用路由",
-                                        onClick = onCarrierIdentity,
-                                        modifier = rowModifier,
-                                    )
-                                }
-                            }
-                            PortalSettingGroup(stringResource(R.string.settings_battery_group), 4) { index, rowModifier ->
-                                when (index) {
-                                    0 -> PortalSwitchRow(
-                                        title = stringResource(R.string.settings_battery_enabled),
-                                        subtitle = stringResource(R.string.settings_battery_enabled_summary),
-                                        status = APPLY_WHILE_RUNNING,
-                                        checked = values.batterySimulationEnabled,
-                                        onCheckedChange = if (xposedEnabled) {
-                                            { enabled ->
-                                                context.batterySimulationEnabled = enabled
-                                                refresh()
-                                                onConfigChanged()
-                                            }
-                                        } else null,
-                                        modifier = rowModifier,
-                                    )
-                                    1 -> PortalActionRow(
-                                        title = stringResource(R.string.settings_battery_level),
-                                        subtitle = stringResource(
-                                            R.string.settings_battery_level_value,
-                                            values.batterySimulationLevel,
-                                        ),
-                                        onClick = onEditBatteryLevel,
-                                        enabled = xposedEnabled,
-                                        modifier = rowModifier,
-                                    )
-                                    2 -> PortalActionRow(
-                                        title = stringResource(R.string.settings_battery_targets),
-                                        subtitle = stringResource(
-                                            R.string.settings_battery_targets_count,
-                                            values.batteryTargets.size,
-                                        ),
-                                        onClick = onBatteryTargets,
-                                        enabled = xposedEnabled,
-                                        modifier = rowModifier,
-                                    )
-                                    3 -> PortalActionRow(
-                                        title = stringResource(R.string.settings_battery_scope),
-                                        subtitle = stringResource(R.string.settings_battery_scope_summary),
-                                        onClick = onRequestBatteryScope,
-                                        enabled = xposedEnabled && values.batteryTargets.isNotEmpty(),
+                                        onClick = onCarrierIdentity, enabled = hooksEnabled,
                                         modifier = rowModifier,
                                     )
                                 }
@@ -488,7 +485,7 @@ internal fun SettingsScreen(
                 if (category == SettingsCategory.ADVANCED) {
                     item(key = "advanced-hooks") {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("仅 Xposed/Native 后端有效；未运行或应用失败时，下次启动场景生效。", style = MaterialTheme.typography.bodySmall,
+                            Text("仅 Full 模式有效；未运行或应用失败时，下次启动场景生效。", style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                             val controls: List<@Composable (Modifier) -> Unit> = listOf(
                                 { rowModifier ->
@@ -561,7 +558,7 @@ internal fun SettingsScreen(
                                     PortalSwitchRow(
                                         title = "按设定间隔广播",
                                         status = APPLY_WHILE_RUNNING,
-                                        subtitle = "仅 Xposed/Native：开启时采用设定间隔，关闭时广播间隔至少为 500 ms。",
+                                        subtitle = "仅 Full：开启时采用设定间隔，关闭时广播间隔至少为 500 ms。",
                                         checked = values.loopBroadcastlocation,
                                         onCheckedChange = hookAction { context.loopBroadcastlocation = it },
                                         modifier = rowModifier,
@@ -580,7 +577,7 @@ internal fun SettingsScreen(
                     }
                     item(key = "gnss-policy") {
                         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Text("仅 Xposed/Native 后端有效；未运行或应用失败时，下次启动场景生效。", style = MaterialTheme.typography.bodySmall,
+                            Text("仅 Full 模式有效；未运行或应用失败时，下次启动场景生效。", style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                             GnssPolicyControls(enabled = hooksEnabled, onChanged = { refresh(); onConfigChanged() })
                             PortalSettingGroup("卫星数量", 1) { _, rowModifier ->
@@ -600,12 +597,12 @@ internal fun SettingsScreen(
                 }
                 if (category == SettingsCategory.APPS) {
                     item(key = "apps") {
-                        PortalSettingGroup("分应用规则", 2) { index, rowModifier ->
+                        PortalSettingGroup("全局排除与固定点", 2) { index, rowModifier ->
                             when (index) {
-                                0 -> PortalActionRow("分应用路由（实验）", "${routingSummary.first}\n仅 Xposed/Native：选择不接收模拟定位的应用。", onAppRouting, enabled = hooksEnabled, status = APPLY_WHILE_RUNNING,
+                                0 -> PortalActionRow("全局排除", "${routingSummary.first}\n仅 Full：选择不接收模拟定位的应用。", onAppRouting, enabled = hooksEnabled, status = APPLY_WHILE_RUNNING,
                                     modifier = rowModifier,
                                 )
-                                1 -> PortalActionRow("分应用固定点（实验）", "${routingSummary.second}\n仅 Xposed/Native：为选定应用指定已保存位置。", onAppPoint, enabled = hooksEnabled, status = APPLY_WHILE_RUNNING,
+                                1 -> PortalActionRow("分应用固定点", "${routingSummary.second}\n仅 Full：为选定应用指定已保存位置。", onAppPoint, enabled = hooksEnabled, status = APPLY_WHILE_RUNNING,
                                     modifier = rowModifier,
                                 )
                             }

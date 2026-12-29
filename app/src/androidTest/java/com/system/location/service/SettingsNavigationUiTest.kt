@@ -50,7 +50,7 @@ class SettingsNavigationUiTest {
         acceptSelectedMapForUiTest()
         grantUiPermissions()
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-            listOf(R.id.nav_settings, R.id.nav_mock, R.id.nav_runtime, R.id.nav_home, R.id.nav_route_gallery).forEach { id ->
+            listOf(R.id.nav_settings, R.id.nav_settings_apps, R.id.nav_runtime, R.id.nav_home, R.id.nav_route_gallery).forEach { id ->
                 scenario.onActivity { it.navigateFromDrawer(id) }
                 compose.waitForIdle()
                 scenario.onActivity {

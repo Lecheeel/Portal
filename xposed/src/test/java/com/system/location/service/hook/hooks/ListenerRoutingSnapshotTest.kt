@@ -5,10 +5,18 @@ import com.system.location.service.core.routing.AppRoute
 import com.system.location.service.core.routing.RoutingConfig
 import com.system.location.service.core.routing.RoutingDecision
 import com.system.location.service.core.routing.RoutingMode
+import com.system.location.service.core.routing.RouteContent
+import com.system.location.service.core.routing.AppListPolicy
+import com.system.location.service.core.routing.withPolicies
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class ListenerRoutingSnapshotTest {
+    @Test fun listsApplyOnlyToTheSelectedContent() {
+        val config = RoutingConfig().withPolicies(setOf(RouteContent.WIFI), AppListPolicy(true, setOf("other")))
+        assertEquals(RoutingDecision.Deny, ListenerRouting.decisionFor("app", 10123, config, RouteContent.WIFI))
+        assertEquals(RoutingDecision.Global, ListenerRouting.decisionFor("app", 10123, config))
+    }
     @Test
     fun decisionUsesTheRoutingConfigCapturedForThisRequest() {
         val captured = RoutingConfig(mode = RoutingMode.PER_APP, routes = listOf(

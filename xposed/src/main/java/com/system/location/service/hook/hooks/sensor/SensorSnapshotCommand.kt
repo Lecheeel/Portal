@@ -1,5 +1,6 @@
 package com.system.location.service.hook.hooks.sensor
 
+import com.system.location.service.core.routing.RouteContent
 import android.os.Bundle
 import android.os.SystemClock
 import com.system.location.service.core.routing.RoutingDecision
@@ -26,7 +27,7 @@ object SensorSnapshotCommand {
         val state = observation.state
         val packages = BinderUtils.getUidPackageNames(uid = uid)?.toSet().orEmpty()
         val targetAllowed = SensorTargets.allows(uid, packages, state.configuration.sensorTargets)
-        val route = RoutingTable(state.routing ?: com.system.location.service.core.routing.RoutingConfig())
+        val route = RoutingTable(state.routing ?: com.system.location.service.core.routing.RoutingConfig(), RouteContent.SENSORS)
             .decision(uid, packages, false)
         val steps = state.configuration.stepSimulation
         val decision = SensorProtectionPolicy.evaluate(

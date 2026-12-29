@@ -1,5 +1,6 @@
 package com.system.location.service.hook.hooks.telephony
 
+import com.system.location.service.core.routing.RouteContent
 import android.telephony.TelephonyManager
 import com.system.location.service.core.environment.CellType
 import com.system.location.service.hook.utils.BinderUtils
@@ -22,7 +23,7 @@ object PhoneTypeHooks {
                 if (carrier != null) return@Hooker TelephonyManager.PHONE_TYPE_GSM
                 if (original == 0) return@Hooker original
             }
-            val route = ListenerRouting.decisionFor(null, BinderUtils.getCallerUid(), state.routing)
+            val route = ListenerRouting.decisionFor(null, BinderUtils.getCallerUid(), state.routing, RouteContent.CARRIER)
             if (!TelephonyCallerPolicy.shouldRewrite(
                     state.configuration.enabled,
                     BinderUtils.isSystemAppsCall(),
@@ -39,7 +40,7 @@ object PhoneTypeHooks {
         val networkType = Hooker { chain ->
             val original = chain.proceed()
             val state = FakeLoc.runtimeSnapshots.current()
-            val route = ListenerRouting.decisionFor(null, BinderUtils.getCallerUid(), state.routing)
+            val route = ListenerRouting.decisionFor(null, BinderUtils.getCallerUid(), state.routing, RouteContent.CARRIER)
             val rewrite = TelephonyCallerPolicy.shouldRewrite(state.configuration.enabled, BinderUtils.isSystemAppsCall(), route)
             val carrier = if (state.configuration.carrierIdentityEnabled)
                 CarrierIdentityRuntime.profileForCall(chain.executable.name, chain.args) else null

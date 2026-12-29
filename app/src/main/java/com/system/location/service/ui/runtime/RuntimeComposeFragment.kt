@@ -93,6 +93,7 @@ import java.util.Locale
  */
 open class RuntimeComposeFragment : Fragment() {
     private val settingsModel by viewModels<SettingsViewModel>()
+    private val sky by viewModels<com.system.location.service.ui.viewmodel.GnssSkyPreviewViewModel>()
     private val exportLog = registerForActivityResult(
         ActivityResultContracts.CreateDocument("text/plain"),
     ) { uri ->
@@ -125,6 +126,7 @@ open class RuntimeComposeFragment : Fragment() {
             val restoreState by settingsModel.restore.collectAsStateWithLifecycle()
             PortalTheme {
                 RuntimeScreen(
+                    sky = sky,
                     restoreState = restoreState,
                     onRestoreConfig = settingsModel::restoreLastConfig,
                     onExport = { exportLog.launch("location-diagnostics.txt") },
@@ -153,6 +155,7 @@ open class RuntimeComposeFragment : Fragment() {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun RuntimeScreen(
+    sky: com.system.location.service.ui.viewmodel.GnssSkyPreviewViewModel,
     restoreState: RestoreConfigState,
     onRestoreConfig: () -> Unit,
     onExport: () -> Unit,
@@ -202,16 +205,6 @@ private fun RuntimeScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             item {
-                Column {
-                    Text(
-                        "查看模拟状态、控制播放和排查问题。",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-
-            item {
                 RuntimeStatusCard(
                     state = state,
                     onPauseResume = {
@@ -222,6 +215,8 @@ private fun RuntimeScreen(
                     onOpenDeveloperSettings = onOpenDeveloperSettings,
                 )
             }
+            item(key = "overview") { OverviewCards(state) }
+            item(key = "sky") { com.system.location.service.ui.gnss.GnssSkyPreviewCard(sky) }
 
             item {
                 PortalCard {

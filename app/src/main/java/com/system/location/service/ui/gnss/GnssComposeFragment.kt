@@ -88,7 +88,6 @@ import kotlinx.coroutines.launch
 class GnssComposeFragment : Fragment() {
     private val replayModel by activityViewModels<com.system.location.service.ui.viewmodel.QuickReplayViewModel>()
     private val model by viewModels<GnssViewModel>()
-    private val skyPreviewModel by viewModels<com.system.location.service.ui.viewmodel.GnssSkyPreviewViewModel>()
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -97,7 +96,7 @@ class GnssComposeFragment : Fragment() {
         setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
         setPortalPageContent(this@GnssComposeFragment) {
             PortalTheme {
-                GnssScreen(model, skyPreviewModel, replayModel)
+                GnssScreen(model, replayModel)
             }
         }
     }
@@ -105,7 +104,6 @@ class GnssComposeFragment : Fragment() {
 
 @Composable
 private fun GnssScreen(model: GnssViewModel,
-    skyPreviewModel: com.system.location.service.ui.viewmodel.GnssSkyPreviewViewModel,
     replayModel: com.system.location.service.ui.viewmodel.QuickReplayViewModel) {
     val context = LocalContext.current
     val runtime by ScenarioRuntime.state.collectAsStateWithLifecycle()
@@ -291,7 +289,6 @@ private fun GnssScreen(model: GnssViewModel,
                     Text(systems, style = MaterialTheme.typography.bodyMedium)
                 }
             }
-            item(key = "target-sky") { GnssSkyPreviewCard(skyPreviewModel) }
             item(key = "control") {
                 PortalCard(modifier = Modifier.animateContentSize()) {
                     PortalSectionTitle("GNSS 控制")

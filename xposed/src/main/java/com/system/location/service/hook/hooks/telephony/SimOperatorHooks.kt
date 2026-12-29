@@ -1,5 +1,6 @@
 package com.system.location.service.hook.hooks.telephony
 
+import com.system.location.service.core.routing.RouteContent
 import com.system.location.service.core.carrier.CarrierVirtualIdentity
 import com.system.location.service.hook.utils.BinderUtils
 import com.system.location.service.hook.utils.FakeLoc
@@ -42,7 +43,7 @@ object SimOperatorHooks {
                 return@Hooker CarrierIdentityRuntime.profileForCall(chain.executable.name, chain.args)
                     ?.operatorNumeric ?: original
             }
-            val route = ListenerRouting.decisionFor(null, BinderUtils.getCallerUid(), state.routing)
+            val route = ListenerRouting.decisionFor(null, BinderUtils.getCallerUid(), state.routing, RouteContent.CARRIER)
             if (!TelephonyCallerPolicy.shouldRewrite(
                     state.configuration.enabled,
                     BinderUtils.isSystemAppsCall(),
@@ -67,7 +68,7 @@ object SimOperatorHooks {
                 return@Hooker CarrierIdentityRuntime.profileForCall(chain.executable.name, chain.args)
                     ?.carrierName ?: original
             }
-            val route = ListenerRouting.decisionFor(null, BinderUtils.getCallerUid(), state.routing)
+            val route = ListenerRouting.decisionFor(null, BinderUtils.getCallerUid(), state.routing, RouteContent.CARRIER)
             if (!TelephonyCallerPolicy.shouldRewrite(
                     state.configuration.enabled,
                     BinderUtils.isSystemAppsCall(),

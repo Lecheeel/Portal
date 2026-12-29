@@ -24,6 +24,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.system.location.service.R
 import com.system.location.service.core.backend.BackendType
 import com.system.location.service.ui.displayLabel
+import com.system.location.service.maps.MapProvider
+import com.system.location.service.maps.usesCustomKey
 import com.system.location.service.core.runtime.RouteEndPosition
 import com.system.location.service.designsystem.components.PortalActionRow
 import com.system.location.service.designsystem.components.PortalSettingGroup
@@ -231,16 +233,15 @@ internal fun SettingsScreen(
                         PortalSettingGroup("地图服务", 2) { index, rowModifier ->
                             if (index == 0) PortalActionRow("地图提供方", values.mapProviderLabel, onMapProvider, modifier = rowModifier, status = "切换后重建地图")
                             else PortalActionRow("地图 Key", runCatching {
-                                val amap = com.system.location.service.maps.AMapKeySettings.customKey(context)
-                                val tencent = com.system.location.service.maps.TencentKeySettings.customKey(context)
+                                val amap = if (MapProvider.AMAP.usesCustomKey(context)) com.system.location.service.maps.AMapKeySettings.customKey(context) else null
+                                val tencent = if (MapProvider.TENCENT.usesCustomKey(context)) com.system.location.service.maps.TencentKeySettings.customKey(context) else null
                                 when {
                                     amap != null && tencent != null -> "高德、腾讯均使用自定义 Key"
                                     amap != null -> "高德使用自定义 Key"
                                     tencent != null -> "腾讯使用自定义 Key"
                                     else -> "使用内置 Key"
                                 }
-                            }.getOrElse { "Key 读取失败" }, onMapKeys, modifier = rowModifier,
-                                status = "包名与 SHA1 可复制到申请页")
+                            }.getOrElse { "Key 读取失败" }, onMapKeys, modifier = rowModifier)
                         }
                     }
                     item(key = "location") {

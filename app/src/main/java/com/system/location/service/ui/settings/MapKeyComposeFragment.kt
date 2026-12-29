@@ -56,6 +56,8 @@ import com.system.location.service.designsystem.theme.PortalTheme
 import com.system.location.service.maps.AMapKeySettings
 import com.system.location.service.maps.MapProvider
 import com.system.location.service.maps.TencentKeySettings
+import com.system.location.service.maps.useCustomKey
+import com.system.location.service.maps.usesCustomKey
 import com.system.location.service.privacy.SdkPrivacy
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -100,6 +102,11 @@ class MapKeyComposeFragment : Fragment() {
                         }.getOrDefault("")
                     },
                     onSave = { provider, value -> save(provider, value) },
+                    onUseBuiltIn = { provider ->
+                        provider.useCustomKey(context, false)
+                        if (provider == MapProvider.AMAP && SdkPrivacy.mapsAccepted) AMapKeySettings.apply(context)
+                        requireActivity().recreate()
+                    },
                     onCopy = ::copy,
                     onOpen = ::open,
                 )
@@ -154,6 +161,7 @@ class MapKeyComposeFragment : Fragment() {
 
 @Composable
 private fun MapKeyScreen(
+    onUseBuiltIn: (MapProvider) -> Unit,
     packageName: String,
     sha1: String?,
     sha1Error: String?,
@@ -165,6 +173,8 @@ private fun MapKeyScreen(
 ) {
     var providerName by rememberSaveable { mutableStateOf(MapProvider.AMAP.name) }
     val provider = MapProvider.valueOf(providerName)
+    val context = LocalContext.current
+    var custom by remember(provider) { mutableStateOf(false) }
     var keyText by remember(providerName) { mutableStateOf("") }
     var visible by remember(providerName) { mutableStateOf(false) }
     var status by remember { mutableStateOf("") }
@@ -180,8 +190,9 @@ private fun MapKeyScreen(
 
     LaunchedEffect(providerName, revision) {
         keyText = loadCustomKey(provider).orEmpty()
+        custom = keyText.isNotBlank() && provider.usesCustomKey(context)
         status = when {
-            keyText.isNotBlank() -> "自定义 Key"
+            custom -> "自定义 Key"
             effectiveKey(provider).isNotBlank() -> "内置 Key"
             else -> "未配置"
         }
@@ -214,7 +225,7 @@ private fun MapKeyScreen(
             item(key = "intro") {
                 PortalSectionTitle(
                     "地图 Key",
-                    "使用自己的高德或腾讯 Key。包名与 SHA1 可直接复制到申请页面；Key 仅加密保存在本机。",
+                    "高德和腾讯可分别选择 Key 来源。切回内置时保留已加密保存的自定义 Key。",
                 )
             }
             item(key = "provider") {
@@ -228,6 +239,25 @@ private fun MapKeyScreen(
                     }
                 }
             }
+            item(key = "source") {
+                Column {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilterChip(selected = !custom, onClick = { custom = false; visible = false; error = null },
+                            label = { Text("内置 Key") })
+                        FilterChip(selected = custom, onClick = { custom = true; error = null },
+                            label = { Text("自定义 Key") })
+                    }
+                    if (!custom) {
+                        if (status == "自定义 Key") {
+                            Button(onClick = {
+                                error = submitMapKeyChange({ onUseBuiltIn(provider) }, { revision++ })
+                            }) { Text("应用内置 Key") }
+                        } else if (status == "未配置") Text("当前安装包未配置内置 Key")
+                        error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                    }
+                }
+            }
+            if (!custom) return@LazyColumn
             item(key = "key") {
                 PortalCard {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -246,7 +276,7 @@ private fun MapKeyScreen(
                         modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                         singleLine = true,
                         label = { Text("${provider.label} Key") },
-                        placeholder = { Text("留空保存可恢复内置 Key") },
+                        placeholder = { Text("请输入自定义 Key") },
                         isError = validation != null,
                         supportingText = validation?.let { { Text(it) } },
                         visualTransformation = if (visible) VisualTransformation.None
@@ -263,7 +293,7 @@ private fun MapKeyScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Button(
-                            enabled = validation == null,
+                            enabled = keyText.isNotBlank() && validation == null,
                             onClick = { submit(keyText) },
                         ) { Text("保存并应用") }
                         if (keyText.isNotBlank()) {

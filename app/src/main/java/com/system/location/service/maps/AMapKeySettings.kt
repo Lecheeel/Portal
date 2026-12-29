@@ -15,6 +15,7 @@ object AMapKeySettings {
 
     fun effectiveKey(context: Context): String {
         val app = context.applicationContext
+        if (!MapProvider.AMAP.usesCustomKey(app)) return bundledKey(app)
         val customKey = runCatching { customKey(app) }.getOrNull()
         return customKey ?: bundledKey(app)
     }
@@ -26,6 +27,7 @@ object AMapKeySettings {
             return
         }
         store.write(context.applicationContext, key)
+        MapProvider.AMAP.useCustomKey(context, true)
     }
 
     fun clearCustomKey(context: Context) = store.clear(context.applicationContext)

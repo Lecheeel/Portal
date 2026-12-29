@@ -15,7 +15,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runInterruptible
 
 internal enum class ModeRequirement {
-    CHECKING, READY, DEVELOPER_OPTIONS, MOCK, MODULE, ANDROID, ABI, NATIVE_LIBRARY,
+    CHECKING, READY, DEVELOPER_OPTIONS, MOCK, MODULE, ANDROID,
     ROOT, ROOT_DENIED, CHECK_FAILED, SAVE_FAILED,
 }
 
@@ -30,9 +30,6 @@ internal suspend fun checkStartupMode(context: Context, mode: BackendType, verif
             }
         }
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return@runInterruptible ModeRequirement.ANDROID
-        if (mode == BackendType.NATIVE && Build.SUPPORTED_ABIS.firstOrNull() != "arm64-v8a") {
-            return@runInterruptible ModeRequirement.ABI
-        }
         val manager = context.getSystemService(LocationManager::class.java)
         fun compatibleSystemModule() = MockServiceHelper.runtimeStatus(manager)?.let {
             SampleWire.isCompatible(it.getInt("sample_version")) && it.getString("hook_scope") == "SYSTEM_SERVER" &&
@@ -45,11 +42,16 @@ internal suspend fun checkStartupMode(context: Context, mode: BackendType, verif
             }
         }.getOrDefault(false)
         if (!moduleReady) return@runInterruptible ModeRequirement.MODULE
-        if (mode == BackendType.XPOSED) return@runInterruptible ModeRequirement.READY
-        if (!NativeLibraryInstaller.hasPackagedLibrary(context)) return@runInterruptible ModeRequirement.NATIVE_LIBRARY
         if (!verifyRoot) return@runInterruptible ModeRequirement.ROOT
         if (hasGrantedRoot()) ModeRequirement.READY else ModeRequirement.ROOT_DENIED
     }
+
+internal fun fullBackend(arm64: Boolean, packaged: Boolean): BackendType =
+    if (arm64 && packaged) BackendType.NATIVE else BackendType.XPOSED
+
+internal suspend fun resolveFullBackend(context: Context): BackendType = runInterruptible(Dispatchers.IO) {
+    fullBackend(Build.SUPPORTED_ABIS.firstOrNull() == "arm64-v8a", NativeLibraryInstaller.hasPackagedLibrary(context))
+}
 
 /** Read the effective UID of an explicitly authorized command without changing the device. */
 private fun hasGrantedRoot(): Boolean {

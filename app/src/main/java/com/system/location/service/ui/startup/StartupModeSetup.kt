@@ -21,8 +21,10 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 @Composable
-internal fun StartupModeSetup(activity: Activity, onBack: () -> Unit, onComplete: suspend (BackendType) -> Boolean) {
-    var selected by rememberSaveable { mutableStateOf(BackendType.MOCK_PROVIDER) }
+internal fun StartupModeSetup(activity: Activity, onBack: () -> Unit, onComplete: suspend (BackendType) -> Boolean,
+    current: BackendType? = null) {
+    var selected by rememberSaveable { mutableStateOf(current ?: BackendType.MOCK_PROVIDER) }
+    val context = activity.applicationContext
     var requirement by remember(selected) { mutableStateOf(ModeRequirement.CHECKING) }
     var refresh by remember { mutableIntStateOf(0) }
     var working by remember { mutableStateOf(false) }
@@ -42,6 +44,13 @@ internal fun StartupModeSetup(activity: Activity, onBack: () -> Unit, onComplete
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             if (!working) {
                 requirement = ModeRequirement.CHECKING
+                if (selected != BackendType.MOCK_PROVIDER) {
+                    val resolved = resolveFullBackend(context)
+                    if (resolved != selected) {
+                        selected = resolved
+                        return@repeatOnLifecycle
+                    }
+                }
                 val result = check(selected, verifyRoot = false)
                 if (!working) requirement = if (result == ModeRequirement.ROOT) rootResult else result
             }
@@ -49,8 +58,8 @@ internal fun StartupModeSetup(activity: Activity, onBack: () -> Unit, onComplete
     }
     BackHandler { if (!working) onBack() }
 
-    StartupModeScreen(selected = selected, requirement = requirement, working = working, onBack = onBack,
-        onSelect = { mode -> if (!working && selected != mode) selected = mode }, onAction = {
+    StartupModeScreen(editing = current != null, selected = selected, requirement = requirement, working = working, onBack = onBack,
+        onSelect = { mode -> if (!working && (selected == BackendType.MOCK_PROVIDER) != (mode == BackendType.MOCK_PROVIDER)) selected = mode }, onAction = {
             if (working) return@StartupModeScreen
             when (requirement) {
                 ModeRequirement.DEVELOPER_OPTIONS, ModeRequirement.MOCK -> {
@@ -69,8 +78,8 @@ internal fun StartupModeSetup(activity: Activity, onBack: () -> Unit, onComplete
                     val mode = selected
                     scope.launch {
                         try {
-                            val result = check(mode, verifyRoot = mode == BackendType.NATIVE)
-                            if (mode == BackendType.NATIVE) {
+                            val result = check(mode, verifyRoot = mode != BackendType.MOCK_PROVIDER)
+                            if (mode != BackendType.MOCK_PROVIDER) {
                                 rootResult = when (result) {
                                     ModeRequirement.READY, ModeRequirement.ROOT_DENIED -> result
                                     else -> ModeRequirement.ROOT
@@ -84,7 +93,7 @@ internal fun StartupModeSetup(activity: Activity, onBack: () -> Unit, onComplete
                     }
                 }
                 ModeRequirement.MODULE, ModeRequirement.CHECK_FAILED -> refresh++
-                ModeRequirement.CHECKING, ModeRequirement.ANDROID, ModeRequirement.ABI, ModeRequirement.NATIVE_LIBRARY -> Unit
+                ModeRequirement.CHECKING, ModeRequirement.ANDROID -> Unit
             }
         })
 }

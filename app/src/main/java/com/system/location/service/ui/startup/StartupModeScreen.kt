@@ -53,17 +53,14 @@ import com.system.location.service.R
 import com.system.location.service.core.backend.BackendType
 import com.system.location.service.designsystem.theme.PortalSpacing
 
-private enum class ModeOption(val backend: BackendType?, @StringRes val label: Int, @DrawableRes val icon: Int,
-    @StringRes val description: Int? = null) {
-    STANDARD(BackendType.MOCK_PROVIDER, R.string.setup_mode_standard, R.drawable.setup_mode_standard, R.string.setup_mode_standard_detail),
-    XPOSED(BackendType.XPOSED, R.string.setup_mode_xposed, R.drawable.setup_mode_xposed, R.string.setup_mode_xposed_detail),
-    NATIVE(BackendType.NATIVE, R.string.setup_mode_native, R.drawable.setup_mode_native, R.string.setup_mode_native_detail),
-    KERNEL(null, R.string.setup_mode_kernel, R.drawable.setup_mode_kernel),
-    SHIZUKU(null, R.string.setup_mode_shizuku, R.drawable.setup_mode_shizuku),
+private enum class ModeOption(val backend: BackendType, @StringRes val label: Int, @DrawableRes val icon: Int,
+    @StringRes val description: Int) {
+    LITE(BackendType.MOCK_PROVIDER, R.string.setup_mode_standard, R.drawable.setup_mode_standard, R.string.setup_mode_standard_detail),
+    FULL(BackendType.XPOSED, R.string.setup_mode_xposed, R.drawable.setup_mode_xposed, R.string.setup_mode_xposed_detail),
 }
 
 @Composable
-internal fun StartupModeScreen(selected: BackendType, requirement: ModeRequirement, working: Boolean,
+internal fun StartupModeScreen(editing: Boolean, selected: BackendType, requirement: ModeRequirement, working: Boolean,
     onBack: () -> Unit, onSelect: (BackendType) -> Unit, onAction: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     Surface(color = colors.background, modifier = Modifier.fillMaxSize().testTag("startup-mode-setup")) {
@@ -76,33 +73,33 @@ internal fun StartupModeScreen(selected: BackendType, requirement: ModeRequireme
             ) {
                 item(key = "intro") {
                     Column {
-                        TextButton(onClick = onBack, enabled = !working) { Text(stringResource(R.string.setup_modes_back)) }
-                        ModeHero()
+                        TextButton(onClick = onBack, enabled = !working) { Text(stringResource(if (editing) android.R.string.cancel else R.string.setup_modes_back)) }
+                        ModeHero(editing)
                     }
                 }
                 item(key = "choices") {
                     Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(PortalSpacing.sm)) {
                         ModeOption.entries.forEach { mode ->
-                            ModeCard(mode, mode.backend == selected, enabled = mode.backend != null && !working,
-                                onClick = { mode.backend?.let(onSelect) })
+                            ModeCard(mode, (mode == ModeOption.LITE) == (selected == BackendType.MOCK_PROVIDER), enabled = !working,
+                                onClick = { onSelect(mode.backend) })
                         }
                     }
                 }
             }
-            ModeFooter(selected, requirement, working, onAction)
+            ModeFooter(editing, selected, requirement, working, onAction)
         }
     }
 }
 
 @Composable
-private fun ModeHero() {
+private fun ModeHero(editing: Boolean) {
     val colors = MaterialTheme.colorScheme
     Row(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.extraLarge).background(
         Brush.linearGradient(listOf(colors.tertiaryContainer, colors.primaryContainer)),
     ).padding(start = PortalSpacing.xl, top = PortalSpacing.lg, end = PortalSpacing.md, bottom = PortalSpacing.lg),
         verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(PortalSpacing.xs)) {
-            Text(stringResource(R.string.setup_modes_step), color = colors.onTertiaryContainer, style = MaterialTheme.typography.labelMedium)
+            if (!editing) Text(stringResource(R.string.setup_modes_step), color = colors.onTertiaryContainer, style = MaterialTheme.typography.labelMedium)
             Text(stringResource(R.string.setup_modes_title), color = colors.onTertiaryContainer,
                 style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() })
             Text(stringResource(R.string.setup_modes_subtitle), color = colors.onTertiaryContainer,
@@ -116,7 +113,6 @@ private fun ModeHero() {
 @Composable
 private fun ModeCard(mode: ModeOption, selected: Boolean, enabled: Boolean, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
-    val available = mode.backend != null
     val shape = MaterialTheme.shapes.large
     Surface(shape = shape, border = BorderStroke(1.dp, if (selected) colors.primary else colors.outlineVariant),
         color = if (selected) colors.primaryContainer.copy(alpha = 0.35f).compositeOver(colors.surface) else colors.surface) {
@@ -124,26 +120,22 @@ private fun ModeCard(mode: ModeOption, selected: Boolean, enabled: Boolean, onCl
             role = Role.RadioButton, onClick = onClick).padding(horizontal = PortalSpacing.lg, vertical = PortalSpacing.md),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(PortalSpacing.md)) {
             Box(Modifier.size(40.dp).clip(MaterialTheme.shapes.small)
-                .background(if (available) colors.primaryContainer else colors.surfaceVariant), contentAlignment = Alignment.Center) {
+                .background(colors.primaryContainer), contentAlignment = Alignment.Center) {
                 Icon(painterResource(mode.icon), contentDescription = null, modifier = Modifier.size(22.dp),
-                    tint = if (available) colors.onPrimaryContainer else colors.onSurfaceVariant)
+                    tint = colors.onPrimaryContainer)
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(PortalSpacing.xs)) {
                 Text(stringResource(mode.label), style = MaterialTheme.typography.titleMedium,
-                    color = if (available) colors.onSurface else colors.onSurfaceVariant)
-                mode.description?.let { Text(stringResource(it), color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium) }
+                    color = colors.onSurface)
+                Text(stringResource(mode.description), color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
             }
-            if (available) RadioButton(selected = selected, onClick = null, enabled = enabled)
-            else Surface(shape = MaterialTheme.shapes.extraSmall, color = colors.surfaceVariant) {
-                Text(stringResource(R.string.setup_modes_developing), Modifier.padding(horizontal = PortalSpacing.sm, vertical = PortalSpacing.xs),
-                    style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
-            }
+            RadioButton(selected = selected, onClick = null, enabled = enabled)
         }
     }
 }
 
 @Composable
-private fun ModeFooter(selected: BackendType, requirement: ModeRequirement, working: Boolean, onAction: () -> Unit) {
+private fun ModeFooter(editing: Boolean, selected: BackendType, requirement: ModeRequirement, working: Boolean, onAction: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val status = when {
         working -> R.string.setup_modes_checking
@@ -155,8 +147,6 @@ private fun ModeFooter(selected: BackendType, requirement: ModeRequirement, work
             ModeRequirement.MOCK -> R.string.setup_modes_need_mock
             ModeRequirement.MODULE -> R.string.setup_modes_need_module
             ModeRequirement.ANDROID -> R.string.setup_modes_need_android
-            ModeRequirement.ABI -> R.string.setup_modes_need_arm64
-            ModeRequirement.NATIVE_LIBRARY -> R.string.setup_modes_need_library
             ModeRequirement.ROOT -> R.string.setup_modes_need_root
             ModeRequirement.ROOT_DENIED -> R.string.setup_modes_root_failed
             ModeRequirement.CHECK_FAILED -> R.string.setup_modes_check_failed
@@ -168,7 +158,7 @@ private fun ModeFooter(selected: BackendType, requirement: ModeRequirement, work
         ModeRequirement.MOCK -> R.string.setup_modes_open_developer
         ModeRequirement.ROOT, ModeRequirement.ROOT_DENIED -> R.string.setup_modes_verify_root
         ModeRequirement.MODULE, ModeRequirement.CHECK_FAILED -> R.string.setup_modes_retry
-        else -> R.string.setup_modes_continue
+        else -> if (editing) android.R.string.ok else R.string.setup_modes_continue
     }
     Surface(color = colors.surface, shadowElevation = 3.dp, modifier = Modifier.fillMaxWidth()) {
         Box(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)),
@@ -178,8 +168,7 @@ private fun ModeFooter(selected: BackendType, requirement: ModeRequirement, work
                 Text(stringResource(status), color = colors.onSurfaceVariant, textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.bodyMedium, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
                 Button(onClick = onAction, enabled = !working && requirement != ModeRequirement.CHECKING &&
-                    requirement != ModeRequirement.ANDROID && requirement != ModeRequirement.ABI &&
-                    requirement != ModeRequirement.NATIVE_LIBRARY,
+                    requirement != ModeRequirement.ANDROID,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("setup-mode-action")) {
                     Text(stringResource(action), textAlign = TextAlign.Center)
                 }

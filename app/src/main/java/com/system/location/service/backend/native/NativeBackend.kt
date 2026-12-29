@@ -20,7 +20,7 @@ class NativeBackend(private val context: Context) : LocationBackend {
         Capability.SENSOR_SIMULATION to CapabilityStatus(Availability.EXPERIMENTAL, "停止只禁用行为；已安装的 Native Hook 需重启系统才能卸载"))
     override suspend fun prepare(): BackendResult {
         if (!context.getSharedPreferences("scenario_runtime", Context.MODE_PRIVATE).getBoolean("native_opt_in", false))
-            return BackendResult.Failure("NATIVE_OPT_IN", "尚未启用实验性 Native 后端", "在后端页面阅读限制并明确选择")
+            return BackendResult.Failure("NATIVE_OPT_IN", "尚未启用 Native 扩展", "请在设置中确认 Full 模式")
         val connected = xposed.prepare()
         if (connected is BackendResult.Failure) return connected
         return NativeSensorSession.prepare(context, manager)
@@ -37,7 +37,7 @@ class NativeBackend(private val context: Context) : LocationBackend {
         if (published is BackendResult.Failure) return published
         if (!sensorsEnabled) {
             sensorsEnabled = MockServiceHelper.setNativeEnabled(manager, true)
-            if (!sensorsEnabled) return BackendResult.Failure("NATIVE_ENABLE", "无法启用 Native 实验行为", "停止后重试或改用 Xposed")
+            if (!sensorsEnabled) return BackendResult.Failure("NATIVE_ENABLE", "无法启用 Native 扩展", "停止后重新检查 Full 模式")
         }
         return BackendResult.Success
     }

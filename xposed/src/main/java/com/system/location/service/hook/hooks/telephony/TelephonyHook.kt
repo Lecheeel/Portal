@@ -1,5 +1,6 @@
 package com.system.location.service.hook.hooks.telephony
 
+import com.system.location.service.core.routing.RouteContent
 import android.os.Build
 import android.os.Bundle
 import android.os.Parcel
@@ -424,7 +425,7 @@ object TelephonyHook: BaseTelephonyHook() {
             }
             val uid = BinderUtils.getCallerUid()
             val route = com.system.location.service.hook.hooks.ListenerRouting
-                .decisionFor(null, uid, state.routing)
+                .decisionFor(null, uid, state.routing, RouteContent.CARRIER)
             if (!TelephonyCallerPolicy.shouldRewrite(
                     state.configuration.enabled,
                     BinderUtils.isSystemAppsCall(uid),

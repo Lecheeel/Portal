@@ -49,7 +49,6 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.Fragment
-import androidx.lifecycle.lifecycleScope
 import com.system.location.service.designsystem.components.PortalCard
 import com.system.location.service.designsystem.components.PortalSectionTitle
 import com.system.location.service.designsystem.theme.PortalTheme
@@ -59,9 +58,6 @@ import com.system.location.service.maps.TencentKeySettings
 import com.system.location.service.maps.useCustomKey
 import com.system.location.service.maps.usesCustomKey
 import com.system.location.service.privacy.SdkPrivacy
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 /**
  * Dedicated map-key screen: one place for AMap and Tencent credentials plus the exact package

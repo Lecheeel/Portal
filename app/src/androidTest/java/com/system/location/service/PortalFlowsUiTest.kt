@@ -29,6 +29,9 @@ class PortalFlowsUiTest {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             compose.openPage(scenario, R.id.nav_runtime)
             compose.onNodeWithText("模拟配置").assertIsDisplayed()
+            compose.onNodeWithText("等待位置样本").assertIsDisplayed()
+            compose.onNodeWithText("无线环境").assertIsDisplayed()
+            captureUi("dashboard-full")
             compose.scrollToText("模拟目标天空").assertIsDisplayed()
             captureUi("portal-overview")
             scenario.onActivity { it.openDrawer() }

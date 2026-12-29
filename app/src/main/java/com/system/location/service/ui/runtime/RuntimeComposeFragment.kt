@@ -27,7 +27,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -201,8 +200,8 @@ private fun RuntimeScreen(
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             item {
                 RuntimeStatusCard(
@@ -212,10 +211,9 @@ private fun RuntimeScreen(
                         else ScenarioRuntime.pause()
                     },
                     onStop = { ScenarioRuntime.stop() },
-                    onOpenDeveloperSettings = onOpenDeveloperSettings,
                 )
             }
-            item(key = "overview") { OverviewCards(state) }
+            item(key = "overview") { OverviewCards(state.backend, environment) }
             item(key = "sky") { com.system.location.service.ui.gnss.GnssSkyPreviewCard(sky) }
 
             item {
@@ -241,6 +239,7 @@ private fun RuntimeScreen(
             item {
                 PortalCard {
                     PortalSectionTitle("设备与授权")
+                    TextButton(onClick = onOpenDeveloperSettings) { Text("打开开发者选项") }
                     Spacer(Modifier.height(PortalSpacing.md))
                     val env = environment
                     if (env == null) {
@@ -457,62 +456,6 @@ private fun capabilityLabel(capability: Capability): String = when (capability) 
     Capability.PER_APP_SCENARIO -> "按应用分配场景"
     Capability.GNSS_INJECTION -> "GNSS 注入"
     Capability.SENSOR_SIMULATION -> "传感器模拟"
-}
-
-@Composable
-private fun RuntimeStatusCard(
-    state: RuntimeState,
-    onPauseResume: () -> Unit,
-    onStop: () -> Unit,
-    onOpenDeveloperSettings: () -> Unit,
-) {
-    val statusColor = when (state.phase) {
-        RuntimePhase.RUNNING -> MaterialTheme.colorScheme.primary
-        RuntimePhase.ERROR -> MaterialTheme.colorScheme.error
-        RuntimePhase.PAUSED -> MaterialTheme.colorScheme.tertiary
-        else -> MaterialTheme.colorScheme.onSurfaceVariant
-    }
-    PortalCard {
-        Text(
-            state.displayLabel(),
-            style = MaterialTheme.typography.headlineMedium,
-            color = statusColor,
-        )
-        Spacer(Modifier.height(PortalSpacing.xs))
-        Text(
-            "${state.backend.displayLabel()} · ${state.scenarioName ?: "未选择场景"}",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        if (state.routeId != null) {
-            Spacer(Modifier.height(PortalSpacing.md))
-            LinearProgressIndicator(
-                progress = { state.progress.toFloat().coerceIn(0f, 1f) },
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
-        state.error?.let { error ->
-            Spacer(Modifier.height(PortalSpacing.md))
-            Text(error.stage, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.error)
-            Text(error.reason, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        Spacer(Modifier.height(PortalSpacing.md))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(
-                onClick = onPauseResume,
-                enabled = state.phase in setOf(RuntimePhase.RUNNING, RuntimePhase.PAUSED),
-                modifier = Modifier.weight(1f),
-            ) {
-                Text(if (state.phase == RuntimePhase.PAUSED) "继续" else "暂停")
-            }
-            OutlinedButton(
-                onClick = onStop,
-                enabled = state.isActive || state.phase == RuntimePhase.ERROR,
-                modifier = Modifier.weight(1f),
-            ) { Text("停止") }
-        }
-        TextButton(onClick = onOpenDeveloperSettings) { Text("打开开发者选项") }
-    }
 }
 
 @Composable

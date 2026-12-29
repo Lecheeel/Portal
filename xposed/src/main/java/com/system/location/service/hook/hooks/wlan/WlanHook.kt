@@ -1,6 +1,7 @@
 @file:Suppress("UNCHECKED_CAST", "PrivateApi")
 package com.system.location.service.hook.hooks.wlan
 
+import com.system.location.service.core.routing.RouteContent
 import android.net.NetworkCapabilities
 import android.net.wifi.ScanResult
 import android.net.wifi.SupplicantState
@@ -169,11 +170,11 @@ object WlanHook {
 
     private fun shouldRewrite(packageName: String, uid: Int = BinderUtils.getCallerUid()): Boolean =
         WifiCallerPolicy.mayRewrite(packageName, uid) && FakeLoc.enable && FakeLoc.enableMockWifi &&
-            ListenerRouting.decisionFor(packageName, uid) != com.system.location.service.core.routing.RoutingDecision.Deny
+            ListenerRouting.decisionFor(packageName, uid, RouteContent.WIFI) != com.system.location.service.core.routing.RoutingDecision.Deny
 
     private fun currentProfile(packageName: String? = null, uid: Int = BinderUtils.getCallerUid()): EnvironmentProfile {
         val snapshot = FakeLoc.runtimeSnapshots.current()
-        val route = ListenerRouting.decisionFor(packageName, uid)
+        val route = ListenerRouting.decisionFor(packageName, uid, RouteContent.WIFI)
         val point = when (route) {
             com.system.location.service.core.routing.RoutingDecision.Deny -> Wgs84(snapshot.latitude, snapshot.longitude)
             is com.system.location.service.core.routing.RoutingDecision.Point -> route.point

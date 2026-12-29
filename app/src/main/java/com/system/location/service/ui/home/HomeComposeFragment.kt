@@ -151,6 +151,7 @@ open class HomeComposeFragment : Fragment() {
                     onBrowse = ::browseMap,
                     createMap = ::createMap,
                     onMenu = ::openDrawer,
+                    onOverview = { findNavController().navigate(R.id.nav_runtime) },
                     onTarget = ::setTarget,
                     onSearch = ::search,
                     onSaveLocation = ::saveLocation,

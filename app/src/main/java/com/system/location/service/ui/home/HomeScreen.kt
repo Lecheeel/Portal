@@ -122,6 +122,7 @@ internal fun HomeScreen(
     onBrowse: () -> Unit,
     createMap: (Context) -> View,
     onMenu: () -> Unit,
+    onOverview: () -> Unit,
     onTarget: (Pair<Double, Double>, String?) -> Unit,
     onSearch: (String, (List<PlaceSuggestion>) -> Unit) -> Unit,
     onSaveLocation: (String, String, Double, Double) -> Unit,
@@ -373,6 +374,15 @@ internal fun HomeScreen(
                     }
                 }
                 target.message?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
+                if (runtime.isActive) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        val speed = runtimeState.sample?.let { "%.1f km/h".format(it.speed * 3.6) }
+                        val progress = runtimeState.routeId?.let { "路线 %.0f%%".format(runtimeState.progress * 100) }
+                        Text(listOfNotNull(speed, progress).joinToString(" · "), modifier = Modifier.weight(1f),
+                            style = MaterialTheme.typography.bodySmall)
+                        TextButton(onClick = onOverview) { Text("概览") }
+                    }
+                }
                 Spacer(Modifier.height(8.dp))
                 HomeRuntimeControls(
                     runtime = runtime,

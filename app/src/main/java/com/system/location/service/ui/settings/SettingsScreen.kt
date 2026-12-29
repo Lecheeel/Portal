@@ -62,6 +62,7 @@ import com.system.location.service.ext.startupBurstEnabled
 import com.system.location.service.maps.mapProvider
 import com.system.location.service.privacy.SdkPrivacy
 import com.system.location.service.runtime.ScenarioRuntime
+import com.system.location.service.ext.sharedPrefs
 import com.system.location.service.ui.gnss.GnssCaptureStatus
 import com.system.location.service.ui.gnss.GnssPolicyControls
 import com.system.location.service.ui.mock.RockerOpacitySetting
@@ -365,6 +366,13 @@ internal fun SettingsScreen(
                 }
                 if (category == SettingsCategory.SYSTEM) {
                     item(key = "environment-settings") {
+                        val key = com.system.location.service.ui.home.CELL_SUGGESTIONS
+                        PortalSwitchRow("启动时查询附近基站", "向 OpenCelliD 查询目标区域，有数据时询问是否使用。",
+                            status = if (!context.sharedPrefs.contains(key)) "首次启动时询问" else null,
+                            checked = context.sharedPrefs.getBoolean(key, false),
+                            onCheckedChange = if (hooksEnabled) { checked ->
+                                context.sharedPrefs.edit().putBoolean(key, checked).apply(); refresh()
+                            } else null)
                         PortalActionRow("环境与回放", "数据来源、附近基站和无线环境", { onOpenTools(R.id.nav_environment) },
                             enabled = hooksEnabled, status = if (hooksEnabled) null else "需要 Full")
                     }

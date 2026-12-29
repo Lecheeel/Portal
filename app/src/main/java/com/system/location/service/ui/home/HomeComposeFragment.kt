@@ -72,6 +72,7 @@ open class HomeComposeFragment : Fragment() {
     private var libraryLoad: Job? = null
     private var libraryRequest = 0L
     private var startInFlight = false
+    private var startCells by androidx.compose.runtime.mutableStateOf<StartCells?>(null)
     private var selectionRevision = 0L
     private var restoredKind: String? = null
     private var restoredId: String? = null
@@ -137,6 +138,7 @@ open class HomeComposeFragment : Fragment() {
         setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
         setContent {
             PortalTheme {
+                startCells?.let { StartCellDialog(it) }
                 HomeScreen(
                     mockModel = mockModel,
                     replayModel = replayModel,
@@ -327,6 +329,20 @@ open class HomeComposeFragment : Fragment() {
                     message = if (current == null) "已选目标已被删除，请重新选择" else null)
                 renderSelection()
                 current?.let {
+                    val suggestion = StartCells(when (it) {
+                        is HomeSelection.Point -> it.coordinate
+                        is HomeSelection.Route -> it.saved.route.points.first()
+                    })
+                    if (suggestion.needed(requireContext())) {
+                        startCells = suggestion
+                        val action = try { suggestion.answer.await() } finally { startCells = null }
+                        if (revision != selectionRevision || action == StartCells.Action.CANCEL ||
+                            !lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return@launch
+                        if (action == StartCells.Action.ENABLE && suggestion.needed(requireContext())) {
+                            com.system.location.service.environment.NearbyCellsController.chooseMode(
+                                com.system.location.service.environment.NearbyCellsController.Mode.AUTO)
+                        }
+                    }
                     val started = it.start(
                         point = { point -> mockModel.startPoint(point.coordinate.latitude to point.coordinate.longitude, point.name ?: "目标位置") },
                         route = { route -> mockModel.startRoute(route.toHistorical()) },
@@ -412,6 +428,7 @@ open class HomeComposeFragment : Fragment() {
     }
 
     override fun onStop() {
+        startCells?.answer?.complete(StartCells.Action.CANCEL)
         if (providerReceiverRegistered) {
             requireContext().unregisterReceiver(providerReceiver)
             providerReceiverRegistered = false

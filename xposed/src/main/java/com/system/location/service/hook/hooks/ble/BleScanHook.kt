@@ -1,5 +1,6 @@
 package com.system.location.service.hook.hooks.ble
 
+import com.system.location.service.core.routing.RouteContent
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.le.BluetoothLeScanner
 import android.bluetooth.le.ScanCallback
@@ -240,7 +241,7 @@ object BleScanHook {
     }
 
     private fun matchingSyntheticResults(packageName: String, uid: Int, state: ScanState): List<ScanResult> {
-        val route = ListenerRouting.decisionFor(packageName, uid)
+        val route = ListenerRouting.decisionFor(packageName, uid, RouteContent.BLE)
         if (route == RoutingDecision.Deny) return emptyList()
         val point = when (route) {
             is RoutingDecision.Point -> route.point

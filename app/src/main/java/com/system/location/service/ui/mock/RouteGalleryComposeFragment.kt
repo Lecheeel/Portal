@@ -110,9 +110,6 @@ open class RouteGalleryComposeFragment : Fragment() {
         childFragmentManager.findFragmentByTag("library_environment")?.let {
             childFragmentManager.beginTransaction().remove(it).commitNow()
         }
-        savedInstanceState?.getString("libraryKind")?.let { key ->
-            LibraryKind.entries.firstOrNull { it.name == key }?.let(model::kind)
-        }
         importKind = runCatching { LibraryKind.valueOf(savedInstanceState?.getString("importKind") ?: "ROUTES") }.getOrDefault(LibraryKind.ROUTES)
         exportKind = runCatching { LibraryKind.valueOf(savedInstanceState?.getString("exportKind") ?: "ROUTES") }.getOrDefault(LibraryKind.ROUTES)
         exportRouteId = savedInstanceState?.getString("exportRouteId")
@@ -130,18 +127,17 @@ open class RouteGalleryComposeFragment : Fragment() {
                 var environment by rememberSaveable { mutableStateOf(environmentSelected) }
                 val libraryUi = rememberSaveableStateHolder()
                 Column(Modifier.fillMaxSize()) {
-                    PrimaryTabRow(if (environment) 3 else state.kind.ordinal,
+                    PrimaryTabRow(if (environment) 1 else 0,
                         containerColor = MaterialTheme.colorScheme.background, divider = {}) {
-                        (LibraryKind.entries.map { it.libraryLabel() } + "环境").forEachIndexed { index, label ->
-                            Tab(selected = if (index == 3) environment else !environment && state.kind.ordinal == index,
+                        listOf("地点与路线", "环境").forEachIndexed { index, label ->
+                            Tab(selected = environment == (index == 1),
                                 onClick = {
-                                    environment = index == 3
+                                    environment = index == 1
                                     environmentSelected = environment
-                                    if (!environment) model.kind(LibraryKind.entries[index])
                                 }, enabled = !state.busy,
                                 text = { Text(label, style = MaterialTheme.typography.titleSmall) },
-                                icon = { Icon(painterResource(if (index == 3) R.drawable.ic_layers_modern
-                                    else LibraryKind.entries[index].libraryIcon()), null, Modifier.size(22.dp)) })
+                                icon = { Icon(painterResource(if (index == 1) R.drawable.ic_layers_modern
+                                    else LibraryKind.ROUTES.libraryIcon()), null, Modifier.size(22.dp)) })
                         }
                     }
                     Box(Modifier.fillMaxWidth().weight(1f)) {
@@ -177,7 +173,6 @@ open class RouteGalleryComposeFragment : Fragment() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putBoolean("environmentSelected", environmentSelected)
-        outState.putString("libraryKind", model.state.value.kind.name)
         outState.putString("importKind", importKind.name)
         outState.putString("exportKind", exportKind.name)
         outState.putString("exportRouteId", exportRouteId)
@@ -205,20 +200,32 @@ private fun LibraryScreen(
     var moreOpen by remember { mutableStateOf(false) }
     var modeTarget by remember { mutableStateOf<LibraryItem?>(null) }
 
-    val filtered = remember(state.items, query) {
-        if (query.isBlank()) state.items
-        else state.items.filter { it.title.contains(query, ignoreCase = true) || it.detail.contains(query, ignoreCase = true) }
+    var filter by rememberSaveable { mutableStateOf("全部") }
+    val filtered = remember(state.items, query, filter) {
+        state.items.filter { item ->
+            val matches = when (filter) {
+                "收藏" -> item.title.startsWith("★ ")
+                "全部" -> true
+                else -> item.kind.libraryLabel() == filter
+            }
+            matches && (query.isBlank() || item.title.contains(query, true) || item.detail.contains(query, true))
+        }
     }
 
+    var jsonAction by remember { mutableStateOf<String?>(null) }
+    jsonAction?.let { action ->
+        AlertDialog(onDismissRequest = { jsonAction = null }, title = { Text(action) },
+            text = { Column {
+                LibraryKind.entries.forEach { kind ->
+                    PortalActionRow(kind.libraryLabel(), onClick = {
+                        jsonAction = null
+                        if (action == "导入 JSON") onImportJson(kind) else onExportJson(kind)
+                    })
+                }
+            } }, confirmButton = { TextButton(onClick = { jsonAction = null }) { Text("取消") } })
+    }
     if (moreOpen) {
-        val choices = buildList {
-            add("导入 JSON")
-            add("导出 JSON")
-            if (state.kind == LibraryKind.ROUTES) {
-                add("导入 GPX")
-                add("导出 GPX")
-            }
-        }
+        val choices = listOf("导入 JSON", "导出 JSON", "导入 GPX", "导出 GPX")
         AlertDialog(
             onDismissRequest = { moreOpen = false },
             title = { Text("资料库操作") },
@@ -228,8 +235,7 @@ private fun LibraryScreen(
                         PortalActionRow(choice, onClick = {
                             moreOpen = false
                             when (choice) {
-                                "导入 JSON" -> onImportJson(state.kind)
-                                "导出 JSON" -> onExportJson(state.kind)
+                                "导入 JSON", "导出 JSON" -> jsonAction = choice
                                 "导入 GPX" -> onImportGpx()
                                 "导出 GPX" -> onExportGpx(null)
                             }
@@ -247,9 +253,9 @@ private fun LibraryScreen(
             add("重命名")
             add("复制")
             add("删除")
-            if (state.kind != LibraryKind.SCENARIOS) add("收藏 / 取消收藏")
-            if (state.kind != LibraryKind.LOCATIONS) add("播放模式")
-            if (state.kind == LibraryKind.ROUTES) add("导出 GPX")
+            if (item.kind != LibraryKind.SCENARIOS) add("收藏 / 取消收藏")
+            if (item.kind != LibraryKind.LOCATIONS) add("播放模式")
+            if (item.kind == LibraryKind.ROUTES) add("导出 GPX")
         }
         AlertDialog(
             onDismissRequest = { selectedItem = null },
@@ -260,7 +266,7 @@ private fun LibraryScreen(
                         PortalActionRow(action, onClick = {
                             selectedItem = null
                             when (action) {
-                                "启动" -> model.start(item.id)
+                                "启动" -> model.start(item.kind, item.id)
                                 "重命名" -> {
                                     renameIsCopy = false
                                     renameTarget = item
@@ -271,8 +277,8 @@ private fun LibraryScreen(
                                     renameTarget = item
                                     renameValue = item.title.removePrefix("★ ") + " 副本"
                                 }
-                                "删除" -> model.delete(item.id)
-                                "收藏 / 取消收藏" -> model.favorite(item.id)
+                                "删除" -> model.delete(item.kind, item.id)
+                                "收藏 / 取消收藏" -> model.favorite(item.kind, item.id)
                                 "播放模式" -> modeTarget = item
                                 "导出 GPX" -> onExportGpx(item.id)
                             }
@@ -301,8 +307,8 @@ private fun LibraryScreen(
                     val target = renameTarget
                     renameTarget = null
                     if (target != null && renameValue.isNotBlank()) {
-                        if (renameIsCopy) model.copy(target.id, renameValue)
-                        else model.rename(target.id, renameValue)
+                        if (renameIsCopy) model.copy(target.kind, target.id, renameValue)
+                        else model.rename(target.kind, target.id, renameValue)
                     }
                 }) { Text("保存") }
             },
@@ -325,7 +331,7 @@ private fun LibraryScreen(
                             },
                             onClick = {
                                 modeTarget = null
-                                model.mode(item.id, mode)
+                                model.mode(item.kind, item.id, mode)
                             },
                         )
                     }
@@ -359,11 +365,19 @@ private fun LibraryScreen(
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
+            item(key = "filters") {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf("全部", "位置", "路线", "收藏").forEach { label ->
+                        androidx.compose.material3.FilterChip(selected = filter == label,
+                            onClick = { filter = label }, label = { Text(label) })
+                    }
+                }
+            }
             item(key = "actions") {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(
                         onClick = onAddRoute,
-                        enabled = !state.busy && state.kind == LibraryKind.ROUTES,
+                        enabled = !state.busy,
                         modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                     ) {
                         Icon(painterResource(R.drawable.baseline_route_24), null, Modifier.size(20.dp))
@@ -400,24 +414,24 @@ private fun LibraryScreen(
                         ) {
                             Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.primaryContainer) {
                                 Icon(
-                                    painterResource(if (query.isNotBlank()) R.drawable.baseline_search_24 else state.kind.libraryIcon()),
+                                    painterResource(if (query.isNotBlank()) R.drawable.baseline_search_24 else LibraryKind.ROUTES.libraryIcon()),
                                     null,
                                     Modifier.size(72.dp).padding(20.dp),
                                     tint = MaterialTheme.colorScheme.onPrimaryContainer,
                                 )
                             }
                             Text(
-                                if (query.isNotBlank()) "没有匹配的资料" else "暂无${state.kind.libraryLabel()}",
+                                if (query.isNotBlank()) "没有匹配的资料" else "暂无资料",
                                 style = MaterialTheme.typography.titleMedium,
                             )
                         }
                     }
                 }
             }
-            items(filtered, key = { "${state.kind}-${it.id}" }) { item ->
+            items(filtered, key = { "${it.kind}-${it.id}" }) { item ->
                 LibraryEntryCard(
                     item = item,
-                    kind = state.kind,
+                    kind = item.kind,
                     onClick = { selectedItem = item },
                     modifier = Modifier.animateItem(),
                 )
@@ -461,7 +475,7 @@ private fun LibraryScreen(
 
 private fun LibraryKind.libraryLabel(): String = when (this) {
     LibraryKind.ROUTES -> "路线"
-    LibraryKind.SCENARIOS -> "场景"
+    LibraryKind.SCENARIOS -> "预设"
     LibraryKind.LOCATIONS -> "位置"
 }
 

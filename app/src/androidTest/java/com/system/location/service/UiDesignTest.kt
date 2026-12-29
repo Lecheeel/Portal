@@ -219,7 +219,7 @@ class UiDesignTest {
             phase("assert location transfer formats") {
                 compose.onNodeWithText("导入 JSON").assertIsDisplayed()
                 compose.onNodeWithText("导出 JSON").assertIsDisplayed()
-                compose.onNodeWithText("导入 GPX").assertDoesNotExist()
+                compose.onNodeWithText("导入 GPX").assertIsDisplayed()
             }
             phase("dismiss transfer dialog") { compose.onNodeWithText("取消").performClick() }
             phase("capture") { capture("library-empty") }
@@ -269,7 +269,7 @@ class UiDesignTest {
                 // Renaming changes the sorted position; restart traversal from the top
                 // after the published UI list reflects the completed repository operation.
                 compose.waitForIdle()
-                compose.onNode(hasScrollToNodeAction()).performScrollToIndex(0)
+                compose.onNode(visibleLazyList()).performScrollToIndex(0)
                 compose.scrollToText("UI renamed last").assertIsDisplayed()
                 assertLazyRows()
                 capture("library-populated")

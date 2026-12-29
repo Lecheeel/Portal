@@ -27,7 +27,6 @@ class SettingsNavigationUiTest {
                 Triple("地图与定位", "定位海拔", R.id.nav_settings_location),
                 Triple("运动与摇杆", "路线平滑运动", R.id.nav_settings_motion),
                 Triple("卫星与 GNSS", "最少卫星数", R.id.nav_settings_gnss),
-                Triple("分应用规则", "分应用路由（实验）", R.id.nav_settings_apps),
                 Triple("系统与环境模拟", "SIM 就绪", R.id.nav_settings_system),
                 Triple("高级与实验", "启动突发", R.id.nav_settings_advanced),
                 Triple("后台与隐私", "后台运行", R.id.nav_settings_privacy),

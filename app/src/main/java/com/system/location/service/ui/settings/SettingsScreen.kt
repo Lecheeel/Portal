@@ -118,6 +118,7 @@ private data class SettingsValues(
 
 @Composable
 internal fun SettingsScreen(
+    onOpenTools: (Int) -> Unit,
     onMode: () -> Unit,
     category: SettingsCategory?,
     onCategory: (SettingsCategory) -> Unit,
@@ -190,7 +191,7 @@ internal fun SettingsScreen(
     }
     val runtime by ScenarioRuntime.state.collectAsStateWithLifecycle()
     val backend = runtime.backend
-    val xposedEnabled = backend == BackendType.XPOSED
+    val xposedEnabled = backend != BackendType.MOCK_PROVIDER
     val sensorTargets = remember(context, revision, preferencesRevision) { context.sensorTargetPackages }
     val routingSummary by produceState("正在读取应用规则" to "正在读取应用规则", preferencesRevision, category) {
         if (category == SettingsCategory.APPS) value = withContext(Dispatchers.IO) {
@@ -359,6 +360,10 @@ internal fun SettingsScreen(
                     }
                 }
                 if (category == SettingsCategory.SYSTEM) {
+                    item(key = "environment-settings") {
+                        PortalActionRow("环境与回放", "数据来源、附近基站和无线环境", { onOpenTools(R.id.nav_environment) },
+                            enabled = hooksEnabled, status = if (hooksEnabled) null else "需要 Full")
+                    }
                     item(key = "system-hooks") {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text("仅 Xposed/Native 后端有效；未运行或应用失败时，下次启动场景生效。", style = MaterialTheme.typography.bodySmall,
@@ -558,6 +563,9 @@ internal fun SettingsScreen(
                     }
                 }
                 if (category == SettingsCategory.GNSS) {
+                    item(key = "satellite-settings") {
+                        PortalActionRow("卫星观测与回放", "查看设备观测和卫星回放选项", { onOpenTools(R.id.nav_satellite_settings) })
+                    }
                     item(key = "gnss-policy") {
                         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             Text("仅 Xposed/Native 后端有效；未运行或应用失败时，下次启动场景生效。", style = MaterialTheme.typography.bodySmall,

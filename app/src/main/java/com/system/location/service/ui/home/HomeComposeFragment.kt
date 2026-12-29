@@ -140,7 +140,7 @@ open class HomeComposeFragment : Fragment() {
                 HomeScreen(
                     mockModel = mockModel,
                     replayModel = replayModel,
-                    onManageReplay = { findNavController().navigate(R.id.nav_mock) },
+                    onManageReplay = { findNavController().navigate(R.id.nav_environment_library) },
                     targetFlow = targetState,
                     locationFlow = locationState,
                     libraryFlow = libraryState,

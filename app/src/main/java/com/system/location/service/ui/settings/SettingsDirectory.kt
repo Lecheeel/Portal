@@ -36,14 +36,14 @@ internal fun SettingsDirectory(
         PortalSectionTitle("偏好与服务", "按使用场景管理设置与模拟能力")
         listOf(
             "常用设置" to listOf(SettingsCategory.LOCATION, SettingsCategory.MOTION),
-            "模拟能力" to listOf(SettingsCategory.GNSS, SettingsCategory.APPS, SettingsCategory.SYSTEM, SettingsCategory.ADVANCED),
+            "模拟能力" to listOf(SettingsCategory.GNSS, SettingsCategory.SYSTEM, SettingsCategory.ADVANCED),
             "应用" to listOf(SettingsCategory.PRIVACY, SettingsCategory.UPDATES),
         ).forEach { (title, categories) ->
             PortalSettingGroup(title, categories.size) { index, rowModifier ->
                 val category = categories[index]
                 val status = when (category) {
                     SettingsCategory.LOCATION -> "当前地图：$mapProvider"
-                    SettingsCategory.GNSS, SettingsCategory.SYSTEM -> if (hooksEnabled) "Xposed / Native" else "需 Xposed / Native"
+                    SettingsCategory.GNSS, SettingsCategory.SYSTEM -> if (hooksEnabled) "Full" else "部分功能需要 Full"
                     SettingsCategory.APPS -> "应用传感器需 Xposed"
                     SettingsCategory.UPDATES -> "当前通道：$updateChannel"
                     else -> null

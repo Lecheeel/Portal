@@ -90,13 +90,13 @@ class MainActivity : AppCompatActivity() {
             host.navController.addOnDestinationChangedListener { _, destination, _ ->
                 currentDestinationId = destination.id
                 selectedDrawerId = when {
+                    destination.id in setOf(R.id.nav_settings_apps, R.id.nav_app_selection, R.id.nav_sensor_packages,
+                        R.id.nav_point_selection) -> R.id.nav_settings_apps
                     destination.arguments.containsKey("category") -> R.id.nav_settings
-                    destination.id == R.id.nav_gnss_mock -> R.id.nav_mock
                     destination.id == R.id.nav_route_edit -> R.id.nav_route_gallery
-                    destination.id in setOf(R.id.nav_app_selection, R.id.nav_sensor_packages,
-                        R.id.nav_point_selection, R.id.nav_map_keys, R.id.nav_carrier_identity) -> R.id.nav_settings
+                    destination.id in setOf(R.id.nav_mock, R.id.nav_gnss_mock, R.id.nav_environment,
+                        R.id.nav_satellite_settings, R.id.nav_map_keys, R.id.nav_carrier_identity) -> R.id.nav_settings
                     destination.id in setOf(R.id.nav_environment_library, R.id.nav_environment_editor) -> R.id.nav_route_gallery
-                    destination.id == R.id.nav_environment -> R.id.nav_mock
                     else -> destination.id
                 }
             }

@@ -15,7 +15,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.viewModels
+import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
@@ -56,7 +56,7 @@ import kotlinx.serialization.json.Json
 
 /** Settings presentation; preference writes continue through the existing configuration API. */
 class SettingsComposeFragment : Fragment() {
-    private val captureModel by viewModels<GnssCaptureViewModel>()
+    private val captureModel by activityViewModels<GnssCaptureViewModel>()
     private val revision = MutableStateFlow(0)
     private var updateRequest = 0L
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -111,6 +111,7 @@ class SettingsComposeFragment : Fragment() {
                     return@PortalTheme
                 }
                 SettingsScreen(
+                    onOpenTools = { findNavController().navigate(it) },
                     onMode = { choosingMode = true },
                     category = arguments?.getString("category")?.let(SettingsCategory::valueOf),
                     onCategory = { findNavController().navigate(it.destination) },

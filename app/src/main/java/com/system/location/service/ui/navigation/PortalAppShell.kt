@@ -23,11 +23,11 @@ import kotlinx.coroutines.launch
 internal data class PortalDestination(val id: Int, val label: String, val icon: Int, val section: String)
 
 internal val portalDestinations = listOf(
-    PortalDestination(R.id.nav_home, "首页地图", R.drawable.ic_portal_map, "定位"),
-    PortalDestination(R.id.nav_mock, "环境/卫星", R.drawable.baseline_satellite_alt_24, "环境/卫星"),
-    PortalDestination(R.id.nav_route_gallery, "资料库", R.drawable.ic_portal_route, "环境/卫星"),
-    PortalDestination(R.id.nav_runtime, "运行中心", R.drawable.ic_portal_run, "运行"),
-    PortalDestination(R.id.nav_settings, "设置", R.drawable.ic_portal_settings, "其他"),
+    PortalDestination(R.id.nav_home, "地图", R.drawable.ic_portal_map, "模拟"),
+    PortalDestination(R.id.nav_runtime, "概览", R.drawable.ic_portal_run, "模拟"),
+    PortalDestination(R.id.nav_route_gallery, "资料库", R.drawable.ic_portal_route, "模拟"),
+    PortalDestination(R.id.nav_settings_apps, "路由规则", R.drawable.ic_portal_apps, "管理"),
+    PortalDestination(R.id.nav_settings, "设置", R.drawable.ic_portal_settings, "管理"),
 )
 
 /** Compose owns the entire application chrome; only the SDK-compatible navigation host is a View. */

@@ -78,7 +78,7 @@ internal fun QuickReplayCard(
             PortalSectionTitle("快捷回放")
             if (state.busy || state.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
             if (environment) Box {
-                PortalActionRow("回放环境", environmentLabel, { picker = "environment" }, enabled = !state.busy)
+                PortalActionRow("回放环境", environmentLabel, { picker = "environment" }, enabled = !state.busy && runtime.backend != BackendType.MOCK_PROVIDER)
                 DropdownMenu(expanded = picker == "environment", onDismissRequest = { picker = null }) {
                     DropdownMenuItem(text = { Text("关闭环境模拟") }, onClick = { picker = null; model.disableEnvironment() })
                     DropdownMenuItem(text = { Text("程序生成") }, onClick = { picker = null; model.environment("") })
@@ -90,7 +90,7 @@ internal fun QuickReplayCard(
                 }
             }
             if (satellite) Box {
-                PortalActionRow("回放卫星", satelliteLabel, { picker = "satellite" }, enabled = !state.busy)
+                PortalActionRow("回放卫星", satelliteLabel, { picker = "satellite" }, enabled = !state.busy && runtime.backend != BackendType.MOCK_PROVIDER)
                 DropdownMenu(expanded = picker == "satellite", onDismissRequest = { picker = null }) {
                     DropdownMenuItem(text = { Text("关闭卫星模拟") }, onClick = { picker = null; model.satellite(null) })
                     DropdownMenuItem(text = { Text("目标天空（无需采集）") }, onClick = { picker = null; model.satellite(GnssSimulationMode.AUTONOMOUS) })
@@ -98,7 +98,7 @@ internal fun QuickReplayCard(
                 }
             }
             Text(
-                if (runtime.backend == BackendType.MOCK_PROVIDER) "选择会保存；环境和卫星回放需要 Xposed / Native。"
+                if (runtime.backend == BackendType.MOCK_PROVIDER) "环境和卫星回放需要 Full 模式。"
                 else if (runtime.isActive) "选择后立即应用。" else "选择后随定位启动。",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

@@ -21,6 +21,7 @@ import java.util.UUID
 @RunWith(AndroidJUnit4::class)
 class QuickReplayUiTest {
     @get:Rule val compose = createEmptyComposeRule()
+    @get:Rule val full = FullModeFixture()
 
     @Test fun mapChoicesSurviveRecreationAndAreSharedByBothPages() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
@@ -64,10 +65,9 @@ class QuickReplayUiTest {
                 compose.onNodeWithText("目标天空").assertExists()
                 captureUi("home-quick-replay")
                 compose.onNodeWithText("管理环境 / 卫星").performClick()
-                compose.waitUntil(5_000) { compose.onAllNodesWithText("环境").fetchSemanticsNodes().isNotEmpty() }
-                compose.onNodeWithText("环境").assertIsSelected()
-                compose.onNodeWithText(name).assertExists()
-                compose.onNodeWithText("卫星").performClick()
+                compose.waitForPage(scenario, R.id.nav_environment_library)
+                compose.scrollToText(name).assertIsDisplayed()
+                compose.openPage(scenario, R.id.nav_satellite_settings)
                 compose.onNodeWithText("目标天空").assertExists()
                 compose.onNodeWithText("真实卫星 · 实时观测").assertDoesNotExist()
                 captureUi("satellite-quick-replay")

@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.system.location.service.R
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.system.location.service.designsystem.components.PortalActionRow
 import com.system.location.service.designsystem.components.PortalSettingGroup
 
@@ -58,7 +59,6 @@ internal fun EnvironmentLibraryScreen(
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                item { com.system.location.service.ui.gnss.GnssCaptureCard(satellite) }
                 when {
                     state.loading -> item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
                     state.error != null -> item {
@@ -80,14 +80,17 @@ internal fun EnvironmentLibraryScreen(
                         PortalActionRow(name, onClick = { action = name })
                     }
                 }
+                if (query.isBlank()) item { com.system.location.service.ui.gnss.GnssCaptureCard(satellite) }
             }
         }
     }
+    val full = com.system.location.service.runtime.ScenarioRuntime.state.collectAsStateWithLifecycle().value.backend !=
+        com.system.location.service.core.backend.BackendType.MOCK_PROVIDER
     action?.let { name ->
         AlertDialog(onDismissRequest = { action = null }, title = { Text(name) }, text = {
             PortalSettingGroup("环境操作", 5) { index, modifier ->
                 when (index) {
-                    0 -> PortalActionRow("设置为回放环境", onClick = { action = null; onReplay(name) }, modifier = modifier)
+                    0 -> PortalActionRow("设置为回放环境", enabled = full, status = if (full) null else "需要 Full", onClick = { action = null; onReplay(name) }, modifier = modifier)
                     1 -> PortalActionRow("导出环境 JSON", onClick = { action = null; onExport(name) }, modifier = modifier)
                     2 -> PortalActionRow("编辑环境", onClick = { action = null; onEditProfile(name) }, modifier = modifier)
                     3 -> PortalActionRow("重命名", onClick = { action = null; renaming = name; nameInput = name }, modifier = modifier)

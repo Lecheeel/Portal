@@ -325,7 +325,7 @@ private fun GnssScreen(model: GnssViewModel,
                     PortalSwitchRow(
                         title = "允许地理围栏请求",
                         checked = control.geofence,
-                        onCheckedChange = if (control.busy) null else ({ enabled: Boolean ->
+                        onCheckedChange = if (control.busy || runtime.backend == BackendType.MOCK_PROVIDER) null else ({ enabled: Boolean ->
                             model.setPreference(GnssSetting.GEOFENCE, enabled)
                         }),
                     )
@@ -333,14 +333,14 @@ private fun GnssScreen(model: GnssViewModel,
                         title = "允许地理编码查询",
                         subtitle = "按坐标或地名查询地址，不控制 Location 定位请求",
                         checked = control.fromLocation,
-                        onCheckedChange = if (control.busy) null else ({ enabled: Boolean ->
+                        onCheckedChange = if (control.busy || runtime.backend == BackendType.MOCK_PROVIDER) null else ({ enabled: Boolean ->
                             model.setPreference(GnssSetting.FROM_LOCATION, enabled)
                         }),
                     )
                     PortalSwitchRow(
                         title = "启用 NMEA 模块",
                         checked = control.nmea,
-                        onCheckedChange = if (control.busy) null else ({ enabled: Boolean ->
+                        onCheckedChange = if (control.busy || runtime.backend == BackendType.MOCK_PROVIDER) null else ({ enabled: Boolean ->
                             model.setPreference(GnssSetting.NMEA, enabled)
                         }),
                     )

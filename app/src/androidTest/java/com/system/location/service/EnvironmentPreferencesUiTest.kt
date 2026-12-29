@@ -18,6 +18,7 @@ import java.util.UUID
 @RunWith(AndroidJUnit4::class)
 class EnvironmentPreferencesUiTest {
     @get:Rule val compose = createEmptyComposeRule()
+    @get:Rule val full = FullModeFixture()
 
     @Test fun readableSourceChoicesKeepStoredKeysAndSelectionAcrossRecreation() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext

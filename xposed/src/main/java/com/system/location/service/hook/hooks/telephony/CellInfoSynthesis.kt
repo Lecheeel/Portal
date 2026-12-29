@@ -1,5 +1,6 @@
 package com.system.location.service.hook.hooks.telephony
 
+import com.system.location.service.core.routing.RouteContent
 import android.telephony.CellIdentityLte
 import android.telephony.CellIdentityNr
 import android.telephony.CellIdentityCdma
@@ -46,7 +47,7 @@ object CellInfoSynthesis {
         val virtuals = if (subscriptionId == null && state.configuration.carrierIdentityEnabled)
             CarrierIdentityRuntime.virtualProfilesForCall(uid) else emptyList()
         val hasVirtual = identity?.virtual == true || virtuals.isNotEmpty()
-        val route = com.system.location.service.hook.hooks.ListenerRouting.decisionFor(packageName, uid, state.routing)
+        val route = com.system.location.service.hook.hooks.ListenerRouting.decisionFor(packageName, uid, state.routing, RouteContent.CELLS)
         if (route == RoutingDecision.Deny) return CellInfoSynthesisResult.PassThrough
         if (state.cellMode == CellMode.NO_SIM_WIFI_ONLY && !hasVirtual) {
             return CellInfoSynthesisResult.Unavailable
@@ -120,7 +121,7 @@ object CellInfoSynthesis {
         }
 
     internal fun pointForCaller(uid: Int, state: RuntimeSnapshot): Wgs84? = pointForRoute(
-        com.system.location.service.hook.hooks.ListenerRouting.decisionFor(null, uid, state.routing), state)
+        com.system.location.service.hook.hooks.ListenerRouting.decisionFor(null, uid, state.routing, RouteContent.CELLS), state)
 
     internal fun nearbyServing(state: RuntimeSnapshot, route: RoutingDecision, virtual: Boolean = false) =
         pointForRoute(route, state)?.let { nearbyAt(state, it, virtual)?.firstOrNull() }
@@ -128,7 +129,7 @@ object CellInfoSynthesis {
     internal fun nearbyServingForCaller(uid: Int, virtual: Boolean): com.system.location.service.core.environment.CellTower? {
         val state = FakeLoc.runtimeSnapshots.current()
         if (state.nearbyCells == null) return null
-        val route = com.system.location.service.hook.hooks.ListenerRouting.decisionFor(null, uid, state.routing)
+        val route = com.system.location.service.hook.hooks.ListenerRouting.decisionFor(null, uid, state.routing, RouteContent.CELLS)
         return nearbyServing(state, route, virtual)
     }
 

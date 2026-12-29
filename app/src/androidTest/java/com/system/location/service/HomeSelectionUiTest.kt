@@ -51,8 +51,8 @@ class HomeSelectionUiTest {
                 compose.onNodeWithText("开始模拟").performClick()
                 awaitRunning(route.route.name)
                 scenario.onActivity { it.openDrawer() }
-                compose.onNodeWithTag("drawer-mode-slider").assertIsNotEnabled()
-                compose.onNodeWithText("运行中 · 停止场景后可切换").assertIsDisplayed()
+                compose.onNodeWithTag("drawer-mode").assertIsDisplayed()
+                compose.onNodeWithTag("drawer-mode-slider").assertDoesNotExist()
                 scenario.onActivity { it.systemBackForUiTest() }
                 compose.onNodeWithContentDescription("暂停模拟").assertIsEnabled().performClick()
                 compose.waitUntil(10_000) { ScenarioRuntime.state.value.phase == RuntimePhase.PAUSED }

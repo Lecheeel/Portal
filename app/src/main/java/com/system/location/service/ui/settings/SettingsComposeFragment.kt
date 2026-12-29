@@ -98,8 +98,20 @@ class SettingsComposeFragment : Fragment() {
         setPortalPageContent(this@SettingsComposeFragment) {
             val revisionState = revision.collectAsStateWithLifecycle()
             var numberSetting by rememberSaveable { mutableStateOf<NumberSetting?>(null) }
+            var choosingMode by rememberSaveable { mutableStateOf(false) }
             PortalTheme {
+                if (choosingMode) {
+                    com.system.location.service.ui.startup.StartupModeSetup(
+                        activity = requireActivity(), current = ScenarioRuntime.state.value.backend,
+                        onBack = { choosingMode = false },
+                        onComplete = { mode ->
+                            ScenarioRuntime.saveMode(mode).also { if (it) choosingMode = false }
+                        },
+                    )
+                    return@PortalTheme
+                }
                 SettingsScreen(
+                    onMode = { choosingMode = true },
                     category = arguments?.getString("category")?.let(SettingsCategory::valueOf),
                     onCategory = { findNavController().navigate(it.destination) },
                     captureModel = captureModel,

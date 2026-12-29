@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.system.location.service.R
 import com.system.location.service.core.backend.BackendType
+import com.system.location.service.ui.displayLabel
 import com.system.location.service.core.runtime.RouteEndPosition
 import com.system.location.service.designsystem.components.PortalActionRow
 import com.system.location.service.designsystem.components.PortalSettingGroup
@@ -115,6 +116,7 @@ private data class SettingsValues(
 
 @Composable
 internal fun SettingsScreen(
+    onMode: () -> Unit,
     category: SettingsCategory?,
     onCategory: (SettingsCategory) -> Unit,
     captureModel: GnssCaptureViewModel,
@@ -212,6 +214,13 @@ internal fun SettingsScreen(
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 if (category == null) {
+                    item(key = "mode") {
+                        PortalSettingGroup("运行模式", 1) { _, row ->
+                            PortalActionRow("选择运行模式", backend.displayLabel(), onMode, modifier = row,
+                                enabled = !runtime.isActive,
+                                status = if (runtime.isActive) "停止模拟后可切换" else null)
+                        }
+                    }
                     item(key = "directory") {
                         SettingsDirectory(onCategory = onCategory, hooksEnabled = hooksEnabled,
                             mapProvider = values.mapProviderLabel, updateChannel = values.updateChannelLabel)

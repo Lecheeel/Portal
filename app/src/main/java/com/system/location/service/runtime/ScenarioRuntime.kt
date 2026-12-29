@@ -291,8 +291,10 @@ object ScenarioRuntime {
 
     internal fun beginStartupModeSetup(): Boolean = preferences.edit().putBoolean(STARTUP_MODE_PENDING, true).commit()
 
-    internal suspend fun completeStartupModeSetup(type: BackendType): Boolean = command {
-        if (!startupModePending()) return@command state.value.backend == type
+    internal suspend fun completeStartupModeSetup(type: BackendType): Boolean = saveMode(type, onboarding = true)
+
+    internal suspend fun saveMode(type: BackendType, onboarding: Boolean = false): Boolean = command {
+        if (onboarding != startupModePending()) return@command onboarding && state.value.backend == type
         val previous = state.value.backend
         if (!controller.selectBackend(type)) return@command false
         val previousBackend = preferences.getString("backend", null)
@@ -302,7 +304,7 @@ object ScenarioRuntime {
         if (settings.commit()) return@command true
 
         preferences.edit().putString("backend", previousBackend).putBoolean("native_opt_in", wasNativeOptedIn)
-            .putBoolean(STARTUP_MODE_PENDING, true).commit()
+            .putBoolean(STARTUP_MODE_PENDING, onboarding).commit()
         controller.selectBackend(previous)
         false
     }.await()

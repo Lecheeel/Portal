@@ -17,7 +17,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.system.location.service.R
 import com.system.location.service.runtime.ScenarioRuntime
 import com.system.location.service.ui.displayLabel
-import com.system.location.service.ui.runtime.DrawerModeControl
 import com.system.location.service.ui.runtime.MockWirelessReminderDialog
 import kotlinx.coroutines.launch
 
@@ -55,7 +54,8 @@ internal fun PortalAppShell(drawer: DrawerState, selectedSection: Int,
                 Text(runtime.displayLabel(), style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(12.dp))
-                DrawerModeControl(drawer.isOpen || drawer.isAnimationRunning)
+                Text(runtime.backend.displayLabel(), Modifier.testTag("drawer-mode"),
+                    style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                 portalDestinations.groupBy { it.section }.forEach { (section, destinations) ->
                     Spacer(Modifier.height(8.dp))
                     Text(section, Modifier.padding(horizontal = 12.dp, vertical = 4.dp).semantics { heading() },

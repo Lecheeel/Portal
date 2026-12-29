@@ -45,7 +45,7 @@ class MapUiTest {
     @Test fun runtimeShowsModeAndKeepsDeveloperToolsCollapsed() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             compose.openPage(scenario, R.id.nav_runtime)
-            compose.scrollToText("应用模式").assertIsDisplayed()
+            compose.onNodeWithText("应用模式").assertDoesNotExist()
             // Scroll to each section first; an uncomposed lazy item cannot prove collapse.
             compose.scrollToText("运行详情").assertIsDisplayed()
             compose.onNodeWithTag("runtime-state-details").assertDoesNotExist()

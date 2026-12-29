@@ -168,10 +168,6 @@ private fun RuntimeScreen(
     var environmentCheckFailed by remember { mutableStateOf(false) }
     var backgroundRestricted by remember { mutableStateOf(false) }
     var refreshGeneration by remember { mutableStateOf(0) }
-    var nativeRiskVisible by rememberSaveable { mutableStateOf(false) }
-    var nativeConfirmed by rememberSaveable { mutableStateOf(false) }
-    var selectedBackend by rememberSaveable { mutableStateOf(state.backend) }
-    var observedBackend by rememberSaveable { mutableStateOf(state.backend) }
     var logsExpanded by rememberSaveable { mutableStateOf(false) }
     var detailsExpanded by rememberSaveable { mutableStateOf(false) }
     var developerExpanded by rememberSaveable { mutableStateOf(false) }
@@ -187,29 +183,6 @@ private fun RuntimeScreen(
     val formatter = remember { SimpleDateFormat("HH:mm:ss", Locale.getDefault()) }
     val migrationIssues = remember { LibraryRepositories.migrationIssues() }
 
-    fun dismissNativeRisk() {
-        nativeRiskVisible = false
-        nativeConfirmed = false
-        selectedBackend = ScenarioRuntime.state.value.backend
-    }
-
-    fun requestApply(target: BackendType) {
-        if (target == BackendType.NATIVE) {
-            context.getSharedPreferences("scenario_runtime", android.content.Context.MODE_PRIVATE)
-                .edit().putBoolean("native_opt_in", true).apply()
-        }
-        scope.launch {
-            val selected = ScenarioRuntime.selectBackend(target).await()
-            if (selected) {
-                selectedBackend = ScenarioRuntime.state.value.backend
-                Toast.makeText(context, "已切换模式", Toast.LENGTH_LONG).show()
-            } else {
-                selectedBackend = ScenarioRuntime.state.value.backend
-                Toast.makeText(context, "请先停止场景并完成资源清理", Toast.LENGTH_LONG).show()
-            }
-        }
-    }
-
     LaunchedEffect(lifecycleOwner, refreshGeneration) {
         lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             val result = withContext(Dispatchers.IO) {
@@ -220,40 +193,6 @@ private fun RuntimeScreen(
             backgroundRestricted = BackgroundGuidance.isRestricted(context)
             ScenarioRuntime.refreshDiagnostics()
         }
-    }
-
-    LaunchedEffect(state.backend, state.isActive) {
-        // Keep a pending choice on recreation, but follow real backend changes and active sessions.
-        if (observedBackend != state.backend || state.isActive) {
-            selectedBackend = state.backend
-            nativeRiskVisible = false
-            nativeConfirmed = false
-        }
-        observedBackend = state.backend
-    }
-
-    if (nativeRiskVisible) {
-        AlertDialog(
-            onDismissRequest = ::dismissNativeRisk,
-            title = { Text("实验性模式风险须知") },
-            text = {
-                Text(
-                    "Native + Xposed 会在系统进程中加载扩展，修改定位、GNSS/NMEA 与传感器回调。\n\n" +
-                        "停止模拟不会卸载已加载的 Native Hook；更新或卸载需要重启相关进程或设备。\n\n" +
-                        "不同 ROM 兼容性有限，请确认已知晓恢复方式。",
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    nativeConfirmed = true
-                    nativeRiskVisible = false
-                    requestApply(BackendType.NATIVE)
-                }) { Text("已知悉并选择") }
-            },
-            dismissButton = {
-                TextButton(onClick = ::dismissNativeRisk) { Text("取消") }
-            },
-        )
     }
 
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -336,53 +275,6 @@ private fun RuntimeScreen(
                             resources.getString(R.string.background_guidance),
                             resources.getString(R.string.background_restricted_playback),
                             onClick = { BackgroundGuidance.show(context) },
-                        )
-                    }
-                }
-            }
-
-            item {
-                PortalCard {
-                    PortalSectionTitle("运行模式", "切换前请先停止模拟")
-                    Spacer(Modifier.height(PortalSpacing.md))
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        BackendType.entries.forEach { backend ->
-                            FilterChip(
-                                selected = selectedBackend == backend,
-                                enabled = !state.isActive,
-                                onClick = {
-                                    selectedBackend = backend
-                                    if (backend != BackendType.NATIVE) nativeConfirmed = false
-                                },
-                                label = { Text(backend.displayLabel()) },
-                            )
-                        }
-                    }
-                    Spacer(Modifier.height(PortalSpacing.sm))
-                    Button(
-                        onClick = {
-                            val target = selectedBackend
-                            if (target == BackendType.NATIVE &&
-                                state.backend != BackendType.NATIVE &&
-                                !nativeConfirmed
-                            ) {
-                                nativeRiskVisible = true
-                            } else {
-                                requestApply(selectedBackend)
-                            }
-                        },
-                        enabled = !state.isActive,
-                        modifier = Modifier.fillMaxWidth(),
-                    ) { Text("应用模式") }
-                    if (selectedBackend == BackendType.NATIVE) {
-                        Spacer(Modifier.height(PortalSpacing.xs))
-                        Text(
-                            "Native 是实验能力，需要 Root、arm64 与已激活的 Xposed。",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
@@ -535,7 +427,7 @@ private fun runtimeDetails(state: RuntimeState): String = buildString {
     appendLine("提交 ${health.count} 次 · 最近间隔 ${health.lastGapMs.toLong()}ms · 最大间隔 ${health.maxGapMs.toLong()}ms")
     appendLine("最近耗时 ${health.lastLatencyMs.toLong()}ms · 最大耗时 ${health.maxLatencyMs.toLong()}ms · 延迟 ${health.delayedCount} 次")
     appendLine("提交成功不代表目标 App 已采用定位")
-    appendLine("当前后端：${state.backend.displayLabel()}\n状态：${state.displayLabel()}")
+    appendLine("当前后端：${state.backend.name}\n状态：${state.displayLabel()}")
     appendLine("场景：${state.scenarioName ?: "未选择"}\n路线：${state.routeId ?: "—"}")
     state.sample?.let {
         appendLine(String.format(Locale.ROOT, "WGS84：%.6f, %.6f", it.latitude, it.longitude))
@@ -558,13 +450,13 @@ internal fun visibleRuntimeEvents(
 }.asReversed()
 
 private fun formatEvent(event: DiagnosticEvent, formatter: SimpleDateFormat): String =
-    "${formatter.format(Date(event.timestamp))} · ${event.backend.displayLabel()} · ${event.result}\n${event.stage} · ${event.reason}" +
+    "${formatter.format(Date(event.timestamp))} · ${event.backend.name} · ${event.result}\n${event.stage} · ${event.reason}" +
         if (event.suggestion.isBlank()) "" else "\n建议：${event.suggestion}"
 
 private fun capabilityLabel(capability: Capability): String = when (capability) {
     Capability.STANDARD_MOCK -> "标准模拟位置"
     Capability.XPOSED -> "系统 Hook"
-    Capability.NATIVE -> "实验性 Native"
+    Capability.NATIVE -> "Native 扩展"
     Capability.GMS_FUSED -> "Google 融合定位"
     Capability.BACKGROUND_PLAYBACK -> "后台播放"
     Capability.PER_APP_SCENARIO -> "按应用分配场景"

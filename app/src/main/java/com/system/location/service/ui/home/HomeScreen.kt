@@ -64,6 +64,7 @@ import com.system.location.service.designsystem.components.PortalCard
 import com.system.location.service.maps.PlaceSuggestion
 import com.system.location.service.maps.PortalMapView
 import com.system.location.service.runtime.ScenarioRuntime
+import com.system.location.service.ui.displayStates
 import com.system.location.service.ui.CallbackScheduler
 import com.system.location.service.ui.mock.RockerOverlay
 import com.system.location.service.ui.viewmodel.MockServiceViewModel
@@ -134,7 +135,8 @@ internal fun HomeScreen(
     onMapType: () -> Boolean,
 ) {
     val context = LocalContext.current
-    val runtimeState by mockModel.runtimeState.collectAsStateWithLifecycle()
+    val runtimeState by remember(mockModel) { mockModel.runtimeState.displayStates() }
+        .collectAsStateWithLifecycle(initialValue = remember(mockModel) { mockModel.runtimeState.value })
     val runtime = remember(runtimeState) { HomeRuntimeUi.from(runtimeState) }
     val location by locationFlow.collectAsStateWithLifecycle()
     val target by targetFlow.collectAsStateWithLifecycle(initialValue = HomeTarget())

@@ -25,8 +25,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
@@ -77,6 +75,7 @@ import com.system.location.service.runtime.BackgroundGuidance
 import com.system.location.service.runtime.ScenarioRuntime
 import com.system.location.service.data.repository.LibraryRepositories
 import com.system.location.service.ui.displayLabel
+import com.system.location.service.ui.displayStates
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -162,7 +161,8 @@ private fun RuntimeScreen(
     onOpenProbe: () -> Unit,
     onOpenDeveloperSettings: () -> Unit,
 ) {
-    val state by ScenarioRuntime.state.collectAsStateWithLifecycle()
+    val state by remember { ScenarioRuntime.state.displayStates() }
+        .collectAsStateWithLifecycle(initialValue = remember { ScenarioRuntime.state.value })
     val events by ScenarioRuntime.diagnostics.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val resources = androidx.compose.ui.platform.LocalResources.current

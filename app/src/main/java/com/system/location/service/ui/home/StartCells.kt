@@ -29,7 +29,8 @@ internal class StartCells(val point: Wgs84) {
     enum class Action { CANCEL, SKIP, ENABLE }
     val answer = CompletableDeferred<Action>()
 
-    fun needed(context: Context) = context.sharedPrefs.getBoolean(CELL_SUGGESTIONS, true) &&
+    fun needed(context: Context) = !ScenarioRuntime.state.value.isActive &&
+        context.sharedPrefs.getBoolean(CELL_SUGGESTIONS, true) &&
         canSuggestCells(ScenarioRuntime.state.value.backend, context.environmentSourceMode,
             context.cellMode, NearbyCellsController.state.value.mode)
 }

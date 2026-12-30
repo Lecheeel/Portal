@@ -69,7 +69,7 @@ internal fun OverviewCards(backend: BackendType, device: RuntimeEnvironment?) {
     PortalCard(contentPadding = PaddingValues(14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("模拟配置", Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
-            Text(if (lite) "需要 Full" else "蓝点表示已配置", style = MaterialTheme.typography.labelMedium,
+            Text(if (lite) "需要 System" else "蓝点表示已配置", style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Spacer(Modifier.height(10.dp))

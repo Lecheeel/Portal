@@ -43,7 +43,7 @@ internal fun SettingsDirectory(
                 val category = categories[index]
                 val status = when (category) {
                     SettingsCategory.LOCATION -> "当前地图：$mapProvider"
-                    SettingsCategory.GNSS, SettingsCategory.SYSTEM -> if (hooksEnabled) "Full" else "部分功能需要 Full"
+                    SettingsCategory.GNSS, SettingsCategory.SYSTEM -> if (hooksEnabled) "System" else "部分功能需要 System"
                     SettingsCategory.APPS -> "应用传感器需 Xposed"
                     SettingsCategory.UPDATES -> "当前通道：$updateChannel"
                     else -> null

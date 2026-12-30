@@ -50,6 +50,6 @@ fun RuntimeState.displayLabel(): String = when {
 }
 
 fun BackendType.displayLabel(): String = when (this) {
-    BackendType.MOCK_PROVIDER -> "Lite"
-    BackendType.XPOSED, BackendType.NATIVE -> "Full"
+    BackendType.MOCK_PROVIDER -> "APP"
+    BackendType.XPOSED, BackendType.NATIVE -> "System"
 }

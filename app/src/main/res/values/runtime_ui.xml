@@ -27,8 +27,8 @@
     <string name="runtime_issue_location">请开启系统定位。</string>
     <string name="runtime_issue_mock">请在开发者选项中选择本应用为模拟位置应用。</string>
     <string name="runtime_issue_xposed">请在框架中启用系统作用域，并重启设备。</string>
-    <string name="runtime_issue_root">Full 模式需要 Root；当前未检测到 su。</string>
-    <string name="runtime_mode_mock">标准模式 · 无 Root</string>
-    <string name="runtime_mode_xposed">Xposed 模式</string>
-    <string name="runtime_mode_native">Full · Native 扩展</string>
+    <string name="runtime_issue_root">System 模式需要 Root；当前未检测到 su。</string>
+    <string name="runtime_mode_mock">APP · 无 Root</string>
+    <string name="runtime_mode_xposed">System · Xposed</string>
+    <string name="runtime_mode_native">System · Native 扩展</string>
 </resources>

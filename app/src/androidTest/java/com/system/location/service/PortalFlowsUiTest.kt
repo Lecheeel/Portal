@@ -35,13 +35,13 @@ class PortalFlowsUiTest {
             compose.scrollToText("模拟目标天空").assertIsDisplayed()
             captureUi("portal-overview")
             scenario.onActivity { it.openDrawer() }
-            compose.onNodeWithTag("drawer-mode").assertTextEquals("Full").assertHasNoClickAction()
+            compose.onNodeWithTag("drawer-mode").assertTextEquals("System").assertHasNoClickAction()
             captureUi("portal-drawer")
             scenario.onActivity { it.systemBackForUiTest() }
             compose.openPage(scenario, R.id.nav_settings)
             compose.scrollToText("选择运行模式").performClick()
-            compose.onNodeWithTag("setup-mode-FULL").assertIsSelected()
-            compose.onNodeWithTag("setup-mode-LITE").assertIsNotSelected()
+            compose.onNodeWithTag("setup-mode-SYSTEM").assertIsSelected()
+            compose.onNodeWithTag("setup-mode-APP").assertIsNotSelected()
             captureUi("portal-modes")
         }
     }

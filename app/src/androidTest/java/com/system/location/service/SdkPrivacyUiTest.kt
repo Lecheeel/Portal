@@ -97,10 +97,10 @@ class SdkPrivacyUiTest {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             val action = compose.onNodeWithTag("setup-mode-action")
             compose.onNodeWithTag("setup-mode-NATIVE").assertDoesNotExist()
-            selectBackend("setup-mode-FULL")
+            selectBackend("setup-mode-SYSTEM")
             assertModeHint(if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) R.string.setup_modes_need_module
                 else R.string.setup_modes_need_android)
-            selectBackend("setup-mode-LITE")
+            selectBackend("setup-mode-APP")
             scenario.onActivity { assertTrue(it.supportFragmentManager.fragments.isEmpty()) }
             val globalKey = Settings.Global.DEVELOPMENT_SETTINGS_ENABLED
             val developerSetting = Settings.Global.getString(context.contentResolver, globalKey)

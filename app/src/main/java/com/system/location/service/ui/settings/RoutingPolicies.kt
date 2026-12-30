@@ -40,7 +40,7 @@ internal fun RoutingPolicies(raw: String, enabled: Boolean,
     var source by rememberSaveable { mutableStateOf<RouteContent?>(null) }
     var apps by rememberSaveable { mutableStateOf(false) }
     PortalCard {
-        PortalSectionTitle("名单策略", if (!enabled) "需要 Full 模式" else "每项内容可设置一份名单。全局排除优先，修改后下次启动生效。")
+        PortalSectionTitle("名单策略", if (!enabled) "需要 System 模式" else "每项内容可设置一份名单。全局排除优先，修改后下次启动生效。")
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(!apps, { apps = false }, label = { Text("按规则") })
             FilterChip(apps, { apps = true }, label = { Text("按应用") })

@@ -90,7 +90,7 @@ internal fun EnvironmentLibraryScreen(
         AlertDialog(onDismissRequest = { action = null }, title = { Text(name) }, text = {
             PortalSettingGroup("环境操作", 5) { index, modifier ->
                 when (index) {
-                    0 -> PortalActionRow("设置为回放环境", enabled = full, status = if (full) null else "需要 Full", onClick = { action = null; onReplay(name) }, modifier = modifier)
+                    0 -> PortalActionRow("设置为回放环境", enabled = full, status = if (full) null else "需要 System", onClick = { action = null; onReplay(name) }, modifier = modifier)
                     1 -> PortalActionRow("导出环境 JSON", onClick = { action = null; onExport(name) }, modifier = modifier)
                     2 -> PortalActionRow("编辑环境", onClick = { action = null; onEditProfile(name) }, modifier = modifier)
                     3 -> PortalActionRow("重命名", onClick = { action = null; renaming = name; nameInput = name }, modifier = modifier)

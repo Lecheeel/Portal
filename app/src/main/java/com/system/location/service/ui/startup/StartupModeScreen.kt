@@ -55,8 +55,8 @@ import com.system.location.service.designsystem.theme.PortalSpacing
 
 private enum class ModeOption(val backend: BackendType, @StringRes val label: Int, @DrawableRes val icon: Int,
     @StringRes val description: Int) {
-    LITE(BackendType.MOCK_PROVIDER, R.string.setup_mode_standard, R.drawable.setup_mode_standard, R.string.setup_mode_standard_detail),
-    FULL(BackendType.XPOSED, R.string.setup_mode_xposed, R.drawable.setup_mode_xposed, R.string.setup_mode_xposed_detail),
+    APP(BackendType.MOCK_PROVIDER, R.string.setup_mode_standard, R.drawable.setup_mode_standard, R.string.setup_mode_standard_detail),
+    SYSTEM(BackendType.XPOSED, R.string.setup_mode_xposed, R.drawable.setup_mode_xposed, R.string.setup_mode_xposed_detail),
 }
 
 @Composable
@@ -80,7 +80,7 @@ internal fun StartupModeScreen(editing: Boolean, selected: BackendType, requirem
                 item(key = "choices") {
                     Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(PortalSpacing.sm)) {
                         ModeOption.entries.forEach { mode ->
-                            ModeCard(mode, (mode == ModeOption.LITE) == (selected == BackendType.MOCK_PROVIDER), enabled = !working,
+                            ModeCard(mode, (mode == ModeOption.APP) == (selected == BackendType.MOCK_PROVIDER), enabled = !working,
                                 onClick = { onSelect(mode.backend) })
                         }
                     }

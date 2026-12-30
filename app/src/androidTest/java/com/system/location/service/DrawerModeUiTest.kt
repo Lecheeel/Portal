@@ -14,12 +14,28 @@ import org.junit.runner.RunWith
 class DrawerModeUiTest {
     @get:Rule val compose = createEmptyComposeRule()
 
+    @Test fun settingsShowsAppAndSystemWithoutChangingBackend() {
+        acceptSelectedMapForUiTest()
+        val original = ScenarioRuntime.state.value.backend
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            compose.openPage(scenario, R.id.nav_settings)
+            compose.scrollToText("选择运行模式").performClick()
+            val app = compose.onNodeWithTag("setup-mode-APP").assertTextContains("APP")
+            val system = compose.onNodeWithTag("setup-mode-SYSTEM").assertTextContains("System")
+            if (original == BackendType.MOCK_PROVIDER) app.assertIsSelected() else system.assertIsSelected()
+            captureUi("app-system-modes")
+            scenario.onActivity { it.systemBackForUiTest() }
+            compose.onNodeWithTag("setup-mode-APP").assertDoesNotExist()
+            org.junit.Assert.assertEquals(original, ScenarioRuntime.state.value.backend)
+        }
+    }
+
     @Test fun drawerShowsReadOnlyMode() {
         acceptSelectedMapForUiTest()
         grantUiPermissions()
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             scenario.onActivity { it.openDrawer() }
-            val expected = if (ScenarioRuntime.state.value.backend == BackendType.MOCK_PROVIDER) "Lite" else "Full"
+            val expected = if (ScenarioRuntime.state.value.backend == BackendType.MOCK_PROVIDER) "APP" else "System"
             compose.onNodeWithTag("drawer-mode").assertIsDisplayed().assertTextEquals(expected).assertHasNoClickAction()
             compose.onNodeWithTag("drawer-mode-slider").assertDoesNotExist()
         }

@@ -51,10 +51,10 @@ class SimulationNavigationTest {
             ActivityScenario.launch(MainActivity::class.java).use { scenario ->
                 compose.openPage(scenario, R.id.nav_settings)
                 compose.scrollToText("选择运行模式").performClick()
-                compose.onNodeWithTag("setup-mode-FULL").performScrollTo().performClick()
+                compose.onNodeWithTag("setup-mode-SYSTEM").performScrollTo().performClick()
                 assertEquals(baseline, ScenarioRuntime.state.value.backend)
                 scenario.recreate()
-                compose.onNodeWithTag("setup-mode-FULL").assertIsSelected()
+                compose.onNodeWithTag("setup-mode-SYSTEM").assertIsSelected()
                 scenario.onActivity { it.systemBackForUiTest() }
                 compose.onNodeWithTag("startup-mode-setup").assertDoesNotExist()
                 assertEquals(baseline, ScenarioRuntime.state.value.backend)

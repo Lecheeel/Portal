@@ -284,7 +284,7 @@ internal fun SettingsScreen(
                                 3 -> PortalSwitchRow(
                                     title = "物理漂移噪声",
                                     status = APPLY_WHILE_RUNNING,
-                                    subtitle = "仅 Full：为位置、海拔和精度添加有界微漂移。",
+                                    subtitle = "仅 System：为位置、海拔和精度添加有界微漂移。",
                                     checked = values.physicalNoise,
                                     onCheckedChange = hookAction { context.physicalNoise = it },
                                     modifier = rowModifier,
@@ -420,11 +420,11 @@ internal fun SettingsScreen(
                                 context.sharedPrefs.edit().putBoolean(key, checked).apply(); refresh()
                             } else null)
                         PortalActionRow("环境与回放", "数据来源、附近基站和无线环境", { onOpenTools(R.id.nav_environment) },
-                            enabled = hooksEnabled, status = if (hooksEnabled) null else "需要 Full")
+                            enabled = hooksEnabled, status = if (hooksEnabled) null else "需要 System")
                     }
                     item(key = "system-hooks") {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("仅 Full 模式有效；未运行或应用失败时，下次启动场景生效。", style = MaterialTheme.typography.bodySmall,
+                            Text("仅 System 模式有效；未运行或应用失败时，下次启动场景生效。", style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                             PortalSettingGroup("运营商身份", 2) { index, rowModifier ->
                                 if (index == 0) {
@@ -485,7 +485,7 @@ internal fun SettingsScreen(
                 if (category == SettingsCategory.ADVANCED) {
                     item(key = "advanced-hooks") {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("仅 Full 模式有效；未运行或应用失败时，下次启动场景生效。", style = MaterialTheme.typography.bodySmall,
+                            Text("仅 System 模式有效；未运行或应用失败时，下次启动场景生效。", style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                             val controls: List<@Composable (Modifier) -> Unit> = listOf(
                                 { rowModifier ->
@@ -558,7 +558,7 @@ internal fun SettingsScreen(
                                     PortalSwitchRow(
                                         title = "按设定间隔广播",
                                         status = APPLY_WHILE_RUNNING,
-                                        subtitle = "仅 Full：开启时采用设定间隔，关闭时广播间隔至少为 500 ms。",
+                                        subtitle = "仅 System：开启时采用设定间隔，关闭时广播间隔至少为 500 ms。",
                                         checked = values.loopBroadcastlocation,
                                         onCheckedChange = hookAction { context.loopBroadcastlocation = it },
                                         modifier = rowModifier,
@@ -577,7 +577,7 @@ internal fun SettingsScreen(
                     }
                     item(key = "gnss-policy") {
                         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Text("仅 Full 模式有效；未运行或应用失败时，下次启动场景生效。", style = MaterialTheme.typography.bodySmall,
+                            Text("仅 System 模式有效；未运行或应用失败时，下次启动场景生效。", style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                             GnssPolicyControls(enabled = hooksEnabled, onChanged = { refresh(); onConfigChanged() })
                             PortalSettingGroup("卫星数量", 1) { _, rowModifier ->
@@ -599,10 +599,10 @@ internal fun SettingsScreen(
                     item(key = "apps") {
                         PortalSettingGroup("全局排除与固定点", 2) { index, rowModifier ->
                             when (index) {
-                                0 -> PortalActionRow("全局排除", "${routingSummary.first}\n仅 Full：选择不接收模拟定位的应用。", onAppRouting, enabled = hooksEnabled, status = APPLY_WHILE_RUNNING,
+                                0 -> PortalActionRow("全局排除", "${routingSummary.first}\n仅 System：选择不接收模拟定位的应用。", onAppRouting, enabled = hooksEnabled, status = APPLY_WHILE_RUNNING,
                                     modifier = rowModifier,
                                 )
-                                1 -> PortalActionRow("分应用固定点", "${routingSummary.second}\n仅 Full：为选定应用指定已保存位置。", onAppPoint, enabled = hooksEnabled, status = APPLY_WHILE_RUNNING,
+                                1 -> PortalActionRow("分应用固定点", "${routingSummary.second}\n仅 System：为选定应用指定已保存位置。", onAppPoint, enabled = hooksEnabled, status = APPLY_WHILE_RUNNING,
                                     modifier = rowModifier,
                                 )
                             }

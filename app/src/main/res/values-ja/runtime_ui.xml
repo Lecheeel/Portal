@@ -27,8 +27,8 @@
     <string name="runtime_issue_location">端末の位置情報をオンにしてください。</string>
     <string name="runtime_issue_mock">開発者向けオプションで、このアプリを仮の現在地アプリに指定してください。</string>
     <string name="runtime_issue_xposed">フレームワークでシステムのスコープを有効にし、端末を再起動してください。</string>
-    <string name="runtime_issue_root">Full モードには Root が必要ですが、su が検出されませんでした。</string>
-    <string name="runtime_mode_mock">標準モード · Root 不要</string>
-    <string name="runtime_mode_xposed">Xposed モード</string>
-    <string name="runtime_mode_native">Full · Native 拡張</string>
+    <string name="runtime_issue_root">System モードには Root が必要ですが、su が検出されませんでした。</string>
+    <string name="runtime_mode_mock">APP · Root 不要</string>
+    <string name="runtime_mode_xposed">System · Xposed</string>
+    <string name="runtime_mode_native">System · Native 拡張</string>
 </resources>

@@ -98,7 +98,7 @@ internal fun QuickReplayCard(
                 }
             }
             Text(
-                if (runtime.backend == BackendType.MOCK_PROVIDER) "环境和卫星回放需要 Full 模式。"
+                if (runtime.backend == BackendType.MOCK_PROVIDER) "环境和卫星回放需要 System 模式。"
                 else if (runtime.isActive) "选择后立即应用。" else "选择后随定位启动。",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

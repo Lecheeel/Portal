@@ -46,6 +46,10 @@ class MapUiTest {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             compose.openPage(scenario, R.id.nav_runtime)
             compose.onNodeWithText("应用模式").assertDoesNotExist()
+            compose.onNodeWithText("模拟配置").assertDoesNotExist()
+            compose.onNodeWithText("模拟目标天空").assertDoesNotExist()
+            compose.onNodeWithText("需要 System").assertDoesNotExist()
+            compose.onNodeWithText("未检测到 su").assertDoesNotExist()
             // Scroll to each section first; an uncomposed lazy item cannot prove collapse.
             compose.scrollToText("运行详情").assertIsDisplayed()
             compose.onNodeWithTag("runtime-state-details").assertDoesNotExist()

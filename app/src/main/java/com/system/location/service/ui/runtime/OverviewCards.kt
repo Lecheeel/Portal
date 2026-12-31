@@ -12,7 +12,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.system.location.service.core.backend.BackendType
 import com.system.location.service.core.environment.EnvironmentProfileCodec
 import com.system.location.service.R
 import com.system.location.service.data.persistence.StepSimulationPreferences
@@ -26,15 +25,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 @Composable
-internal fun OverviewCards(backend: BackendType, device: RuntimeEnvironment?) {
+internal fun OverviewCards() {
     val context = LocalContext.current
     val revision = preferenceRevision()
     val steps = remember(revision) { StepSimulationPreferences.read(context.sharedPrefs.all) }
     val cells by NearbyCellsController.state.collectAsStateWithLifecycle()
-    val lite = backend == BackendType.MOCK_PROVIDER
-    val replay by produceState<Result<RadioCounts>?>(null, revision, lite) {
+    val replay by produceState<Result<RadioCounts>?>(null, revision) {
         value = null
-        if (!lite && context.environmentSourceMode == "REPLAY") value = withContext(Dispatchers.Default) {
+        if (context.environmentSourceMode == "REPLAY") value = withContext(Dispatchers.Default) {
             runCatching {
                 val profile = EnvironmentProfileCodec.decode(context.environmentReplayJson)
                 RadioCounts(profile.cells.size + profile.cdmaCells.size, profile.wifi.size, profile.ble.size)
@@ -69,17 +67,11 @@ internal fun OverviewCards(backend: BackendType, device: RuntimeEnvironment?) {
     PortalCard(contentPadding = PaddingValues(14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("模拟配置", Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
-            Text(if (lite) "需要 System" else "蓝点表示已配置", style = MaterialTheme.typography.labelMedium,
+            Text("蓝点表示已配置", style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Spacer(Modifier.height(10.dp))
-        if (lite) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Icon(painterResource(R.drawable.baseline_lock_24), null, Modifier.size(16.dp))
-                Text("步频 · 卫星 · 无线环境 · 附近基站", style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        } else BoxWithConstraints(Modifier.fillMaxWidth()) {
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
             val columns = when {
                 maxWidth >= 600.dp * LocalDensity.current.fontScale -> 4
                 maxWidth >= 264.dp * LocalDensity.current.fontScale -> 2
@@ -113,28 +105,11 @@ internal fun OverviewCards(backend: BackendType, device: RuntimeEnvironment?) {
                 }
             }
         }
-        if (!lite && counts != null) Text("回放 · 基站 ${counts.cells}  /  Wi-Fi ${counts.wifi}  /  BLE ${counts.ble}",
+        if (counts != null) Text("回放 · 基站 ${counts.cells}  /  Wi-Fi ${counts.wifi}  /  BLE ${counts.ble}",
             Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodySmall)
-        HorizontalDivider(Modifier.padding(vertical = 10.dp))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Health("定位", device?.locationEnabled, "已关闭")
-            Health("精确权限", device?.preciseLocation, "未授权")
-            if (lite) Health("模拟应用", device?.mockAllowed, "未设置") else {
-                Health("su", device?.rootPresent, "未检测到")
-                Health("Xposed", device?.moduleConnected, "未连接")
-            }
-        }
     }
 }
 
 private data class RadioCounts(val cells: Int, val wifi: Int, val ble: Int)
 private data class Tile(val icon: Int, val name: String, val value: String, val signal: Signal)
 
-@Composable
-private fun Health(label: String, ok: Boolean?, issue: String) {
-    Row(Modifier.semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-        StatusDot(when (ok) { true -> Signal.ACTIVE; false -> Signal.FAILED; null -> Signal.IDLE })
-        Text("$label ${when (ok) { true -> "✓"; false -> issue; null -> "…" }}", style = MaterialTheme.typography.labelMedium)
-    }
-}

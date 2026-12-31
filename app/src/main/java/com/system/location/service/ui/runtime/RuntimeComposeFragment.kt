@@ -213,8 +213,10 @@ private fun RuntimeScreen(
                     onStop = { ScenarioRuntime.stop() },
                 )
             }
-            item(key = "overview") { OverviewCards(state.backend, environment) }
-            item(key = "sky") { com.system.location.service.ui.gnss.GnssSkyPreviewCard(sky) }
+            if (state.backend != BackendType.MOCK_PROVIDER) {
+                item(key = "overview") { OverviewCards() }
+                item(key = "sky") { com.system.location.service.ui.gnss.GnssSkyPreviewCard(sky) }
+            }
 
             item {
                 PortalCard {
@@ -248,17 +250,12 @@ private fun RuntimeScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     } else {
-                        EnvironmentRow("Root 环境", if (env.rootPresent) "检测到 su" else "未检测到 su", env.rootPresent)
-                        EnvironmentRow("Xposed 模块", if (env.moduleConnected) "已连接系统模块" else "未连接", env.moduleConnected)
-                        EnvironmentRow("模拟位置应用", if (env.mockAllowed) "已设置" else "未设置", env.mockAllowed)
-                        EnvironmentRow("精确位置权限", if (env.preciseLocation) "已允许" else "未允许", env.preciseLocation)
-                        EnvironmentRow("系统定位", if (env.locationEnabled) "已开启" else "已关闭", env.locationEnabled)
+                        RuntimeDeviceIndicators(state.backend, env)
                     }
                     val issues = buildList {
                         state.error?.let {
                             add(listOf(it.reason, it.suggestion).filter(String::isNotBlank).joinToString("\n"))
                         }
-                        env?.issues(state.backend)?.forEach { add(resources.getString(it)) }
                     }.distinct()
                     if (issues.isNotEmpty()) {
                         Spacer(Modifier.height(PortalSpacing.sm))
@@ -458,18 +455,4 @@ private fun capabilityLabel(capability: Capability): String = when (capability) 
     Capability.SENSOR_SIMULATION -> "传感器模拟"
 }
 
-@Composable
-private fun EnvironmentRow(title: String, value: String, ok: Boolean) {
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        Text(title, style = MaterialTheme.typography.bodyLarge)
-        Text(
-            value,
-            style = MaterialTheme.typography.bodyMedium,
-            color = if (ok) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
-        )
-    }
-}
 

@@ -92,7 +92,8 @@ class HomeSelectionUiTest {
                 compose.onNodeWithContentDescription("暂停模拟").assertIsEnabled().performClick()
                 compose.waitUntil(10_000) { ScenarioRuntime.state.value.phase == RuntimePhase.PAUSED }
                 val session = ScenarioRuntime.state.value.scenarioId
-                compose.onNodeWithText("已暂停 · APP · ${route.route.name}").assertIsDisplayed()
+                compose.onNodeWithContentDescription("继续模拟").assertIsEnabled()
+                compose.onNodeWithText("已暂停 · APP · ${route.route.name}").assertDoesNotExist()
                 scenario.recreate()
                 compose.onNodeWithContentDescription("继续模拟").assertIsEnabled()
                 assertEquals(session, ScenarioRuntime.state.value.scenarioId)
@@ -103,7 +104,8 @@ class HomeSelectionUiTest {
                 compose.onNodeWithContentDescription("暂停模拟").assertIsEnabled()
                 stopFromHome()
                 compose.onNodeWithContentDescription("暂停模拟").assertDoesNotExist()
-                compose.onNodeWithText("已停止 · APP").assertIsDisplayed()
+                compose.onNodeWithText("已停止 · APP").assertDoesNotExist()
+                compose.onNodeWithText("开始模拟").assertIsEnabled()
             }
         }
     }

@@ -51,6 +51,7 @@ class EnvironmentPreferencesUiTest {
             compose.onNodeWithText("环境工具").assertDoesNotExist()
             compose.openPage(scenario, R.id.nav_mock)
             compose.scrollToText(context.getString(R.string.environment_capture_action)).assertIsDisplayed()
+            compose.onNodeWithText("通过「采集当前环境」更新卫星观测。记录保存在本机。").assertDoesNotExist()
             compose.scrollToText(context.getString(R.string.wifi_fingerprint_enable)).assertIsDisplayed()
             captureUi("settings-environment-groups")
             scenario.recreate()

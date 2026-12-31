@@ -26,8 +26,6 @@ internal fun GnssCaptureCard(model: GnssCaptureViewModel) {
     PortalCard {
         Column(verticalArrangement = Arrangement.spacedBy(PortalSpacing.sm)) {
             PortalSectionTitle("卫星采集")
-            Text("通过「采集当前环境」更新卫星观测。记录保存在本机。",
-                style = MaterialTheme.typography.bodySmall)
             state.profile?.let { profile ->
                 Text("${profile.deviceModel} · ${profile.frameCount} 帧 · ${profile.totalSatelliteSamples} 个卫星样本",
                     style = MaterialTheme.typography.bodyMedium)

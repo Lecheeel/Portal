@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.system.location.service.core.environment.EnvironmentProfileCodec
@@ -57,26 +58,36 @@ internal fun RadioDashboard() {
         "PROCEDURAL" -> "自动生成"
         else -> "自动"
     }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    val satelliteMode = when (satellite) {
+        "OFF" -> "未开启"
+        "REPLAY" -> "回放"
+        else -> "生成"
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         HorizontalDivider()
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            MetricPair(R.drawable.rocker_walk, "步频", cadence, Modifier.weight(1f))
-            MetricPair(R.drawable.ic_portal_satellite, "卫星", when (satellite) {
-                "OFF" -> "未开启"
-                "REPLAY" -> "回放"
-                else -> "生成"
-            }, Modifier.weight(1f))
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            if (maxWidth < 270.dp * LocalDensity.current.fontScale) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Reading(R.drawable.rocker_walk, "步频", cadence)
+                    Reading(R.drawable.ic_portal_satellite, "卫星", satelliteMode)
+                }
+            } else Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                Reading(R.drawable.rocker_walk, "步频", cadence, Modifier.weight(1f))
+                VerticalDivider()
+                Reading(R.drawable.ic_portal_satellite, "卫星", satelliteMode, Modifier.weight(1f))
+            }
         }
         HorizontalDivider()
-        MetricPair(R.drawable.ic_home_layers, "无线环境", source)
+        SectionHeading(R.drawable.ic_home_layers, "无线环境", source)
         val wifi = if (context.wifiFingerprintEnabled) "开启" else "关闭"
-        Text("基站模式：${cellModeLabel(context.cellMode)}    Wi-Fi 指纹：$wifi",
-            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        if (counts != null) {
-            Text("回放记录：基站 ${counts.cells}    Wi-Fi ${counts.wifi}    BLE ${counts.ble}",
-                style = MaterialTheme.typography.bodyMedium)
-        } else if (context.environmentSourceMode != "REPLAY") {
-            Text("每格 Wi-Fi 热点：${context.environmentApCount}", style = MaterialTheme.typography.bodyMedium)
+        Column(Modifier.padding(start = 24.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            Detail("基站模式", cellModeLabel(context.cellMode))
+            Detail("Wi-Fi 指纹", wifi)
+            if (counts != null) {
+                Detail("回放记录", "基站 ${counts.cells}  ·  Wi-Fi ${counts.wifi}  ·  BLE ${counts.ble}")
+            } else if (context.environmentSourceMode != "REPLAY") {
+                Detail("每格 Wi-Fi 热点", "${context.environmentApCount} 个")
+            }
         }
         HorizontalDivider()
         NearbyStations(cells)
@@ -84,12 +95,34 @@ internal fun RadioDashboard() {
 }
 
 @Composable
-private fun MetricPair(icon: Int, label: String, value: String, modifier: Modifier = Modifier) {
-    Row(modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
+private fun Reading(icon: Int, label: String, value: String, modifier: Modifier = Modifier) {
+    Column(modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Icon(painterResource(icon), null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Text(value, Modifier.padding(start = 24.dp), style = MaterialTheme.typography.titleMedium)
+    }
+}
+
+@Composable
+private fun Detail(label: String, value: String) {
+    Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
+        horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(value, Modifier.weight(1.5f), textAlign = androidx.compose.ui.text.style.TextAlign.End,
+            style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+@Composable
+private fun SectionHeading(icon: Int, label: String, value: String?) {
+    Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Icon(painterResource(icon), null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(label, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
-        Text(value, Modifier.weight(1.4f), textAlign = androidx.compose.ui.text.style.TextAlign.End,
+        if (value != null) Text(value, Modifier.weight(1.4f), textAlign = androidx.compose.ui.text.style.TextAlign.End,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
@@ -105,11 +138,13 @@ internal fun NearbyStations(state: NearbyCellsController.UiState) {
         state.delivery == NearbyCellsController.Delivery.FAILED -> "应用失败"
         state.delivery == NearbyCellsController.Delivery.WAITING -> "等待确认"
         state.loading -> "查询中…"
-        state.target == null -> "等待目标位置"
+        state.target == null -> null
         state.choices.isEmpty() -> if (state.issue == null) "未找到基站" else "查询失败"
         else -> "候选（${state.choices.size} 个）"
     }
-    MetricPair(R.drawable.rocker_cell_tower, "附近基站", status)
+    SectionHeading(R.drawable.rocker_cell_tower, "附近基站", status)
+    if (status == null) Text("在地图上选择目标位置后查看附近基站", Modifier.padding(start = 24.dp),
+        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     val serving = stations.firstOrNull() ?: return
     val operator = serving.operatorName ?: serving.operatorNumeric ?: "${serving.mcc}/${serving.mnc}"
     val source = if (state.choices.any { it.id == state.selected && it.modeled }) " · 模拟补充" else ""

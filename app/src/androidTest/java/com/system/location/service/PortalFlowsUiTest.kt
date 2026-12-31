@@ -32,12 +32,7 @@ class PortalFlowsUiTest {
         grantUiPermissions()
     }
 
-    @Test fun dashboardShowsServingCellAndExpandsAppliedNeighbors() {
-        val area = NearbyCellArea.at(Wgs84(35.0, 139.0))
-        val towers = (101L..104L).map { CellTower(CellType.LTE, 440, 10, 144, it, rsrp = -95, mncDigits = 2) }
-        val state = NearbyCellsController.UiState(mode = NearbyCellsController.Mode.AUTO,
-            delivery = NearbyCellsController.Delivery.APPLIED,
-            applied = NearbyCellSnapshot.select(area, towers.first(), towers))
+    private fun withStations(state: NearbyCellsController.UiState, verify: () -> Unit) {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             scenario.onActivity { activity ->
                 val view = androidx.compose.ui.platform.ComposeView(activity)
@@ -48,6 +43,23 @@ class PortalFlowsUiTest {
                     }
                 }
             }
+            verify()
+        }
+    }
+
+    @Test fun nearbyStationsExplainHowToSelectATarget() {
+        withStations(NearbyCellsController.UiState(mode = NearbyCellsController.Mode.AUTO)) {
+            compose.onNodeWithText("在地图上选择目标位置后查看附近基站").assertIsDisplayed().assertHasNoClickAction()
+        }
+    }
+
+    @Test fun dashboardShowsServingCellAndExpandsAppliedNeighbors() {
+        val area = NearbyCellArea.at(Wgs84(35.0, 139.0))
+        val towers = (101L..104L).map { CellTower(CellType.LTE, 440, 10, 144, it, rsrp = -95, mncDigits = 2) }
+        val state = NearbyCellsController.UiState(mode = NearbyCellsController.Mode.AUTO,
+            delivery = NearbyCellsController.Delivery.APPLIED,
+            applied = NearbyCellSnapshot.select(area, towers.first(), towers))
+        withStations(state) {
             compose.onNodeWithText("已应用（4 个）").assertIsDisplayed().assertHasNoClickAction()
             compose.onNode(hasText("主基站") and hasText("ID 101")).assertIsDisplayed().assertHasNoClickAction()
             compose.onNodeWithText("ID 104").assertDoesNotExist()

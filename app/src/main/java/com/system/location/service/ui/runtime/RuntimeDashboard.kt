@@ -88,8 +88,9 @@ internal fun MotionDashboard(state: RuntimeState, onPauseResume: () -> Unit, onS
                 else -> Signal.WAITING
             })
             Text(state.displayLabel(), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-            Text(state.backend.displayLabel(), color = colors.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium)
+            Text(state.backend.displayLabel(), Modifier.background(colors.surfaceContainerHigh, CircleShape)
+                .padding(horizontal = 12.dp, vertical = 3.dp), color = colors.onSurfaceVariant,
+                style = MaterialTheme.typography.labelLarge)
         }
         state.scenarioName?.let {
             Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall)

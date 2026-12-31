@@ -21,7 +21,7 @@ internal fun GnssCaptureStatus(model: GnssCaptureViewModel, minimumSatellites: I
         if (current == null) {
             Text("正在读取实测回放画像…", style = MaterialTheme.typography.bodySmall)
         } else when (current.state) {
-            GnssCapturePlaybackState.WAITING_FOR_CAPTURE -> Text("尚无实测回放画像；自动和自主模式无需本机采集。",
+            GnssCapturePlaybackState.WAITING_FOR_CAPTURE -> Text("暂无卫星观测记录",
                 style = MaterialTheme.typography.bodySmall)
             GnssCapturePlaybackState.INVALID_CAPTURE -> {
                 Text("实测回放画像不可用；自动和自主模式可继续使用轨道资源或虚拟天空。", style = MaterialTheme.typography.bodySmall,

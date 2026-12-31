@@ -51,7 +51,6 @@ class EnvironmentPreferencesUiTest {
             compose.onNodeWithText("环境工具").assertDoesNotExist()
             compose.openPage(scenario, R.id.nav_mock)
             compose.scrollToText(context.getString(R.string.environment_capture_action)).assertIsDisplayed()
-            compose.onNodeWithText("通过「采集当前环境」更新卫星观测。记录保存在本机。").assertDoesNotExist()
             compose.scrollToText(context.getString(R.string.wifi_fingerprint_enable)).assertIsDisplayed()
             captureUi("settings-environment-groups")
             scenario.recreate()
@@ -81,6 +80,10 @@ class EnvironmentPreferencesUiTest {
                 compose.scrollToText(context.getString(R.string.environment_source_value, "按位置生成")).assertIsDisplayed()
                 compose.scrollToText(context.getString(R.string.environment_list_action)).performClick()
                 compose.waitForPage(scenario, R.id.nav_environment_library)
+                compose.scrollToText("卫星采集").assertIsDisplayed()
+                compose.onNodeWithText("更新卫星观测", substring = true).assertDoesNotExist()
+                compose.onNodeWithText("无需本机采集", substring = true).assertDoesNotExist()
+                compose.scrollToText(name).assertIsDisplayed()
                 compose.waitUntil(5_000) { compose.onAllNodesWithText(name).fetchSemanticsNodes().isNotEmpty() }
                 compose.onNodeWithText(name).performClick()
                 compose.onNodeWithText("设置为回放环境").performClick()

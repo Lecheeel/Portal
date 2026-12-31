@@ -147,10 +147,16 @@ internal fun SettingsScreen(
     onCrashReporting: (Boolean) -> Unit,
     onUpdateChannel: () -> Unit,
     onCheckUpdate: () -> Unit,
+    onExportDiagnostics: () -> Unit,
+    onOpenProbe: () -> Unit,
     onConfigChanged: () -> Unit,
     onRestartRequired: () -> Unit,
     refresh: () -> Unit,
 ) {
+    if (category == SettingsCategory.TOOLS) {
+        com.system.location.service.ui.runtime.RuntimeToolsSettings(onExportDiagnostics, onOpenProbe)
+        return
+    }
     val context = LocalContext.current
     // Lazy item lambdas are memoized. Capture immutable values that change with the
     // revision, rather than reading non-observable preferences inside skipped items.

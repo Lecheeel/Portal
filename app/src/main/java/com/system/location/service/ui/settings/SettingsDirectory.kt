@@ -23,6 +23,7 @@ internal enum class SettingsCategory(val title: String, val summary: String, val
     ADVANCED("高级与实验", "定位通道、兼容选项与实验功能", R.id.nav_settings_advanced, R.drawable.ic_portal_experiment),
     PRIVACY("后台与隐私", "后台运行与崩溃报告", R.id.nav_settings_privacy, R.drawable.ic_portal_privacy),
     UPDATES("关于与更新", "应用图标、检查更新与更新通道", R.id.nav_settings_updates, R.drawable.ic_portal_update),
+    TOOLS("开发者工具与日志", "设备调试、能力检查与原始运行日志", R.id.nav_settings_tools, R.drawable.ic_portal_experiment),
 }
 
 @Composable
@@ -38,6 +39,7 @@ internal fun SettingsDirectory(
             "常用设置" to listOf(SettingsCategory.LOCATION, SettingsCategory.MOTION),
             "模拟能力" to listOf(SettingsCategory.GNSS, SettingsCategory.SYSTEM, SettingsCategory.ADVANCED),
             "应用" to listOf(SettingsCategory.PRIVACY, SettingsCategory.UPDATES),
+            "维护" to listOf(SettingsCategory.TOOLS),
         ).forEach { (title, categories) ->
             PortalSettingGroup(title, categories.size) { index, rowModifier ->
                 val category = categories[index]

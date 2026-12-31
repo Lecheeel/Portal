@@ -1,6 +1,5 @@
 package com.system.location.service
 
-import android.view.View
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import org.junit.Rule
@@ -315,7 +314,7 @@ class UiDesignTest {
                     for ((destination, name, marker) in listOf(
                         Triple(R.id.nav_mock, "point", "手动新建"),
                         Triple(R.id.nav_settings, "settings", "地图与定位"),
-                        Triple(R.id.nav_runtime, "runtime", "打开开发者选项"),
+                        Triple(R.id.nav_runtime, "runtime", "设备与授权"),
                         Triple(R.id.nav_route_gallery, "library", "搜索资料"),
                         Triple(R.id.nav_gnss_mock, "satellites", "星图信息"))) {
                         compose.openPage(scenario, destination)

@@ -6,6 +6,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.getValue
@@ -62,6 +63,19 @@ class SettingsComposeFragment : Fragment() {
     private val captureModel by activityViewModels<GnssCaptureViewModel>()
     private val revision = MutableStateFlow(0)
     private var updateRequest = 0L
+    private val exportDiagnostics = registerForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
+        val appContext = context?.applicationContext
+        if (uri != null && appContext != null) lifecycleScope.launch {
+            runCatching {
+                val report = ScenarioRuntime.diagnosticReport()
+                withContext(Dispatchers.IO) {
+                    appContext.contentResolver.openOutputStream(uri, "wt")?.bufferedWriter()?.use { it.write(report) }
+                        ?: error("无法写入日志")
+                }
+                Toast.makeText(appContext, "诊断日志已导出", Toast.LENGTH_SHORT).show()
+            }.onFailure { Toast.makeText(appContext, it.message ?: "日志导出失败", Toast.LENGTH_LONG).show() }
+        }
+    }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         parentFragmentManager.setFragmentResultListener(AppSelectionFragment.RESULT, this) { _, result ->
@@ -168,6 +182,10 @@ class SettingsComposeFragment : Fragment() {
                     onCrashReporting = { enabled -> setCrashReporting(enabled) },
                     onUpdateChannel = ::showUpdateChannel,
                     onCheckUpdate = ::checkForUpdate,
+                    onExportDiagnostics = { exportDiagnostics.launch("location-diagnostics.txt") },
+                    onOpenProbe = {
+                        startActivity(Intent(requireContext(), com.system.location.service.ui.diagnostics.LocationProbeActivity::class.java))
+                    },
                     onConfigChanged = ::applyConfigNowWithToast,
                     onRestartRequired = { showToast("已保存，停止后重新启动场景生效") },
                     refresh = ::refresh,

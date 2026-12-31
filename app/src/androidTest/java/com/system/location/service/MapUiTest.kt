@@ -42,7 +42,7 @@ class MapUiTest {
         }
     }
 
-    @Test fun runtimeShowsModeAndKeepsDeveloperToolsCollapsed() {
+    @Test fun overviewAndSettingsKeepToolsSeparate() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             compose.openPage(scenario, R.id.nav_runtime)
             compose.onNodeWithText("应用模式").assertDoesNotExist()
@@ -50,26 +50,25 @@ class MapUiTest {
             compose.onNodeWithText("模拟目标天空").assertDoesNotExist()
             compose.onNodeWithText("需要 System").assertDoesNotExist()
             compose.onNodeWithText("未检测到 su").assertDoesNotExist()
-            // Scroll to each section first; an uncomposed lazy item cannot prove collapse.
-            compose.scrollToText("运行详情").assertIsDisplayed()
-            compose.onNodeWithTag("runtime-state-details").assertDoesNotExist()
-            compose.scrollToText("运行详情").performClick()
-            compose.scrollTo(hasTestTag("runtime-state-details")).assertIsDisplayed()
-            compose.scrollToText("运行详情").performClick()
-            compose.onNodeWithTag("runtime-state-details").assertDoesNotExist()
-            compose.scrollToText("开发者工具").assertIsDisplayed()
-            compose.onNodeWithText("环境工具").assertDoesNotExist()
-            compose.scrollToText("运行日志").assertIsDisplayed()
-            compose.onNodeWithText("导出完整诊断日志").assertDoesNotExist()
+            compose.scrollToText("设备与授权").assertIsDisplayed()
+            compose.onNodeWithText("恢复并启动上次场景").assertDoesNotExist()
+            compose.onNodeWithText("运行日志").assertDoesNotExist()
+            compose.onNodeWithText("开发者工具").assertDoesNotExist()
             captureUi("runtime-overview")
-            compose.scrollToText("开发者工具").performClick()
-            compose.onNodeWithText("环境工具").assertDoesNotExist()
-            compose.scrollToText("运行日志").performClick()
-            compose.scrollToText("日志筛选").assertIsDisplayed()
-            compose.scrollToText("清空日志").performClick()
-            compose.scrollToText("暂无符合条件的日志").assertIsDisplayed()
+            compose.openPage(scenario, R.id.nav_settings)
+            compose.scrollToText("开发者工具与日志").performClick()
+            compose.waitForPage(scenario, R.id.nav_settings_tools)
+            compose.onNodeWithTag("runtime-log-console").assertIsDisplayed()
+            compose.onNodeWithText("异常").performClick().assertIsSelected()
+            compose.onNodeWithText("清空当前视图").performClick()
+            compose.onNodeWithText("等待运行事件…").assertIsDisplayed()
+            compose.onNodeWithText("开发者工具").performClick()
+            compose.scrollToText("独立进程接收诊断").assertIsDisplayed()
             scenario.recreate()
-            compose.scrollToText("导出完整诊断日志").assertIsDisplayed()
+            compose.onNodeWithText("开发者工具").assertIsSelected()
+            compose.onNodeWithText("运行日志").performClick()
+            compose.onNodeWithText("异常").assertIsSelected()
+            compose.onNodeWithText("导出完整诊断").assertIsDisplayed()
             captureUi("runtime-logs")
         }
     }

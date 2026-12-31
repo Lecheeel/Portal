@@ -6,6 +6,13 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.system.location.service.core.routing.*
+import com.system.location.service.core.environment.CellTower
+import com.system.location.service.core.environment.CellType
+import com.system.location.service.core.environment.NearbyCellArea
+import com.system.location.service.core.environment.NearbyCellSnapshot
+import com.system.location.service.core.geo.Wgs84
+import com.system.location.service.environment.NearbyCellsController
+import com.system.location.service.ui.runtime.NearbyStations
 import com.system.location.service.ext.routingJson
 import com.system.location.service.ui.settings.readRoutingSettings
 import kotlinx.serialization.json.Json
@@ -25,14 +32,42 @@ class PortalFlowsUiTest {
         grantUiPermissions()
     }
 
+    @Test fun dashboardShowsServingCellAndExpandsAppliedNeighbors() {
+        val area = NearbyCellArea.at(Wgs84(35.0, 139.0))
+        val towers = (101L..104L).map { CellTower(CellType.LTE, 440, 10, 144, it, rsrp = -95, mncDigits = 2) }
+        val state = NearbyCellsController.UiState(mode = NearbyCellsController.Mode.AUTO,
+            delivery = NearbyCellsController.Delivery.APPLIED,
+            applied = NearbyCellSnapshot.select(area, towers.first(), towers))
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                val view = androidx.compose.ui.platform.ComposeView(activity)
+                activity.addContentView(view, android.view.ViewGroup.LayoutParams(-1, -1))
+                view.setContent {
+                    androidx.compose.material3.Surface {
+                        androidx.compose.foundation.layout.Column { NearbyStations(state) }
+                    }
+                }
+            }
+            compose.onNode(hasText("主基站") and hasText("ID 101")).assertIsDisplayed()
+            compose.onNodeWithText("ID 104").assertDoesNotExist()
+            compose.onNodeWithText("查看全部 4 个基站").performClick()
+            compose.onNode(hasText("邻区") and hasText("ID 104")).assertIsDisplayed()
+            compose.onNodeWithText("收起").performClick()
+            compose.onNodeWithText("ID 104").assertDoesNotExist()
+        }
+    }
+
     @Test fun overviewAndSettingsExposeStatusAndModeSeparately() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             compose.openPage(scenario, R.id.nav_runtime)
-            compose.onNodeWithText("模拟配置").assertIsDisplayed()
+            compose.onNodeWithText("设备与授权").assertIsDisplayed()
+            compose.onNodeWithText("模拟配置").assertDoesNotExist()
+            compose.onNodeWithText("蓝点表示已配置").assertDoesNotExist()
             compose.onNodeWithText("等待位置样本").assertIsDisplayed()
-            compose.onNodeWithText("无线环境").assertIsDisplayed()
+            compose.scrollToText("无线环境").assertIsDisplayed()
             captureUi("dashboard-full")
-            compose.scrollToText("模拟目标天空").assertIsDisplayed()
+            compose.scrollToText("附近基站").assertIsDisplayed()
+            compose.onNodeWithText("模拟目标天空").assertDoesNotExist()
             captureUi("portal-overview")
             scenario.onActivity { it.openDrawer() }
             compose.onNodeWithTag("drawer-mode").assertTextEquals("System").assertHasNoClickAction()

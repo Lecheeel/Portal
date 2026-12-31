@@ -680,7 +680,7 @@ private fun ChoiceDialog(
     )
 }
 
-private fun cellModeLabel(value: String) = when (value) {
+internal fun cellModeLabel(value: String) = when (value) {
     "AUTO" -> "自动选择"
     "FULL_REPLAY" -> "完整回放"
     "NO_SIM_WIFI_ONLY" -> "无 SIM / 仅 Wi-Fi"

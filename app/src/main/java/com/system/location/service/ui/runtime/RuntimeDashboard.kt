@@ -23,10 +23,9 @@ import com.system.location.service.core.backend.BackendType
 import com.system.location.service.core.location.LocationSample
 import com.system.location.service.core.runtime.RuntimePhase
 import com.system.location.service.core.runtime.RuntimeState
-import com.system.location.service.designsystem.components.PortalCard
 import com.system.location.service.ui.displayLabel
 
-internal enum class Signal { ACTIVE, WAITING, FAILED, IDLE, CONFIGURED }
+internal enum class Signal { ACTIVE, WAITING, FAILED, IDLE }
 
 @Composable
 internal fun RuntimeDeviceIndicators(backend: BackendType, env: RuntimeEnvironment) {
@@ -71,17 +70,16 @@ internal fun StatusDot(signal: Signal) {
         Signal.WAITING -> if (dark) Color(0xFFFFC765) else Color(0xFF965900)
         Signal.FAILED -> colors.error
         Signal.IDLE -> colors.outline
-        Signal.CONFIGURED -> if (dark) Color(0xFF89C5FF) else Color(0xFF165FA7)
     }
     Box(Modifier.size(8.dp).background(tint, CircleShape))
 }
 
 @Composable
-internal fun RuntimeStatusCard(state: RuntimeState, onPauseResume: () -> Unit, onStop: () -> Unit) {
+internal fun MotionDashboard(state: RuntimeState, onPauseResume: () -> Unit, onStop: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val sample = state.sample.takeIf { state.isActive }
     val paused = state.phase == RuntimePhase.PAUSED
-    PortalCard(Modifier.testTag("dashboard-motion"), contentPadding = PaddingValues(14.dp)) {
+    Column(Modifier.fillMaxWidth().testTag("dashboard-motion")) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             StatusDot(when (state.phase) {
                 RuntimePhase.RUNNING, RuntimePhase.HOLDING -> Signal.ACTIVE
@@ -117,7 +115,7 @@ internal fun RuntimeStatusCard(state: RuntimeState, onPauseResume: () -> Unit, o
                 metrics()
             }
         }
-        Row(Modifier.fillMaxWidth().background(colors.primary.copy(alpha = .09f), MaterialTheme.shapes.small).padding(10.dp),
+        Row(Modifier.fillMaxWidth().padding(vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Icon(painterResource(R.drawable.ic_home_coordinates), "模拟位置", Modifier.size(18.dp), tint = colors.primary)
             Text(sample?.coordinates() ?: "等待位置样本", style = MaterialTheme.typography.bodyMedium)

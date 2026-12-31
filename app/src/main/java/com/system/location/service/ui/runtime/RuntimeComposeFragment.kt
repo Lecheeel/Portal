@@ -26,7 +26,8 @@ import androidx.compose.ui.platform.ComposeView
 import com.system.location.service.ui.navigation.setPortalPageContent
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.ViewCompositionStrategy
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -38,7 +39,6 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.system.location.service.R
 import com.system.location.service.core.backend.BackendType
 import com.system.location.service.core.runtime.RuntimePhase
-import com.system.location.service.designsystem.components.PortalCard
 import com.system.location.service.designsystem.theme.PortalTheme
 import com.system.location.service.runtime.BackgroundGuidance
 import com.system.location.service.runtime.ScenarioRuntime
@@ -90,8 +90,32 @@ private fun RuntimeScreen(sky: @Composable () -> Unit) {
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
+            item(key = "device") {
+                Text("设备与授权", style = MaterialTheme.typography.titleSmall)
+                Spacer(Modifier.height(8.dp))
+                val env = environment
+                if (env == null) {
+                    Text(
+                        if (environmentCheckFailed) "设备状态检查失败，请重新进入概览" else "正在检查设备状态…",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                } else {
+                    RuntimeDeviceIndicators(state.backend, env)
+                }
+                state.error?.suggestion?.takeIf { it.isNotBlank() }?.let {
+                    Text(it, style = MaterialTheme.typography.bodySmall)
+                }
+                if (backgroundRestricted) {
+                    PortalActionRow(
+                        resources.getString(R.string.background_guidance),
+                        resources.getString(R.string.background_restricted_playback),
+                        onClick = { BackgroundGuidance.show(context) },
+                    )
+                }
+                HorizontalDivider(Modifier.padding(top = 12.dp))
+            }
             item {
-                RuntimeStatusCard(
+                MotionDashboard(
                     state = state,
                     onPauseResume = {
                         if (state.phase == RuntimePhase.PAUSED) ScenarioRuntime.resume()
@@ -101,34 +125,8 @@ private fun RuntimeScreen(sky: @Composable () -> Unit) {
                 )
             }
             if (state.backend != BackendType.MOCK_PROVIDER) {
-                item(key = "overview") { OverviewCards() }
+                item(key = "overview") { RadioDashboard() }
                 item(key = "sky") { sky() }
-            }
-
-            item {
-                PortalCard(contentPadding = PaddingValues(14.dp)) {
-                    Text("设备与授权", style = MaterialTheme.typography.titleSmall)
-                    Spacer(Modifier.height(8.dp))
-                    val env = environment
-                    if (env == null) {
-                        Text(
-                            if (environmentCheckFailed) "设备状态检查失败，请重新进入概览" else "正在检查设备状态…",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    } else {
-                        RuntimeDeviceIndicators(state.backend, env)
-                    }
-                    state.error?.suggestion?.takeIf { it.isNotBlank() }?.let {
-                        Text(it, style = MaterialTheme.typography.bodySmall)
-                    }
-                    if (backgroundRestricted) {
-                        PortalActionRow(
-                            resources.getString(R.string.background_guidance),
-                            resources.getString(R.string.background_restricted_playback),
-                            onClick = { BackgroundGuidance.show(context) },
-                        )
-                    }
-                }
             }
 
         }

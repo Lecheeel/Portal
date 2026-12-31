@@ -48,11 +48,11 @@ internal fun RockerPanel(minimized: Boolean, expanded: Boolean, status: String, 
         ambientColor = Color.Black.copy(alpha = .12f),
         spotColor = Color.Black.copy(alpha = .16f)).testTag("rocker_overlay"),
         shape = shape, border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = .08f)),
-        color = if (minimized) Color(0xFFF4F9F4) else MaterialTheme.colorScheme.surface) {
+        color = if (minimized) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surface) {
         if (minimized) IconButton(onClick = { onMinimize(false) },
             modifier = drag.size(48.dp).semantics { stateDescription = status }.testTag("rocker_expand")) {
             Icon(painterResource(R.drawable.rocker_minimized_e1), stringResource(R.string.overlay_expand),
-                modifier = Modifier.size(36.dp), tint = Color.Unspecified)
+                modifier = Modifier.size(36.dp), tint = MaterialTheme.colorScheme.primary)
         } else Column(Modifier.width(176.dp).padding(4.dp), horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                 Icon(painterResource(R.drawable.rocker_grip), stringResource(R.string.overlay_drag),

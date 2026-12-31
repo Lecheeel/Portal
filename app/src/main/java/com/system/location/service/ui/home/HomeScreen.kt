@@ -103,8 +103,8 @@ internal data class HomeTarget(
 private fun HomeMapButton(icon: Int, description: String, onClick: () -> Unit) {
     FilledTonalIconButton(onClick = onClick, modifier = Modifier.size(48.dp),
         colors = IconButtonDefaults.filledTonalIconButtonColors(
-            containerColor = androidx.compose.ui.graphics.Color.White,
-            contentColor = androidx.compose.ui.graphics.Color(0xFF263238),
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            contentColor = MaterialTheme.colorScheme.onSurface,
         )) {
         Icon(painterResource(icon), contentDescription = description, modifier = Modifier.size(24.dp))
     }

@@ -29,6 +29,7 @@ import com.system.location.service.privacy.SdkPrivacy
 import kotlinx.coroutines.launch
 import com.system.location.service.android.window.OverlayUtils
 import androidx.activity.compose.setContent
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
@@ -54,6 +55,7 @@ class MainActivity : AppCompatActivity() {
     internal var selectedDrawerId by androidx.compose.runtime.mutableIntStateOf(R.id.nav_home)
         private set
     private var shellReady by mutableStateOf(false)
+    private var pageColor: Int? = null
     private var choosingStartupMode by mutableStateOf(false)
     private var navHost: androidx.navigation.fragment.NavHostFragment? = null
     private var drawerUiScope: kotlinx.coroutines.CoroutineScope? = null
@@ -122,6 +124,13 @@ class MainActivity : AppCompatActivity() {
 
         setContent {
             PortalTheme {
+                val background = androidx.compose.material3.MaterialTheme.colorScheme.background.toArgb()
+                androidx.compose.runtime.SideEffect {
+                    if (pageColor != background) {
+                        pageColor = background
+                        applySystemBarTheme()
+                    }
+                }
                 if (shellReady) {
                     val scope = androidx.compose.runtime.rememberCoroutineScope()
                     androidx.compose.runtime.DisposableEffect(scope) {
@@ -208,14 +217,14 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun applySystemBarTheme() {
-        // Android 15 edge-to-edge also derives navigation icon contrast from the
-        // window background. Resolve it after AppCompat applies local night mode.
-        window.setBackgroundDrawableResource(R.color.page_background)
+        val background = pageColor ?: getColor(R.color.page_background)
+        window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(background))
+        findViewById<View>(R.id.nav_host_fragment_content_main)?.setBackgroundColor(background)
         window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
         window.statusBarColor = Color.TRANSPARENT
         window.navigationBarColor = Color.TRANSPARENT
         window.isNavigationBarContrastEnforced = false
-        val light = resources.getBoolean(R.bool.light_system_bars)
+        val light = Color.luminance(background) > 0.5f
         WindowInsetsControllerCompat(window, window.decorView).apply {
             isAppearanceLightStatusBars = light
             isAppearanceLightNavigationBars = light

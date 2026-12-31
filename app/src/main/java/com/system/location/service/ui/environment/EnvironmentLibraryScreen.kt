@@ -36,7 +36,6 @@ internal fun EnvironmentLibraryScreen(
     capture: EnvironmentCaptureState,
     onCancelCapture: () -> Unit,
     replayStatus: String? = null,
-    satellite: com.system.location.service.ui.viewmodel.GnssCaptureViewModel,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     var action by rememberSaveable { mutableStateOf<String?>(null) }
@@ -80,7 +79,6 @@ internal fun EnvironmentLibraryScreen(
                         PortalActionRow(name, onClick = { action = name })
                     }
                 }
-                if (query.isBlank()) item { com.system.location.service.ui.gnss.GnssCaptureCard(satellite) }
             }
         }
     }

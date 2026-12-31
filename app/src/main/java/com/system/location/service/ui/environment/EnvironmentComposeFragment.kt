@@ -237,7 +237,7 @@ open class EnvironmentComposeFragment : Fragment() {
                         ::replayEnvironment, ::deleteEnvironment, ::renameEnvironment,
                         ::editEnvironmentProfile, { editEnvironmentProfile("") }, { picker = true },
                         ::importEnvironment, capture, cancel,
-                        if (replay.busy) "正在应用回放…" else replay.message, satellite)
+                        if (replay.busy) "正在应用回放…" else replay.message)
                 } else EnvironmentScreen(
                     replayModel = replayModel,
                     library = state,

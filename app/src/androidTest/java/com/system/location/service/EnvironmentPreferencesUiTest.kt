@@ -80,12 +80,9 @@ class EnvironmentPreferencesUiTest {
                 compose.scrollToText(context.getString(R.string.environment_source_value, "按位置生成")).assertIsDisplayed()
                 compose.scrollToText(context.getString(R.string.environment_list_action)).performClick()
                 compose.waitForPage(scenario, R.id.nav_environment_library)
-                compose.scrollToText("卫星采集").assertIsDisplayed()
-                compose.onNodeWithText("暂无卫星观测记录").assertDoesNotExist()
-                compose.onNodeWithText("更新卫星观测", substring = true).assertDoesNotExist()
-                compose.onNodeWithText("无需本机采集", substring = true).assertDoesNotExist()
+                compose.onNodeWithText(context.getString(R.string.environment_capture_action)).assertIsDisplayed()
                 compose.scrollToText(name).assertIsDisplayed()
-                compose.waitUntil(5_000) { compose.onAllNodesWithText(name).fetchSemanticsNodes().isNotEmpty() }
+                compose.onNodeWithText("卫星采集").assertDoesNotExist()
                 compose.onNodeWithText(name).performClick()
                 compose.onNodeWithText("设置为回放环境").performClick()
                 compose.waitUntil(5_000) { context.environmentSourceMode == "REPLAY" }

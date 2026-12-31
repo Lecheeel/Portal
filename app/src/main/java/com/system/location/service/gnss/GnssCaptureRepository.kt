@@ -21,7 +21,7 @@ class GnssCaptureRepository(context: Context) {
         if (!quality.eligible) {
             // Keep receiver evidence for diagnosis without replacing the last playback source.
             rejected.save(capture)
-            error("采集未达到回放条件：${quality.issues.joinToString("；")}。保留上次画像；本次记录仅保存为本地诊断")
+            error("采集未达到回放条件：${quality.issues.joinToString("；")}")
         }
         store.saveForPlayback(capture, now)
     }

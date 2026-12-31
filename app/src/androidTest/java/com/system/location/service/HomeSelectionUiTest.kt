@@ -108,6 +108,20 @@ class HomeSelectionUiTest {
         }
     }
 
+    @Test fun favoriteUsesSelectedNameAndAddressAndDiscardsCancelledEdits() = withSavedTargets { location, _ ->
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            selectSavedTarget("地点", location.name)
+            scenario.recreate()
+            assertSelectionWithoutStart(location.name)
+            repeat(2) {
+                compose.onNodeWithContentDescription("保存位置").performClick()
+                compose.onNode(hasSetTextAction() and hasText(location.name)).performTextReplacement("改名")
+                compose.onNode(hasSetTextAction() and hasText(location.address)).assertIsDisplayed()
+                compose.onNodeWithText("取消").performClick()
+            }
+        }
+    }
+
     @Test fun savedRouteThenLocationRequireExplicitStartAndKeepTheirScenarioType() = withSavedTargets { location, route ->
         withMockRuntime {
             ActivityScenario.launch(MainActivity::class.java).use { scenario ->

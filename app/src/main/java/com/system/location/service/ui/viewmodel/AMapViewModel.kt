@@ -23,6 +23,7 @@ class AMapViewModel: ViewModel() {
     }
 
     var markName: String? = null
+    var markAddress: String = ""
 
     /**
      * Marked location

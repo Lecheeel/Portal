@@ -81,6 +81,7 @@ class EnvironmentPreferencesUiTest {
                 compose.scrollToText(context.getString(R.string.environment_list_action)).performClick()
                 compose.waitForPage(scenario, R.id.nav_environment_library)
                 compose.scrollToText("卫星采集").assertIsDisplayed()
+                compose.onNodeWithText("暂无卫星观测记录").assertDoesNotExist()
                 compose.onNodeWithText("更新卫星观测", substring = true).assertDoesNotExist()
                 compose.onNodeWithText("无需本机采集", substring = true).assertDoesNotExist()
                 compose.scrollToText(name).assertIsDisplayed()

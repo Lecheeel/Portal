@@ -48,7 +48,8 @@ class PortalFlowsUiTest {
                     }
                 }
             }
-            compose.onNode(hasText("主基站") and hasText("ID 101")).assertIsDisplayed()
+            compose.onNodeWithText("已应用（4 个）").assertIsDisplayed().assertHasNoClickAction()
+            compose.onNode(hasText("主基站") and hasText("ID 101")).assertIsDisplayed().assertHasNoClickAction()
             compose.onNodeWithText("ID 104").assertDoesNotExist()
             compose.onNodeWithText("查看全部 4 个基站").performClick()
             compose.onNode(hasText("邻区") and hasText("ID 104")).assertIsDisplayed()
@@ -64,7 +65,8 @@ class PortalFlowsUiTest {
             compose.onNodeWithText("模拟配置").assertDoesNotExist()
             compose.onNodeWithText("蓝点表示已配置").assertDoesNotExist()
             compose.onNodeWithText("等待位置样本").assertIsDisplayed()
-            compose.scrollToText("无线环境").assertIsDisplayed()
+            compose.scrollToText("步频").assertIsDisplayed().assertHasNoClickAction()
+            compose.scrollToText("无线环境").assertIsDisplayed().assertHasNoClickAction()
             captureUi("dashboard-full")
             compose.scrollToText("附近基站").assertIsDisplayed()
             compose.onNodeWithText("模拟目标天空").assertDoesNotExist()

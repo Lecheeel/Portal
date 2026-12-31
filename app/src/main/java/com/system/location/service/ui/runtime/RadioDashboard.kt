@@ -87,11 +87,11 @@ internal fun RadioDashboard() {
 private fun MetricPair(icon: Int, label: String, value: String, modifier: Modifier = Modifier) {
     Row(modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        Icon(painterResource(icon), null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
+        Icon(painterResource(icon), null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(label, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
         Text(value, Modifier.weight(1.4f), textAlign = androidx.compose.ui.text.style.TextAlign.End,
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.primary)
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -100,14 +100,14 @@ internal fun NearbyStations(state: NearbyCellsController.UiState) {
     val stations = state.applied?.cells.orEmpty()
     val status = when {
         state.mode == NearbyCellsController.Mode.DISABLED -> "未启用"
-        stations.isNotEmpty() -> "已应用 · ${stations.size} 个"
+        stations.isNotEmpty() -> "已应用（${stations.size} 个）"
         state.delivery == NearbyCellsController.Delivery.CELL_MODE_DISABLED -> "制式不支持"
         state.delivery == NearbyCellsController.Delivery.FAILED -> "应用失败"
         state.delivery == NearbyCellsController.Delivery.WAITING -> "等待确认"
         state.loading -> "查询中…"
         state.target == null -> "等待目标位置"
         state.choices.isEmpty() -> if (state.issue == null) "未找到基站" else "查询失败"
-        else -> "候选 · ${state.choices.size} 个"
+        else -> "候选（${state.choices.size} 个）"
     }
     MetricPair(R.drawable.rocker_cell_tower, "附近基站", status)
     val serving = stations.firstOrNull() ?: return
@@ -119,7 +119,7 @@ internal fun NearbyStations(state: NearbyCellsController.UiState) {
     stations.take(if (expanded) stations.size else 3).forEach { tower ->
         Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(if (tower.registered) "主基站" else "邻区", Modifier.weight(1f),
-                color = if (tower.registered) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                color = if (tower.registered) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.labelMedium)
             Text("ID ${tower.cellId}", Modifier.weight(2f), style = MaterialTheme.typography.bodySmall)
             Text("TAC ${tower.areaCode}", Modifier.weight(1.5f), style = MaterialTheme.typography.bodySmall)
@@ -127,6 +127,8 @@ internal fun NearbyStations(state: NearbyCellsController.UiState) {
     }
     if (stations.size > 3) TextButton(onClick = { expanded = !expanded }) {
         Text(if (expanded) "收起" else "查看全部 ${stations.size} 个基站")
+        Icon(painterResource(if (expanded) R.drawable.baseline_keyboard_arrow_up_24
+            else R.drawable.baseline_keyboard_arrow_down_24), null, Modifier.size(20.dp))
     }
 }
 

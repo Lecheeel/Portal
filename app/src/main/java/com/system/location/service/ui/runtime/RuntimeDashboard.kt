@@ -88,9 +88,8 @@ internal fun MotionDashboard(state: RuntimeState, onPauseResume: () -> Unit, onS
                 else -> Signal.WAITING
             })
             Text(state.displayLabel(), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-            Text(state.backend.displayLabel(), Modifier.background(colors.primaryContainer, CircleShape)
-                .padding(horizontal = 12.dp, vertical = 3.dp), color = colors.onPrimaryContainer,
-                style = MaterialTheme.typography.labelLarge)
+            Text(state.backend.displayLabel(), color = colors.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium)
         }
         state.scenarioName?.let {
             Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall)
@@ -117,7 +116,7 @@ internal fun MotionDashboard(state: RuntimeState, onPauseResume: () -> Unit, onS
         }
         Row(Modifier.fillMaxWidth().padding(vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Icon(painterResource(R.drawable.ic_home_coordinates), "模拟位置", Modifier.size(18.dp), tint = colors.primary)
+            Icon(painterResource(R.drawable.ic_home_coordinates), "模拟位置", Modifier.size(18.dp), tint = colors.onSurfaceVariant)
             Text(sample?.coordinates() ?: "等待位置样本", style = MaterialTheme.typography.bodyMedium)
         }
         if (state.routeId != null && state.isActive) {

@@ -27,7 +27,7 @@ internal fun GnssSkyPreviewCard(model: GnssSkyPreviewViewModel) {
     val frame = state.frame ?: return
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         HorizontalDivider()
-        Text("卫星分布 · 预测", style = MaterialTheme.typography.titleSmall)
+        Text("卫星分布（预测）", style = MaterialTheme.typography.titleSmall)
         SkyPlot(frame)
         Text(frame.satellites.groupingBy { it.constellation }.eachCount().entries
             .joinToString("    ") { "${it.key} ${it.value}" }.ifEmpty { "当前无可见卫星" },
@@ -64,8 +64,8 @@ private fun SkyPlot(frame: ReceiverGnssFrame) {
         val summary: @Composable () -> Unit = {
             Column {
                 Text("可见 ${points.size}  ·  跟踪 ${frame.trackedSatelliteCount ?: "未知"}", style = MaterialTheme.typography.titleSmall)
-                Text("● 在用 $used", color = colors.primary, style = MaterialTheme.typography.bodyMedium)
-                Text("○ 未参与定位 ${points.size - used}", style = MaterialTheme.typography.bodySmall)
+                Text("● 在用 $used", color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                Text("○ 未参与定位 ${points.size - used}", color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
                 frame.geometry.dop?.let { Text("HDOP %.2f".format(it.hdop), style = MaterialTheme.typography.labelMedium) }
             }
         }

@@ -29,6 +29,7 @@ class SettingsNavigationUiTest {
                 Triple("卫星与 GNSS", "最少卫星数", R.id.nav_settings_gnss),
                 Triple("系统与环境模拟", "SIM 就绪", R.id.nav_settings_system),
                 Triple("高级与实验", "启动突发", R.id.nav_settings_advanced),
+                Triple("主题", "配色方案", R.id.nav_settings_theme),
                 Triple("后台与隐私", "后台运行", R.id.nav_settings_privacy),
                 Triple("关于与更新", "检查更新", R.id.nav_settings_updates),
             )

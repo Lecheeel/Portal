@@ -15,6 +15,7 @@ import com.system.location.service.designsystem.components.PortalSectionTitle
 import com.system.location.service.designsystem.components.PortalIconBadge
 
 internal enum class SettingsCategory(val title: String, val summary: String, val destination: Int, val icon: Int) {
+    THEME("主题", "外观、动态取色与自定义配色", R.id.nav_settings_theme, R.drawable.ic_portal_palette),
     LOCATION("地图与定位", "地图服务、海拔、精度与上报间隔", R.id.nav_settings_location, R.drawable.ic_portal_map),
     MOTION("运动与摇杆", "速度、路线平滑、结束位置与步频模拟", R.id.nav_settings_motion, R.drawable.ic_portal_motion),
     GNSS("卫星与 GNSS", "卫星生成、数量策略与接收环境", R.id.nav_settings_gnss, R.drawable.ic_portal_satellite),
@@ -38,7 +39,7 @@ internal fun SettingsDirectory(
         listOf(
             "常用设置" to listOf(SettingsCategory.LOCATION, SettingsCategory.MOTION),
             "模拟能力" to listOf(SettingsCategory.GNSS, SettingsCategory.SYSTEM, SettingsCategory.ADVANCED),
-            "应用" to listOf(SettingsCategory.PRIVACY, SettingsCategory.UPDATES),
+            "应用" to listOf(SettingsCategory.THEME, SettingsCategory.PRIVACY, SettingsCategory.UPDATES),
             "维护" to listOf(SettingsCategory.TOOLS),
         ).forEach { (title, categories) ->
             PortalSettingGroup(title, categories.size) { index, rowModifier ->

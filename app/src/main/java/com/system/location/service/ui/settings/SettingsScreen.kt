@@ -153,6 +153,10 @@ internal fun SettingsScreen(
     onRestartRequired: () -> Unit,
     refresh: () -> Unit,
 ) {
+    if (category == SettingsCategory.THEME) {
+        AppearanceScreen()
+        return
+    }
     if (category == SettingsCategory.TOOLS) {
         com.system.location.service.ui.runtime.RuntimeToolsSettings(onExportDiagnostics, onOpenProbe)
         return

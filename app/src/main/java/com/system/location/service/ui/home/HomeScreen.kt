@@ -64,7 +64,8 @@ import com.system.location.service.designsystem.components.PortalCard
 import com.system.location.service.maps.PlaceSuggestion
 import com.system.location.service.maps.PortalMapView
 import com.system.location.service.runtime.ScenarioRuntime
-import com.system.location.service.ui.displayStates
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.distinctUntilChanged
 import com.system.location.service.ui.CallbackScheduler
 import com.system.location.service.ui.mock.RockerOverlay
 import com.system.location.service.ui.viewmodel.MockServiceViewModel
@@ -123,7 +124,6 @@ internal fun HomeScreen(
     onBrowse: () -> Unit,
     createMap: (Context) -> View,
     onMenu: () -> Unit,
-    onOverview: () -> Unit,
     onTarget: (Pair<Double, Double>, String?) -> Unit,
     onSearch: (String, (List<PlaceSuggestion>) -> Unit) -> Unit,
     onSaveLocation: (String, String, Double, Double) -> Unit,
@@ -135,9 +135,9 @@ internal fun HomeScreen(
     onMapType: () -> Boolean,
 ) {
     val context = LocalContext.current
-    val runtimeState by remember(mockModel) { mockModel.runtimeState.displayStates() }
-        .collectAsStateWithLifecycle(initialValue = remember(mockModel) { mockModel.runtimeState.value })
-    val runtime = remember(runtimeState) { HomeRuntimeUi.from(runtimeState) }
+    val runtime by remember(mockModel) {
+        mockModel.runtimeState.map { HomeRuntimeUi(it.phase) }.distinctUntilChanged()
+    }.collectAsStateWithLifecycle(initialValue = remember(mockModel) { HomeRuntimeUi(mockModel.runtimeState.value.phase) })
     val location by locationFlow.collectAsStateWithLifecycle()
     val target by targetFlow.collectAsStateWithLifecycle(initialValue = HomeTarget())
     val library by libraryFlow.collectAsStateWithLifecycle()
@@ -376,15 +376,6 @@ internal fun HomeScreen(
                     }
                 }
                 target.message?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
-                if (runtime.isActive) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        val speed = runtimeState.sample?.let { "%.1f km/h".format(it.speed * 3.6) }
-                        val progress = runtimeState.routeId?.let { "路线 %.0f%%".format(runtimeState.progress * 100) }
-                        Text(listOfNotNull(speed, progress).joinToString(" · "), modifier = Modifier.weight(1f),
-                            style = MaterialTheme.typography.bodySmall)
-                        TextButton(onClick = onOverview) { Text("概览") }
-                    }
-                }
                 Spacer(Modifier.height(8.dp))
                 HomeRuntimeControls(
                     runtime = runtime,

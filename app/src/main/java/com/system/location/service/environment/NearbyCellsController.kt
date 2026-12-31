@@ -46,6 +46,7 @@ internal object NearbyCellsController {
         val issue: NearbyLookupIssue? = null,
         val lookupKeySource: OpenCellIdKeySource? = null,
         val delivery: Delivery = Delivery.PREVIEW,
+        val applied: NearbyCellSnapshot? = null,
     )
 
     private data class Target(val point: Wgs84, val session: Session? = null) {
@@ -146,8 +147,12 @@ internal object NearbyCellsController {
                         delivery = Delivery.PREVIEW
                     }
                 }
-                mutableState.value = baseState.copy(delivery =
-                    if (supportedCellMode) delivery else Delivery.CELL_MODE_DISABLED)
+                mutableState.value = baseState.copy(
+                    delivery = if (supportedCellMode) delivery else Delivery.CELL_MODE_DISABLED,
+                    applied = lastPublished?.takeIf {
+                        supportedCellMode && delivery == Delivery.APPLIED && it.session == session
+                    }?.snapshot,
+                )
             }
         }
     }

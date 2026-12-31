@@ -112,4 +112,3 @@ internal fun OverviewCards() {
 
 private data class RadioCounts(val cells: Int, val wifi: Int, val ble: Int)
 private data class Tile(val icon: Int, val name: String, val value: String, val signal: Signal)
-

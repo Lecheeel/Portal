@@ -16,10 +16,10 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.system.location.service.R
+import com.system.location.service.core.backend.BackendType
 import com.system.location.service.core.location.LocationSample
 import com.system.location.service.core.runtime.RuntimePhase
 import com.system.location.service.core.runtime.RuntimeState
@@ -29,34 +29,41 @@ import com.system.location.service.ui.displayLabel
 internal enum class Signal { ACTIVE, WAITING, FAILED, IDLE, CONFIGURED }
 
 @Composable
-internal fun RuntimeDeviceIndicators(backend: com.system.location.service.core.backend.BackendType, env: RuntimeEnvironment) {
+internal fun RuntimeDeviceIndicators(backend: BackendType, env: RuntimeEnvironment) {
     val checks = buildList {
-        if (backend == com.system.location.service.core.backend.BackendType.MOCK_PROVIDER) {
-            add(Triple(R.drawable.ic_portal_location, "模拟位置应用", env.mockAllowed))
+        if (backend == BackendType.MOCK_PROVIDER) {
+            add("模拟应用" to env.mockAllowed)
         } else {
-            add(Triple(R.drawable.baseline_lock_open_24, "Root", env.rootPresent))
-            add(Triple(R.drawable.ic_portal_experiment, "Xposed 系统模块", env.moduleConnected))
+            add("Root 环境" to env.rootPresent)
+            add("Xposed" to env.moduleConnected)
         }
-        add(Triple(R.drawable.ic_portal_location, "精确位置权限", env.preciseLocation))
-        add(Triple(R.drawable.ic_home_locate, "系统定位", env.locationEnabled))
+        add("精确权限" to env.preciseLocation)
+        add("系统定位" to env.locationEnabled)
     }
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        checks.forEach { (icon, name, ready) ->
-            val signal = if (ready) Signal.ACTIVE else Signal.FAILED
-            val tint = if (ready) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
-            Box(Modifier.size(40.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape)
-                .semantics(mergeDescendants = true) {
-                    contentDescription = "$name：${if (ready) "正常" else "需要处理"}"
-                }, contentAlignment = Alignment.Center) {
-                Icon(painterResource(icon), null, Modifier.size(21.dp), tint = tint)
-                StatusDot(signal, Modifier.align(Alignment.BottomEnd).padding(end = 4.dp, bottom = 4.dp))
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val columns = (maxWidth / (76.dp * LocalDensity.current.fontScale)).toInt().coerceIn(1, checks.size)
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            checks.chunked(columns).forEach { row ->
+                Row(Modifier.fillMaxWidth()) {
+                    row.forEach { (label, ready) ->
+                        Column(Modifier.weight(1f).semantics(mergeDescendants = true) {},
+                            horizontalAlignment = Alignment.CenterHorizontally) {
+                            val tint = if (ready) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
+                            Icon(painterResource(if (ready) R.drawable.ic_runtime_check else R.drawable.baseline_close_24),
+                                if (ready) "正常" else "需要处理", Modifier.size(24.dp)
+                                    .background(tint.copy(alpha = .12f), CircleShape).padding(3.dp), tint = tint)
+                            Text(label, style = MaterialTheme.typography.labelMedium)
+                        }
+                    }
+                    if (row.size < columns) Spacer(Modifier.weight((columns - row.size).toFloat()))
+                }
             }
         }
     }
 }
 
 @Composable
-internal fun StatusDot(signal: Signal, modifier: Modifier = Modifier) {
+internal fun StatusDot(signal: Signal) {
     val colors = MaterialTheme.colorScheme
     val dark = colors.surface.luminance() < .5f
     val tint = when (signal) {
@@ -66,7 +73,7 @@ internal fun StatusDot(signal: Signal, modifier: Modifier = Modifier) {
         Signal.IDLE -> colors.outline
         Signal.CONFIGURED -> if (dark) Color(0xFF89C5FF) else Color(0xFF165FA7)
     }
-    Box(modifier.size(8.dp).background(tint, CircleShape))
+    Box(Modifier.size(8.dp).background(tint, CircleShape))
 }
 
 @Composable

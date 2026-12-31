@@ -63,8 +63,8 @@ class HomeSelectionUiTest {
                     compose.onAllNodes(hasText("正在模拟") and hasAnyAncestor(hasTestTag("dashboard-motion")))
                         .fetchSemanticsNodes().isNotEmpty() && ScenarioRuntime.state.value.progress > 0
                 }
-                compose.waitUntil(10_000) { compose.onAllNodesWithTag("dashboard-sky").fetchSemanticsNodes().isNotEmpty() }
-                compose.onNodeWithTag("dashboard-sky").assertIsDisplayed()
+                compose.onNodeWithTag("dashboard-sky").assertDoesNotExist()
+                compose.onNodeWithText("模拟配置").assertDoesNotExist()
                 captureUi("dashboard-running")
                 compose.onNodeWithText("停止").performClick()
                 compose.waitUntil(10_000) { ScenarioRuntime.state.value.phase == RuntimePhase.STOPPED }

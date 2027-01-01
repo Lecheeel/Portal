@@ -57,10 +57,8 @@ internal fun ComposeTestRule.waitForPage(scenario: ActivityScenario<MainActivity
                 val page = host?.childFragmentManager?.primaryNavigationFragment
                 if (page != null) {
                     val model = androidx.lifecycle.ViewModelProvider(page)[com.system.location.service.ui.viewmodel.LibraryViewModel::class.java]
-                    ready = !model.state.value.busy && model.state.value.items.size == when (model.state.value.kind) {
-                        com.system.location.service.ui.viewmodel.LibraryKind.ROUTES -> com.system.location.service.data.repository.LibraryRepositories.routes.list().size
-                        com.system.location.service.ui.viewmodel.LibraryKind.SCENARIOS -> com.system.location.service.data.repository.LibraryRepositories.scenarios.list().size
-                        com.system.location.service.ui.viewmodel.LibraryKind.LOCATIONS -> com.system.location.service.data.repository.LibraryRepositories.locations.list().size
+                    ready = !model.state.value.busy && model.state.value.items.size == with(com.system.location.service.data.repository.LibraryRepositories) {
+                        routes.list().size + scenarios.list().size + locations.list().size
                     }
                 }
             }
@@ -70,9 +68,14 @@ internal fun ComposeTestRule.waitForPage(scenario: ActivityScenario<MainActivity
     }
 }
 
+// An inactive AndroidFragment tab can retain a zero-sized Compose root during transitions.
+internal fun visibleLazyList() = hasScrollToNodeAction() and SemanticsMatcher("has visible bounds") {
+    it.boundsInRoot.width > 0f && it.boundsInRoot.height > 0f
+}
+
 /** Search the LazyColumn, including items that have not been composed yet. */
 internal fun ComposeTestRule.scrollTo(matcher: SemanticsMatcher): SemanticsNodeInteraction {
-    val scrollable = hasScrollToNodeAction()
+    val scrollable = visibleLazyList()
     waitUntil(5_000) {
         runCatching { onAllNodes(scrollable).fetchSemanticsNodes().isNotEmpty() }.getOrDefault(false)
     }

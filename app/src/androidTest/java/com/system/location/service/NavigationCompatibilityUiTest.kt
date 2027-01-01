@@ -17,13 +17,12 @@ import org.junit.runner.RunWith
 class NavigationCompatibilityUiTest {
     @get:Rule val compose = createEmptyComposeRule()
 
-    @Test fun drawerNamesEnvironmentAndSatelliteSection() {
+    @Test fun drawerShowsCoreDestinations() {
         acceptSelectedMapForUiTest()
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             scenario.onActivity { activity ->
-                val sectionTitles = com.system.location.service.ui.navigation.portalDestinations.map { it.section }
-                assertTrue(sectionTitles.contains("环境/卫星"))
-                assertFalse(sectionTitles.contains("模拟"))
+                assertEquals(listOf("地图", "概览", "资料库", "路由规则", "设置"),
+                    com.system.location.service.ui.navigation.portalDestinations.map { it.label })
             }
         }
     }
@@ -69,7 +68,7 @@ class NavigationCompatibilityUiTest {
         grantUiPermissions()
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val cases = listOf(
-            Triple(R.id.nav_gnss_mock, "星图信息", R.id.nav_mock),
+            Triple(R.id.nav_gnss_mock, "星图信息", R.id.nav_settings),
             Triple(R.id.nav_settings_system, "SIM 就绪", R.id.nav_settings),
             Triple(R.id.nav_route_edit, "保存路线", R.id.nav_route_gallery),
         )
@@ -109,10 +108,10 @@ class NavigationCompatibilityUiTest {
                 compose.waitForIdle()
                 scenario.onActivity {
                     assertEquals(destination, it.findNavController(R.id.nav_host_fragment_content_main).currentDestination?.id)
-                    assertTrue("Settings child must keep its section selected", (it.selectedDrawerId == R.id.nav_settings))
+                    assertEquals(R.id.nav_settings_apps, it.selectedDrawerId)
                     it.onSupportNavigateUp()
                 }
-                compose.scrollToText("分应用路由（实验）").assertIsDisplayed()
+                compose.scrollToText("全局排除").assertIsDisplayed()
             }
         }
     }

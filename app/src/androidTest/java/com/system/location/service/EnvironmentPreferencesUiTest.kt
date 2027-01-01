@@ -18,6 +18,7 @@ import java.util.UUID
 @RunWith(AndroidJUnit4::class)
 class EnvironmentPreferencesUiTest {
     @get:Rule val compose = createEmptyComposeRule()
+    @get:Rule val full = FullModeFixture()
 
     @Test fun readableSourceChoicesKeepStoredKeysAndSelectionAcrossRecreation() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
@@ -79,7 +80,9 @@ class EnvironmentPreferencesUiTest {
                 compose.scrollToText(context.getString(R.string.environment_source_value, "按位置生成")).assertIsDisplayed()
                 compose.scrollToText(context.getString(R.string.environment_list_action)).performClick()
                 compose.waitForPage(scenario, R.id.nav_environment_library)
-                compose.waitUntil(5_000) { compose.onAllNodesWithText(name).fetchSemanticsNodes().isNotEmpty() }
+                compose.onNodeWithText(context.getString(R.string.environment_capture_action)).assertIsDisplayed()
+                compose.scrollToText(name).assertIsDisplayed()
+                compose.onNodeWithText("卫星采集").assertDoesNotExist()
                 compose.onNodeWithText(name).performClick()
                 compose.onNodeWithText("设置为回放环境").performClick()
                 compose.waitUntil(5_000) { context.environmentSourceMode == "REPLAY" }

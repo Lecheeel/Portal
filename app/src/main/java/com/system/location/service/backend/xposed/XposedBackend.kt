@@ -34,7 +34,7 @@ class XposedBackend(private val context: Context, private val manageNativeSteps:
     override val type = BackendType.XPOSED
     override suspend fun diagnose(): List<BackendDiagnostic> {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
-            return listOf(BackendDiagnostic("XPOSED_API", "UNAVAILABLE", "Xposed 模式要求 Android 12 或更新版本", "请选择标准无 Root 模式"))
+            return listOf(BackendDiagnostic("XPOSED_API", "UNAVAILABLE", "System 模式要求 Android 12 或更新版本", "请选择 APP 模式"))
         }
         if (!MockServiceHelper.isServiceInit()) MockServiceHelper.tryInitService(manager)
         val status = MockServiceHelper.runtimeStatus(manager)
@@ -126,7 +126,7 @@ class XposedBackend(private val context: Context, private val manageNativeSteps:
     override suspend fun prepare(): BackendResult {
         startNativeSteps = false
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
-            return BackendResult.Failure("XPOSED_API", "Xposed 模式要求 Android 12 或更新版本", "请选择标准无 Root 模式")
+            return BackendResult.Failure("XPOSED_API", "System 模式要求 Android 12 或更新版本", "请选择 APP 模式")
         }
         MockServiceHelper.tryInitService(manager)
         connected = MockServiceHelper.isServiceInit()

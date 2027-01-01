@@ -6,6 +6,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.getValue
@@ -15,7 +16,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.viewModels
+import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
@@ -24,6 +25,9 @@ import com.system.location.service.R
 import com.system.location.service.core.routing.RoutingConfig
 import com.system.location.service.core.routing.withDeniedPackages
 import com.system.location.service.core.routing.withPointAssignments
+import com.system.location.service.core.routing.withPolicies
+import com.system.location.service.core.routing.RouteContent
+import com.system.location.service.core.routing.AppListPolicy
 import com.system.location.service.core.runtime.RouteEndPosition
 import com.system.location.service.designsystem.theme.PortalTheme
 import com.system.location.service.ext.accuracy
@@ -56,9 +60,22 @@ import kotlinx.serialization.json.Json
 
 /** Settings presentation; preference writes continue through the existing configuration API. */
 class SettingsComposeFragment : Fragment() {
-    private val captureModel by viewModels<GnssCaptureViewModel>()
+    private val captureModel by activityViewModels<GnssCaptureViewModel>()
     private val revision = MutableStateFlow(0)
     private var updateRequest = 0L
+    private val exportDiagnostics = registerForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
+        val appContext = context?.applicationContext
+        if (uri != null && appContext != null) lifecycleScope.launch {
+            runCatching {
+                val report = ScenarioRuntime.diagnosticReport()
+                withContext(Dispatchers.IO) {
+                    appContext.contentResolver.openOutputStream(uri, "wt")?.bufferedWriter()?.use { it.write(report) }
+                        ?: error("无法写入日志")
+                }
+                Toast.makeText(appContext, "诊断日志已导出", Toast.LENGTH_SHORT).show()
+            }.onFailure { Toast.makeText(appContext, it.message ?: "日志导出失败", Toast.LENGTH_LONG).show() }
+        }
+    }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         parentFragmentManager.setFragmentResultListener(AppSelectionFragment.RESULT, this) { _, result ->
@@ -73,13 +90,20 @@ class SettingsComposeFragment : Fragment() {
                     if (selected.size > 128) { showToast("最多选择 128 个应用"); return@setFragmentResultListener }
                     context.batteryTargetPackages = selected
                 }
-                "excluded", "point" -> {
+                "policy", "excluded", "point" -> {
                     val existing = runCatching {
                         readRoutingSettings(context.routingJson)
                     }.getOrElse { showToast("原有应用规则无法读取，未覆盖配置"); return@setFragmentResultListener }
-                    val next = if (result.getString("purpose") == "excluded") existing.withDeniedPackages(selected)
-                    else existing.withPointAssignments(
-                        com.system.location.service.core.geo.Wgs84(result.getDouble("latitude"), result.getDouble("longitude")), selected)
+                    val next = runCatching {
+                        when (result.getString("purpose")) {
+                            "policy" -> existing.withPolicies(
+                                result.getStringArrayList("contents").orEmpty().map(RouteContent::valueOf).toSet(),
+                                if (selected.isEmpty()) null else AppListPolicy(result.getBoolean("allowOnly"), selected))
+                            "excluded" -> existing.withDeniedPackages(selected)
+                            else -> existing.withPointAssignments(
+                                com.system.location.service.core.geo.Wgs84(result.getDouble("latitude"), result.getDouble("longitude")), selected)
+                        }
+                    }.getOrElse { showToast("规则无效或超过应用数量限制，未修改配置"); return@setFragmentResultListener }
                     context.routingJson = Json.encodeToString(RoutingConfig.serializer(), next)
                 }
                 else -> return@setFragmentResultListener
@@ -98,8 +122,21 @@ class SettingsComposeFragment : Fragment() {
         setPortalPageContent(this@SettingsComposeFragment) {
             val revisionState = revision.collectAsStateWithLifecycle()
             var numberSetting by rememberSaveable { mutableStateOf<NumberSetting?>(null) }
+            var choosingMode by rememberSaveable { mutableStateOf(false) }
             PortalTheme {
+                if (choosingMode) {
+                    com.system.location.service.ui.startup.StartupModeSetup(
+                        activity = requireActivity(), current = ScenarioRuntime.state.collectAsStateWithLifecycle().value.backend,
+                        onBack = { choosingMode = false },
+                        onComplete = { mode ->
+                            ScenarioRuntime.saveMode(mode).also { if (it) choosingMode = false }
+                        },
+                    )
+                    return@PortalTheme
+                }
                 SettingsScreen(
+                    onOpenTools = { findNavController().navigate(it) },
+                    onMode = { choosingMode = true },
                     category = arguments?.getString("category")?.let(SettingsCategory::valueOf),
                     onCategory = { findNavController().navigate(it.destination) },
                     captureModel = captureModel,
@@ -125,6 +162,12 @@ class SettingsComposeFragment : Fragment() {
                     onRequestSensorScope = ::requestSensorScope,
                     onRouteEndPosition = ::showRouteEndPosition,
                     onAppRouting = ::showAppRouting,
+                    onPolicy = { contents, allow, packages ->
+                        openAppSelection("policy", if (allow) "白名单" else "黑名单", packages, Bundle().apply {
+                            putStringArrayList("contents", ArrayList(contents.map { it.name }))
+                            putBoolean("allowOnly", allow)
+                        })
+                    },
                     onSensorTargets = {
                         val context = requireContext()
                         openAppSelection("sensors", "传感器目标应用", context.sensorTargetPackages)
@@ -139,6 +182,10 @@ class SettingsComposeFragment : Fragment() {
                     onCrashReporting = { enabled -> setCrashReporting(enabled) },
                     onUpdateChannel = ::showUpdateChannel,
                     onCheckUpdate = ::checkForUpdate,
+                    onExportDiagnostics = { exportDiagnostics.launch("location-diagnostics.txt") },
+                    onOpenProbe = {
+                        startActivity(Intent(requireContext(), com.system.location.service.ui.diagnostics.LocationProbeActivity::class.java))
+                    },
                     onConfigChanged = ::applyConfigNowWithToast,
                     onRestartRequired = { showToast("已保存，停止后重新启动场景生效") },
                     refresh = ::refresh,

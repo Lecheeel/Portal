@@ -109,6 +109,7 @@ class AppSelectionFragment : Fragment() {
                             }
                         }
                         val limit = when (arguments.getString("purpose")) {
+                            "policy", "excluded" -> com.system.location.service.core.routing.RoutingConfig.MAX_DENIED
                             "sensors", "battery" -> 128
                             "carrier" -> com.system.location.service.core.carrier.CarrierIdentityConfig.MAX_ROUTES
                             else -> Int.MAX_VALUE

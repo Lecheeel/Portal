@@ -14,6 +14,7 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class AppSelectionUiTest {
     @get:Rule val compose = createEmptyComposeRule()
+    @get:Rule val full = FullModeFixture()
 
     @Test fun packageEditorKeepsInvalidDraftAcrossRecreationAndSavesOnlyValidPackages() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext

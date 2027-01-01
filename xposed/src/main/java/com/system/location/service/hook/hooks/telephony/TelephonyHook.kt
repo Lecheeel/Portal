@@ -11,6 +11,7 @@ import android.telephony.CellInfoCdma
 import android.telephony.CellSignalStrengthCdma
 import android.telephony.NeighboringCellInfo
 import android.telephony.SignalStrength
+import com.system.location.service.core.routing.RouteContent
 import com.system.location.service.hook.runtime.Reflection
 import com.system.location.service.hook.utils.BinderUtils
 import com.system.location.service.hook.utils.FakeLoc
@@ -28,7 +29,6 @@ object TelephonyHook: BaseTelephonyHook() {
             Logger.error("Failed to init mock service in TelephonyHook")
             return
         }
-
         Reflection.findClassIfExists("com.android.phone.PhoneInterfaceManager", classLoader)?.let {
             CellInfoSynthesis.hook(it)
             CarrierCellRequestHook.install(it)
@@ -424,7 +424,7 @@ object TelephonyHook: BaseTelephonyHook() {
             }
             val uid = BinderUtils.getCallerUid()
             val route = com.system.location.service.hook.hooks.ListenerRouting
-                .decisionFor(null, uid, state.routing)
+                .decisionFor(null, uid, state.routing, RouteContent.CARRIER)
             if (!TelephonyCallerPolicy.shouldRewrite(
                     state.configuration.enabled,
                     BinderUtils.isSystemAppsCall(uid),

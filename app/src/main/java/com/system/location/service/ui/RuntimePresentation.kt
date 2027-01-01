@@ -50,7 +50,6 @@ fun RuntimeState.displayLabel(): String = when {
 }
 
 fun BackendType.displayLabel(): String = when (this) {
-    BackendType.MOCK_PROVIDER -> "无 Root"
-    BackendType.XPOSED -> "Xposed"
-    BackendType.NATIVE -> "Native + Xposed"
+    BackendType.MOCK_PROVIDER -> "APP"
+    BackendType.XPOSED, BackendType.NATIVE -> "System"
 }

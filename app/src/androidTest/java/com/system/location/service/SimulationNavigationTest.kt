@@ -42,26 +42,22 @@ class SimulationNavigationTest {
         }
     }
 
-    @Test fun cancellingNativeSelectionKeepsActualBackendAcrossRecreation() {
+    @Test fun cancellingFullSelectionKeepsActualBackendAcrossRecreation() {
         val original = ScenarioRuntime.state.value.backend
         assertFalse("Run on an idle fixture", ScenarioRuntime.state.value.isActive)
         val baseline = BackendType.MOCK_PROVIDER
         assertTrue(runBlocking { ScenarioRuntime.selectBackend(baseline).await() })
         try {
             ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-                compose.openPage(scenario, R.id.nav_runtime)
-                compose.scrollToText(BackendType.NATIVE.displayLabel()).performClick()
-                compose.scrollToText("应用模式").performClick()
-                compose.onNodeWithText("实验性模式风险须知").assertIsDisplayed()
+                compose.openPage(scenario, R.id.nav_settings)
+                compose.scrollToText("选择运行模式").performClick()
+                compose.onNodeWithTag("setup-mode-SYSTEM").performScrollTo().performClick()
                 assertEquals(baseline, ScenarioRuntime.state.value.backend)
                 scenario.recreate()
-                compose.onNodeWithText("实验性模式风险须知").assertIsDisplayed()
+                compose.onNodeWithTag("setup-mode-SYSTEM").assertIsSelected()
+                scenario.onActivity { it.systemBackForUiTest() }
+                compose.onNodeWithTag("startup-mode-setup").assertDoesNotExist()
                 assertEquals(baseline, ScenarioRuntime.state.value.backend)
-                compose.onNodeWithText("取消").performClick()
-                compose.onNodeWithText("实验性模式风险须知").assertDoesNotExist()
-                assertEquals(baseline, ScenarioRuntime.state.value.backend)
-                compose.scrollTo(hasText(baseline.displayLabel()) and hasClickAction()).assertIsSelected()
-                compose.onNode(hasText(BackendType.NATIVE.displayLabel()) and hasClickAction()).assertIsNotSelected()
             }
         } finally { assertTrue(runBlocking { ScenarioRuntime.selectBackend(original).await() }) }
     }

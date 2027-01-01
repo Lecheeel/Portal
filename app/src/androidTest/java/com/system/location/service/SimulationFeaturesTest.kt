@@ -51,9 +51,8 @@ class SimulationFeaturesTest {
                 compose.onNodeWithText(context.getString(R.string.background_guidance)).assertIsDisplayed()
                 captureUi("background-guidance")
                 compose.onNodeWithText(context.getString(android.R.string.cancel)).performClick()
-                compose.openPage(scenario, R.id.nav_runtime)
-                compose.scrollToText("运行日志").performClick()
-                compose.scrollToText("导出完整诊断日志").assertIsDisplayed()
+                compose.openPage(scenario, R.id.nav_settings_tools)
+                compose.onNodeWithText("导出完整诊断").assertIsDisplayed()
                 val report = runBlocking { ScenarioRuntime.diagnosticReport() }
                 assertTrue(report.contains(BuildConfig.VERSION_NAME))
                 assertTrue(report.contains("Android"))

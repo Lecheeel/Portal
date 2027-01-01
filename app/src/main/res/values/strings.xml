@@ -9,7 +9,7 @@
     <string name="action_search">搜索</string>
     <string name="action_info">信息</string>
 
-    <string name="menu_home">首页地图</string>
+    <string name="menu_home">地图</string>
     <string name="menu_mock">位置模拟</string>
     <string name="menu_route_mock">资料库</string>
     <string name="menu_gnss_mock">卫星模拟</string>

@@ -34,19 +34,19 @@ internal fun EnvironmentCreationActions(
                     tint = MaterialTheme.colorScheme.onPrimaryContainer)
             }
             Column {
-                Text("创建环境", style = MaterialTheme.typography.titleLarge)
-                Text("Wi-Fi · 蓝牙信标 · 蜂窝小区", style = MaterialTheme.typography.bodySmall,
+                Text("采集环境", style = MaterialTheme.typography.titleLarge)
+                Text("基站 · Wi-Fi · 蓝牙 · 信标 · 卫星", style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         Spacer(Modifier.height(8.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onCreate, enabled = !capture.busy, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text("手动新建") }
-            OutlinedButton(onCapture, enabled = !capture.busy, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
-                Text(if (capture.busy) "正在采集" else "采集当前环境")
-            }
+        Button(onCapture, enabled = !capture.busy, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+            Text(if (capture.busy) "正在采集" else "采集当前环境")
         }
-        TextButton(onImport, enabled = !capture.busy) { Text("导入环境 JSON") }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TextButton(onCreate, enabled = !capture.busy) { Text("手动新建") }
+            TextButton(onImport, enabled = !capture.busy) { Text("导入环境 JSON") }
+        }
         AnimatedVisibility(capture.message != null) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (capture.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -55,7 +55,7 @@ internal fun EnvironmentCreationActions(
                         color = if (capture.failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
                     if (capture.busy) TextButton(onCancelCapture) { Text("取消采集") }
                 }
-                if (capture.busy) Text("首次定位和无线扫描可能需要约 30 秒，请保持定位、Wi-Fi 与蓝牙开启。",
+                if (capture.busy) Text("请保持定位及所选无线功能开启。卫星观测约需 60 秒。",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }

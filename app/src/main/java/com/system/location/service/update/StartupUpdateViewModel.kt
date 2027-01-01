@@ -2,6 +2,7 @@ package com.system.location.service.update
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.system.location.service.BuildConfig
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -14,7 +15,7 @@ class StartupUpdateViewModel : ViewModel() {
     private var checking = false
 
     fun check() {
-        if (checkedThisVisit || checking) return
+        if (BuildConfig.DEBUG || checkedThisVisit || checking) return
         val channel = UpdateChecker.currentChannel()
         requests.select(channel)
         val request = requests.begin() ?: return

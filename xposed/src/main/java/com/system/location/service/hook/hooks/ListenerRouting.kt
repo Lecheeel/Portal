@@ -7,6 +7,7 @@ import com.system.location.service.core.routing.RoutingConfig
 import com.system.location.service.core.routing.RoutingDecision
 import com.system.location.service.core.routing.RoutingMode
 import com.system.location.service.core.routing.RoutingTable
+import com.system.location.service.core.routing.RouteContent
 import com.system.location.service.hook.utils.BinderUtils
 import com.system.location.service.hook.utils.FakeLoc
 import java.util.concurrent.ConcurrentHashMap
@@ -46,17 +47,19 @@ object ListenerRouting {
     }
 
     /** Full environment routing result so explicit denial is not confused with the global route. */
-    fun decisionFor(packageName: String?, uid: Int = BinderUtils.getCallerUid()): RoutingDecision =
-        decisionFor(packageName, uid, FakeLoc.runtimeSnapshots.current().routing)
+    fun decisionFor(packageName: String?, uid: Int = BinderUtils.getCallerUid(),
+        content: RouteContent = RouteContent.LOCATION): RoutingDecision =
+        decisionFor(packageName, uid, FakeLoc.runtimeSnapshots.current().routing, content)
 
     /** Resolve against a caller-captured config so one request cannot mix routing revisions. */
-    fun decisionFor(packageName: String?, uid: Int, config: RoutingConfig?): RoutingDecision {
+    fun decisionFor(packageName: String?, uid: Int, config: RoutingConfig?,
+        content: RouteContent = RouteContent.LOCATION): RoutingDecision {
         config ?: return RoutingDecision.Global
         if (config.mode == RoutingMode.GLOBAL) return RoutingDecision.Global
         if (BinderUtils.isCoreUid(uid)) return RoutingDecision.Global
         val packages = packageName?.takeIf { it.isNotBlank() }?.let { listOf(it) }
             ?: runCatching { BinderUtils.getUidPackageNames(uid = uid)?.toList().orEmpty() }.getOrDefault(emptyList())
-        return decisionForPackages(uid, config, packages) { packageNameToCheck ->
+        return decisionForPackages(uid, config, packages, content) { packageNameToCheck ->
             runCatching { BinderUtils.isSystemPackages(packageNameToCheck) }.getOrDefault(false)
         }
     }
@@ -65,12 +68,13 @@ object ListenerRouting {
         uid: Int,
         config: RoutingConfig,
         packages: Collection<String>,
+        content: RouteContent = RouteContent.LOCATION,
         isSystemPackage: (String) -> Boolean = { false },
     ): RoutingDecision {
         if (BinderUtils.isCoreUid(uid)) return RoutingDecision.Global
         if (packages.isEmpty()) return RoutingDecision.Deny
         if (packages.any(isSystemPackage)) return RoutingDecision.Global
-        val table = runCatching { RoutingTable(config) }.getOrNull() ?: return RoutingDecision.Deny
+        val table = runCatching { RoutingTable(config, content) }.getOrNull() ?: return RoutingDecision.Deny
         return table.decision(uid, packages, false)
     }
 

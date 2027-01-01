@@ -24,7 +24,7 @@ internal data class RuntimeEnvironment(
         if (!locationEnabled) add(R.string.runtime_issue_location)
         if (mode == BackendType.MOCK_PROVIDER && !mockAllowed) add(R.string.runtime_issue_mock)
         if (mode != BackendType.MOCK_PROVIDER && !moduleConnected) add(R.string.runtime_issue_xposed)
-        if (mode == BackendType.NATIVE && !rootPresent) add(R.string.runtime_issue_root)
+        if (mode != BackendType.MOCK_PROVIDER && !rootPresent) add(R.string.runtime_issue_root)
     }
     companion object {
         fun inspect(context: Context): RuntimeEnvironment {

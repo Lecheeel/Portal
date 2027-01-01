@@ -72,6 +72,7 @@ open class HomeComposeFragment : Fragment() {
     private var libraryLoad: Job? = null
     private var libraryRequest = 0L
     private var startInFlight = false
+    private var startCells by androidx.compose.runtime.mutableStateOf<StartCells?>(null)
     private var selectionRevision = 0L
     private var restoredKind: String? = null
     private var restoredId: String? = null
@@ -110,7 +111,8 @@ open class HomeComposeFragment : Fragment() {
         restoredId = savedInstanceState?.getString("home.target.id")
         if (restoredKind == "point" && restoredId == null && savedInstanceState != null) {
             val point = Wgs84(savedInstanceState.getDouble("home.target.lat"), savedInstanceState.getDouble("home.target.lon"))
-            targetState.value = HomeTarget(HomeSelection.Point(point, savedInstanceState.getString("home.target.name")))
+            targetState.value = HomeTarget(HomeSelection.Point(point, savedInstanceState.getString("home.target.name"),
+                address = savedInstanceState.getString("home.target.address").orEmpty()))
         }
     }
 
@@ -137,10 +139,11 @@ open class HomeComposeFragment : Fragment() {
         setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
         setContent {
             PortalTheme {
+                startCells?.let { StartCellDialog(it) }
                 HomeScreen(
                     mockModel = mockModel,
                     replayModel = replayModel,
-                    onManageReplay = { findNavController().navigate(R.id.nav_mock) },
+                    onManageReplay = { findNavController().navigate(R.id.nav_environment_library) },
                     targetFlow = targetState,
                     locationFlow = locationState,
                     libraryFlow = libraryState,
@@ -183,7 +186,7 @@ open class HomeComposeFragment : Fragment() {
         map = view
         view.onCreate(null)
         if (targetState.value.selection == null && restoredKind == null) mapModel.markedLoc?.let { point ->
-            targetState.value = HomeTarget(HomeSelection.Point(Wgs84(point.first, point.second), mapModel.markName))
+            targetState.value = HomeTarget(HomeSelection.Point(Wgs84(point.first, point.second), mapModel.markName, address = mapModel.markAddress))
         }
         renderSelection(moveCamera = true)
         renderRuntimePosition()
@@ -211,18 +214,25 @@ open class HomeComposeFragment : Fragment() {
         activity.openDrawer()
     }
 
-    private fun setTarget(wgs: Pair<Double, Double>, name: String?) {
-        selectTarget(HomeSelection.Point(Wgs84(wgs.first, wgs.second), name))
+    private fun setTarget(wgs: Pair<Double, Double>, name: String?, street: String = "") {
+        val point = HomeSelection.Point(Wgs84(wgs.first, wgs.second), name, address = street)
+        selectTarget(point)
+        if (!name.isNullOrBlank() && street.isNotBlank()) return
         val revision = selectionRevision
         val map = map ?: return
-        val gcj = CoordinateTransform.toGcj02(Wgs84(wgs.first, wgs.second))
+        val gcj = CoordinateTransform.toGcj02(point.coordinate)
         viewLifecycleOwner.lifecycleScope.launch {
             val address = withContext(Dispatchers.IO) {
                 runCatching { MapServices(map.context.applicationContext, map.provider).address(gcj) }.getOrNull()
             }
             if (address != null && selectionRevision == revision) {
-                mapModel.markName = address.title.ifBlank { address.address }
-                targetState.value = targetState.value.copy(selection = HomeSelection.Point(Wgs84(wgs.first, wgs.second), mapModel.markName))
+                val resolved = point.copy(
+                    name = name?.takeIf { it.isNotBlank() } ?: address.title.ifBlank { address.address },
+                    address = street.ifBlank { address.address },
+                )
+                mapModel.markName = resolved.name
+                mapModel.markAddress = resolved.address
+                targetState.value = targetState.value.copy(selection = resolved)
             }
         }
     }
@@ -249,6 +259,7 @@ open class HomeComposeFragment : Fragment() {
         com.system.location.service.environment.NearbyCellsController.setTarget(point)
         mapModel.markedLoc = (selected as? HomeSelection.Point)?.coordinate?.let { it.latitude to it.longitude }
         mapModel.markName = (selected as? HomeSelection.Point)?.name
+        mapModel.markAddress = (selected as? HomeSelection.Point)?.address.orEmpty()
 
         if (point == null) return
         cameraPolicy.userMovedCamera()
@@ -285,7 +296,7 @@ open class HomeComposeFragment : Fragment() {
                     val selected = when (restoredKind) {
                         "route" -> loaded.routes.firstOrNull { it.route.id == restoredId }?.let(HomeSelection::Route)
                         "point" -> if (restoredId != null) loaded.locations.firstOrNull { it.id == restoredId }
-                            ?.let { HomeSelection.Point(it.coordinate, it.name, it.id) } else old
+                            ?.let { HomeSelection.Point(it.coordinate, it.name, it.id, it.address) } else old
                         else -> old?.refreshed(loaded.routes, loaded.locations)
                     }
                     val missing = selected == null && (old != null || restoredId != null)
@@ -319,7 +330,7 @@ open class HomeComposeFragment : Fragment() {
                     when (selected) {
                         is HomeSelection.Route -> LibraryRepositories.routes.get(selected.saved.route.id)?.let(HomeSelection::Route)
                         is HomeSelection.Point -> if (selected.savedId == null) selected else LibraryRepositories.locations.get(selected.savedId)
-                            ?.let { HomeSelection.Point(it.coordinate, it.name, it.id) }
+                            ?.let { HomeSelection.Point(it.coordinate, it.name, it.id, it.address) }
                     }
                 }
                 if (revision != selectionRevision) return@launch
@@ -327,6 +338,20 @@ open class HomeComposeFragment : Fragment() {
                     message = if (current == null) "已选目标已被删除，请重新选择" else null)
                 renderSelection()
                 current?.let {
+                    val suggestion = StartCells(when (it) {
+                        is HomeSelection.Point -> it.coordinate
+                        is HomeSelection.Route -> it.saved.route.points.first()
+                    })
+                    if (suggestion.needed(requireContext())) {
+                        startCells = suggestion
+                        val action = try { suggestion.answer.await() } finally { startCells = null }
+                        if (revision != selectionRevision || action == StartCells.Action.CANCEL ||
+                            !lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return@launch
+                        if (action == StartCells.Action.ENABLE && suggestion.needed(requireContext())) {
+                            com.system.location.service.environment.NearbyCellsController.chooseMode(
+                                com.system.location.service.environment.NearbyCellsController.Mode.AUTO)
+                        }
+                    }
                     val started = it.start(
                         point = { point -> mockModel.startPoint(point.coordinate.latitude to point.coordinate.longitude, point.name ?: "目标位置") },
                         route = { route -> mockModel.startRoute(route.toHistorical()) },
@@ -412,6 +437,7 @@ open class HomeComposeFragment : Fragment() {
     }
 
     override fun onStop() {
+        startCells?.answer?.complete(StartCells.Action.CANCEL)
         if (providerReceiverRegistered) {
             requireContext().unregisterReceiver(providerReceiver)
             providerReceiverRegistered = false
@@ -441,6 +467,7 @@ open class HomeComposeFragment : Fragment() {
             outState.putDouble("home.target.lat", selected.coordinate.latitude)
             outState.putDouble("home.target.lon", selected.coordinate.longitude)
             outState.putString("home.target.name", selected.name)
+            outState.putString("home.target.address", selected.address)
         }
     }
 

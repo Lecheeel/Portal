@@ -1,5 +1,6 @@
 package com.system.location.service.hook.hooks.telephony
 
+import com.system.location.service.core.routing.RouteContent
 import android.annotation.SuppressLint
 import android.os.Binder
 import android.telephony.SubscriptionInfo
@@ -31,7 +32,7 @@ internal object CarrierIdentityRuntime {
                 (android.content.pm.ApplicationInfo.FLAG_SYSTEM or android.content.pm.ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) != 0
         }.getOrDefault(false) }) return false
         return runCatching {
-            com.system.location.service.hook.hooks.ListenerRouting.decisionFor(null, uid, state.routing) !=
+            com.system.location.service.hook.hooks.ListenerRouting.decisionFor(null, uid, state.routing, RouteContent.CARRIER) !=
                 com.system.location.service.core.routing.RoutingDecision.Deny
         }.getOrDefault(true)
     }

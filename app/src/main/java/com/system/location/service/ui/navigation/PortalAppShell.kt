@@ -17,18 +17,17 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.system.location.service.R
 import com.system.location.service.runtime.ScenarioRuntime
 import com.system.location.service.ui.displayLabel
-import com.system.location.service.ui.runtime.DrawerModeControl
 import com.system.location.service.ui.runtime.MockWirelessReminderDialog
 import kotlinx.coroutines.launch
 
 internal data class PortalDestination(val id: Int, val label: String, val icon: Int, val section: String)
 
 internal val portalDestinations = listOf(
-    PortalDestination(R.id.nav_home, "首页地图", R.drawable.ic_portal_map, "定位"),
-    PortalDestination(R.id.nav_mock, "环境/卫星", R.drawable.baseline_satellite_alt_24, "环境/卫星"),
-    PortalDestination(R.id.nav_route_gallery, "资料库", R.drawable.ic_portal_route, "环境/卫星"),
-    PortalDestination(R.id.nav_runtime, "运行中心", R.drawable.ic_portal_run, "运行"),
-    PortalDestination(R.id.nav_settings, "设置", R.drawable.ic_portal_settings, "其他"),
+    PortalDestination(R.id.nav_home, "地图", R.drawable.ic_portal_map, "模拟"),
+    PortalDestination(R.id.nav_runtime, "概览", R.drawable.ic_portal_run, "模拟"),
+    PortalDestination(R.id.nav_route_gallery, "资料库", R.drawable.ic_portal_route, "模拟"),
+    PortalDestination(R.id.nav_settings_apps, "路由规则", R.drawable.ic_portal_apps, "管理"),
+    PortalDestination(R.id.nav_settings, "设置", R.drawable.ic_portal_settings, "管理"),
 )
 
 /** Compose owns the entire application chrome; only the SDK-compatible navigation host is a View. */
@@ -55,7 +54,8 @@ internal fun PortalAppShell(drawer: DrawerState, selectedSection: Int,
                 Text(runtime.displayLabel(), style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(12.dp))
-                DrawerModeControl(drawer.isOpen || drawer.isAnimationRunning)
+                Text(runtime.backend.displayLabel(), Modifier.testTag("drawer-mode"),
+                    style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                 portalDestinations.groupBy { it.section }.forEach { (section, destinations) ->
                     Spacer(Modifier.height(8.dp))
                     Text(section, Modifier.padding(horizontal = 12.dp, vertical = 4.dp).semantics { heading() },

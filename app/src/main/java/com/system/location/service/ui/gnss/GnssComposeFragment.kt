@@ -88,8 +88,6 @@ import kotlinx.coroutines.launch
 class GnssComposeFragment : Fragment() {
     private val replayModel by activityViewModels<com.system.location.service.ui.viewmodel.QuickReplayViewModel>()
     private val model by viewModels<GnssViewModel>()
-    private val captureModel by viewModels<com.system.location.service.ui.viewmodel.GnssCaptureViewModel>()
-    private val skyPreviewModel by viewModels<com.system.location.service.ui.viewmodel.GnssSkyPreviewViewModel>()
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -98,15 +96,14 @@ class GnssComposeFragment : Fragment() {
         setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
         setPortalPageContent(this@GnssComposeFragment) {
             PortalTheme {
-                GnssScreen(model, captureModel, skyPreviewModel, replayModel)
+                GnssScreen(model, replayModel)
             }
         }
     }
 }
 
 @Composable
-private fun GnssScreen(model: GnssViewModel, captureModel: com.system.location.service.ui.viewmodel.GnssCaptureViewModel,
-    skyPreviewModel: com.system.location.service.ui.viewmodel.GnssSkyPreviewViewModel,
+private fun GnssScreen(model: GnssViewModel,
     replayModel: com.system.location.service.ui.viewmodel.QuickReplayViewModel) {
     val context = LocalContext.current
     val runtime by ScenarioRuntime.state.collectAsStateWithLifecycle()
@@ -292,8 +289,6 @@ private fun GnssScreen(model: GnssViewModel, captureModel: com.system.location.s
                     Text(systems, style = MaterialTheme.typography.bodyMedium)
                 }
             }
-            item(key = "target-sky") { GnssSkyPreviewCard(skyPreviewModel) }
-            item(key = "capture") { GnssCaptureCard(captureModel, runtime.isActive) }
             item(key = "control") {
                 PortalCard(modifier = Modifier.animateContentSize()) {
                     PortalSectionTitle("GNSS 控制")
@@ -330,7 +325,7 @@ private fun GnssScreen(model: GnssViewModel, captureModel: com.system.location.s
                     PortalSwitchRow(
                         title = "允许地理围栏请求",
                         checked = control.geofence,
-                        onCheckedChange = if (control.busy) null else ({ enabled: Boolean ->
+                        onCheckedChange = if (control.busy || runtime.backend == BackendType.MOCK_PROVIDER) null else ({ enabled: Boolean ->
                             model.setPreference(GnssSetting.GEOFENCE, enabled)
                         }),
                     )
@@ -338,14 +333,14 @@ private fun GnssScreen(model: GnssViewModel, captureModel: com.system.location.s
                         title = "允许地理编码查询",
                         subtitle = "按坐标或地名查询地址，不控制 Location 定位请求",
                         checked = control.fromLocation,
-                        onCheckedChange = if (control.busy) null else ({ enabled: Boolean ->
+                        onCheckedChange = if (control.busy || runtime.backend == BackendType.MOCK_PROVIDER) null else ({ enabled: Boolean ->
                             model.setPreference(GnssSetting.FROM_LOCATION, enabled)
                         }),
                     )
                     PortalSwitchRow(
                         title = "启用 NMEA 模块",
                         checked = control.nmea,
-                        onCheckedChange = if (control.busy) null else ({ enabled: Boolean ->
+                        onCheckedChange = if (control.busy || runtime.backend == BackendType.MOCK_PROVIDER) null else ({ enabled: Boolean ->
                             model.setPreference(GnssSetting.NMEA, enabled)
                         }),
                     )

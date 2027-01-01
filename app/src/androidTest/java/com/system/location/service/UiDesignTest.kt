@@ -1,6 +1,5 @@
 package com.system.location.service
 
-import android.view.View
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import org.junit.Rule
@@ -219,7 +218,7 @@ class UiDesignTest {
             phase("assert location transfer formats") {
                 compose.onNodeWithText("导入 JSON").assertIsDisplayed()
                 compose.onNodeWithText("导出 JSON").assertIsDisplayed()
-                compose.onNodeWithText("导入 GPX").assertDoesNotExist()
+                compose.onNodeWithText("导入 GPX").assertIsDisplayed()
             }
             phase("dismiss transfer dialog") { compose.onNodeWithText("取消").performClick() }
             phase("capture") { capture("library-empty") }
@@ -269,7 +268,7 @@ class UiDesignTest {
                 // Renaming changes the sorted position; restart traversal from the top
                 // after the published UI list reflects the completed repository operation.
                 compose.waitForIdle()
-                compose.onNode(hasScrollToNodeAction()).performScrollToIndex(0)
+                compose.onNode(visibleLazyList()).performScrollToIndex(0)
                 compose.scrollToText("UI renamed last").assertIsDisplayed()
                 assertLazyRows()
                 capture("library-populated")
@@ -315,7 +314,7 @@ class UiDesignTest {
                     for ((destination, name, marker) in listOf(
                         Triple(R.id.nav_mock, "point", "手动新建"),
                         Triple(R.id.nav_settings, "settings", "地图与定位"),
-                        Triple(R.id.nav_runtime, "runtime", "打开开发者选项"),
+                        Triple(R.id.nav_runtime, "runtime", "设备与授权"),
                         Triple(R.id.nav_route_gallery, "library", "搜索资料"),
                         Triple(R.id.nav_gnss_mock, "satellites", "星图信息"))) {
                         compose.openPage(scenario, destination)

@@ -27,9 +27,9 @@ class SettingsNavigationUiTest {
                 Triple("地图与定位", "定位海拔", R.id.nav_settings_location),
                 Triple("运动与摇杆", "路线平滑运动", R.id.nav_settings_motion),
                 Triple("卫星与 GNSS", "最少卫星数", R.id.nav_settings_gnss),
-                Triple("分应用规则", "分应用路由（实验）", R.id.nav_settings_apps),
                 Triple("系统与环境模拟", "SIM 就绪", R.id.nav_settings_system),
                 Triple("高级与实验", "启动突发", R.id.nav_settings_advanced),
+                Triple("主题", "配色方案", R.id.nav_settings_theme),
                 Triple("后台与隐私", "后台运行", R.id.nav_settings_privacy),
                 Triple("关于与更新", "检查更新", R.id.nav_settings_updates),
             )
@@ -51,7 +51,7 @@ class SettingsNavigationUiTest {
         acceptSelectedMapForUiTest()
         grantUiPermissions()
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-            listOf(R.id.nav_settings, R.id.nav_mock, R.id.nav_runtime, R.id.nav_home, R.id.nav_route_gallery).forEach { id ->
+            listOf(R.id.nav_settings, R.id.nav_settings_apps, R.id.nav_runtime, R.id.nav_home, R.id.nav_route_gallery).forEach { id ->
                 scenario.onActivity { it.navigateFromDrawer(id) }
                 compose.waitForIdle()
                 scenario.onActivity {

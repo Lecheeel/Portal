@@ -34,6 +34,9 @@
         android:name="com.system.location.service.ui.mock.RouteEditComposeFragment"
         android:label="@string/menu_route_mock_edit" />
 
+    <fragment android:id="@+id/nav_satellite_settings"
+        android:name="com.system.location.service.ui.gnss.GnssComposeFragment"
+        android:label="卫星观测与回放" />
     <fragment android:id="@+id/nav_environment"
         android:name="com.system.location.service.ui.environment.EnvironmentComposeFragment"
         android:label="@string/environment_tools_title" />
@@ -75,7 +78,7 @@
     </fragment>
     <fragment android:id="@+id/nav_settings_apps"
         android:name="com.system.location.service.ui.settings.SettingsComposeFragment"
-        android:label="分应用规则">
+        android:label="路由规则">
         <argument android:name="category" app:argType="string" android:defaultValue="APPS" />
     </fragment>
     <fragment android:id="@+id/nav_settings_system"
@@ -88,6 +91,11 @@
         android:label="高级与实验">
         <argument android:name="category" app:argType="string" android:defaultValue="ADVANCED" />
     </fragment>
+    <fragment android:id="@+id/nav_settings_theme"
+        android:name="com.system.location.service.ui.settings.SettingsComposeFragment"
+        android:label="主题">
+        <argument android:name="category" app:argType="string" android:defaultValue="THEME" />
+    </fragment>
     <fragment android:id="@+id/nav_settings_privacy"
         android:name="com.system.location.service.ui.settings.SettingsComposeFragment"
         android:label="后台与隐私">
@@ -97,6 +105,11 @@
         android:name="com.system.location.service.ui.settings.SettingsComposeFragment"
         android:label="关于与更新">
         <argument android:name="category" app:argType="string" android:defaultValue="UPDATES" />
+    </fragment>
+    <fragment android:id="@+id/nav_settings_tools"
+        android:name="com.system.location.service.ui.settings.SettingsComposeFragment"
+        android:label="开发者工具与日志">
+        <argument android:name="category" app:argType="string" android:defaultValue="TOOLS" />
     </fragment>
     <fragment android:id="@+id/nav_app_selection"
         android:name="com.system.location.service.ui.settings.AppSelectionFragment"

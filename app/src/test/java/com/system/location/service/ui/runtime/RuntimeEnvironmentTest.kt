@@ -13,7 +13,7 @@ class RuntimeEnvironmentTest {
 
     @Test fun hookModeDoesNotRequireMockAppSelection() {
         val environment = RuntimeEnvironment(false, true, false, true, true)
-        assertTrue(environment.issues(BackendType.XPOSED).isEmpty())
+        assertEquals(listOf(R.string.runtime_issue_root), environment.issues(BackendType.XPOSED))
         assertEquals(listOf(R.string.runtime_issue_root), environment.issues(BackendType.NATIVE))
     }
 
@@ -22,6 +22,6 @@ class RuntimeEnvironmentTest {
         assertEquals(listOf(R.string.runtime_issue_permission, R.string.runtime_issue_location,
             R.string.runtime_issue_mock), environment.issues(BackendType.MOCK_PROVIDER))
         assertEquals(listOf(R.string.runtime_issue_permission, R.string.runtime_issue_location,
-            R.string.runtime_issue_xposed), environment.issues(BackendType.XPOSED))
+            R.string.runtime_issue_xposed, R.string.runtime_issue_root), environment.issues(BackendType.XPOSED))
     }
 }

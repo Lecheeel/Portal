@@ -75,8 +75,9 @@ android {
         }
 
         debug {
+            versionNameSuffix = "-debug"
             manifestPlaceholders["APP_CHANNEL"] = "debug"
-            manifestPlaceholders["APP_VERSION"] = "${defaultConfig.versionName}-debug"
+            manifestPlaceholders["APP_VERSION"] = "${defaultConfig.versionName}$versionNameSuffix"
             manifestPlaceholders["BUGLY_ENABLE_DEBUG"] = "true"
         }
     }

@@ -38,7 +38,7 @@ class PointSelectionUiTest {
             context.routingJson = Json.encodeToString(RoutingConfig.serializer(), initial)
             ActivityScenario.launch(MainActivity::class.java).use { scenario ->
                 compose.openPage(scenario, R.id.nav_settings_apps)
-                val entry = compose.scrollToText("分应用固定点（实验）")
+                val entry = compose.scrollToText("分应用固定点")
                 if (com.system.location.service.runtime.ScenarioRuntime.state.value.backend ==
                     com.system.location.service.core.backend.BackendType.MOCK_PROVIDER) {
                     entry.assertIsNotEnabled()
@@ -60,7 +60,7 @@ class PointSelectionUiTest {
                     runCatching { compose.onNodeWithText("保存选择（0）").assertIsEnabled(); true }.getOrDefault(false)
                 }
                 compose.onNodeWithText("保存选择（0）").performClick()
-                compose.scrollToText("分应用固定点（实验）").assertIsDisplayed()
+                compose.scrollToText("分应用固定点").assertIsDisplayed()
                 compose.waitUntil(10_000) {
                     compose.onAllNodesWithText("已固定 1 个应用", substring = true).fetchSemanticsNodes().isNotEmpty()
                 }

@@ -116,6 +116,8 @@ class EnvironmentEditorUiTest {
                 compose.openPage(scenario, destination)
                 if (destination == R.id.nav_route_gallery) compose.onNodeWithText("环境").performClick()
                 compose.onNodeWithText("采集当前环境").performClick()
+                compose.onNodeWithText("选择采集内容").assertIsDisplayed()
+                compose.onNodeWithText("开始采集").performClick()
                 compose.onNodeWithText("正在采集").assertIsNotEnabled()
                 compose.onNodeWithText("取消采集").performClick()
                 compose.waitUntil(5_000) { compose.onAllNodesWithText("已取消采集").fetchSemanticsNodes().isNotEmpty() }

@@ -43,6 +43,41 @@ class HomeSelectionUiTest {
         grantUiPermissions()
     }
 
+    @Test fun dashboardTracksRouteAndClearsSamplesOnStop() = withSavedTargets { _, route ->
+        withMockRuntime(speed = 6f) {
+            ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                selectSavedTarget("路线", route.route.name)
+                compose.onNodeWithText("开始模拟").performClick()
+                awaitRunning(route.route.name)
+                val panel = hasAnyAncestor(hasTestTag("home-runtime-panel"))
+                compose.onNode(hasText("概览") and panel).assertDoesNotExist()
+                compose.onNode(hasText("km/h", substring = true) and panel).assertDoesNotExist()
+                compose.onNode(hasText("正在模拟", substring = true) and panel).assertDoesNotExist()
+                compose.openPage(scenario, R.id.nav_runtime)
+                compose.onNodeWithText("路线进度").assertIsDisplayed()
+                compose.onNodeWithText("km/h", substring = true).assertIsDisplayed()
+                compose.onNodeWithText("暂停").performClick()
+                compose.waitUntil(10_000) { ScenarioRuntime.state.value.phase == RuntimePhase.PAUSED }
+                compose.onNode(hasText("已暂停") and hasAnyAncestor(hasTestTag("dashboard-motion"))).assertIsDisplayed()
+                captureUi("dashboard-paused")
+                compose.onNodeWithText("继续").performClick()
+                compose.waitUntil(10_000) { ScenarioRuntime.state.value.phase == RuntimePhase.RUNNING }
+                compose.waitUntil(10_000) {
+                    compose.onAllNodes(hasText("正在模拟") and hasAnyAncestor(hasTestTag("dashboard-motion")))
+                        .fetchSemanticsNodes().isNotEmpty() && ScenarioRuntime.state.value.progress > 0
+                }
+                compose.onNodeWithTag("dashboard-sky").assertDoesNotExist()
+                compose.onNodeWithText("模拟配置").assertDoesNotExist()
+                captureUi("dashboard-running")
+                compose.onNodeWithText("停止").performClick()
+                compose.waitUntil(10_000) { ScenarioRuntime.state.value.phase == RuntimePhase.STOPPED }
+                compose.onNodeWithText("等待位置样本").assertIsDisplayed()
+                compose.onNodeWithText("路线进度").assertDoesNotExist()
+                compose.onNodeWithText("km/h", substring = true).assertDoesNotExist()
+            }
+        }
+    }
+
     @Test fun homePausesResumesAndStopsTheActiveRouteAcrossRecreation() = withSavedTargets { _, route ->
         withMockRuntime {
             ActivityScenario.launch(MainActivity::class.java).use { scenario ->
@@ -51,13 +86,14 @@ class HomeSelectionUiTest {
                 compose.onNodeWithText("开始模拟").performClick()
                 awaitRunning(route.route.name)
                 scenario.onActivity { it.openDrawer() }
-                compose.onNodeWithTag("drawer-mode-slider").assertIsNotEnabled()
-                compose.onNodeWithText("运行中 · 停止场景后可切换").assertIsDisplayed()
+                compose.onNodeWithTag("drawer-mode").assertIsDisplayed()
+                compose.onNodeWithTag("drawer-mode-slider").assertDoesNotExist()
                 scenario.onActivity { it.systemBackForUiTest() }
                 compose.onNodeWithContentDescription("暂停模拟").assertIsEnabled().performClick()
                 compose.waitUntil(10_000) { ScenarioRuntime.state.value.phase == RuntimePhase.PAUSED }
                 val session = ScenarioRuntime.state.value.scenarioId
-                compose.onNodeWithText("已暂停 · 无 Root · ${route.route.name}").assertIsDisplayed()
+                compose.onNodeWithContentDescription("继续模拟").assertIsEnabled()
+                compose.onNodeWithText("已暂停 · APP · ${route.route.name}").assertDoesNotExist()
                 scenario.recreate()
                 compose.onNodeWithContentDescription("继续模拟").assertIsEnabled()
                 assertEquals(session, ScenarioRuntime.state.value.scenarioId)
@@ -68,7 +104,22 @@ class HomeSelectionUiTest {
                 compose.onNodeWithContentDescription("暂停模拟").assertIsEnabled()
                 stopFromHome()
                 compose.onNodeWithContentDescription("暂停模拟").assertDoesNotExist()
-                compose.onNodeWithText("已停止 · 无 Root").assertIsDisplayed()
+                compose.onNodeWithText("已停止 · APP").assertDoesNotExist()
+                compose.onNodeWithText("开始模拟").assertIsEnabled()
+            }
+        }
+    }
+
+    @Test fun favoriteUsesSelectedNameAndAddressAndDiscardsCancelledEdits() = withSavedTargets { location, _ ->
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            selectSavedTarget("地点", location.name)
+            scenario.recreate()
+            assertSelectionWithoutStart(location.name)
+            repeat(2) {
+                compose.onNodeWithContentDescription("保存位置").performClick()
+                compose.onNode(hasSetTextAction() and hasText(location.name)).performTextReplacement("改名")
+                compose.onNode(hasSetTextAction() and hasText(location.address)).assertIsDisplayed()
+                compose.onNodeWithText("取消").performClick()
             }
         }
     }
@@ -303,7 +354,7 @@ class HomeSelectionUiTest {
     }
 
     /** Exercise the real foreground service and Mock Provider; never replace runtime responses. */
-    private fun withMockRuntime(test: () -> Unit) {
+    private fun withMockRuntime(speed: Float = 0f, test: () -> Unit) {
         runBlocking { ScenarioRuntime.refreshDiagnostics().await() }
         assertFalse("Selection tests require an inactive runtime", ScenarioRuntime.state.value.isActive)
         val backend = ScenarioRuntime.state.value.backend
@@ -324,7 +375,7 @@ class HomeSelectionUiTest {
             assertEquals("Mock authorization must be effective", AppOpsManager.MODE_ALLOWED,
                 appOps.unsafeCheckOpNoThrow(AppOpsManager.OPSTR_MOCK_LOCATION, Process.myUid(), context.packageName))
             context.sharedPrefs.edit().putBoolean("gmsMockEnabled", false).putBoolean("platformFusedEnabled", false)
-                .putBoolean("experimentalOrbitMotion", false).putBoolean("startupBurstEnabled", false).putFloat("speed", 0f)
+                .putBoolean("experimentalOrbitMotion", false).putBoolean("startupBurstEnabled", false).putFloat("speed", speed)
                 .commit().also { assertTrue("Cannot save deterministic motion preferences", it) }
             assertTrue(runBlocking { ScenarioRuntime.selectBackend(BackendType.MOCK_PROVIDER).await() })
             test()

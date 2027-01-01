@@ -68,7 +68,7 @@ internal fun HomeTargetPicker(
                         } else {
                             if (library.locations.isEmpty()) item { Text("暂无已保存地点，可点击地图或搜索后保存。", Modifier.padding(16.dp)) }
                             items(library.locations, key = { it.id }) { saved ->
-                                TextButton(onClick = { onSelect(HomeSelection.Point(saved.coordinate, saved.name, saved.id)) }, modifier = Modifier.fillMaxWidth()) {
+                                TextButton(onClick = { onSelect(HomeSelection.Point(saved.coordinate, saved.name, saved.id, saved.address)) }, modifier = Modifier.fillMaxWidth()) {
                                     Column(Modifier.fillMaxWidth()) {
                                         Text(saved.name, style = MaterialTheme.typography.titleSmall)
                                         Text(saved.address.ifBlank { "${saved.coordinate.latitude}, ${saved.coordinate.longitude}" }, style = MaterialTheme.typography.bodySmall)

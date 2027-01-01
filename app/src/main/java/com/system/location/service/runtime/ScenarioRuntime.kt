@@ -28,9 +28,6 @@ import com.system.location.service.data.persistence.StepSimulationPreferences
 import com.system.location.service.ext.experimentalOrbitMotion
 import com.system.location.service.ext.experimentalOrbitRadius
 import com.system.location.service.ext.speed
-import com.system.location.service.ext.altitude
-import com.system.location.service.ext.accuracy
-import com.system.location.service.ext.reportDuration
 import com.system.location.service.ext.environmentReplayJson
 import com.system.location.service.ext.environmentSourceMode
 import com.system.location.service.ext.environmentApCount
@@ -260,29 +257,6 @@ object ScenarioRuntime {
     /** Consumers of backend policy must not observe the temporary pre-restoration default. */
     suspend fun awaitInitialized() { initialized.await() }
 
-    /** Restore and start the last successfully persisted config; never auto-starts on boot. */
-    suspend fun restoreLastConfig(): Boolean = command {
-        if (state.value.phase !in setOf(RuntimePhase.IDLE, RuntimePhase.STOPPED)) return@command false
-        val saved = withContext(Dispatchers.IO) {
-            runCatching { configStore.load() }.getOrNull()
-        } ?: return@command false
-        withContext(Dispatchers.IO) {
-            context.routingJson = Json.encodeToString(RoutingConfig.serializer(), saved.routing)
-            context.environmentApCount = saved.environment.apPerCell
-            context.cellMode = saved.environment.cellMode.name
-            val replayJson = saved.replayEnvironmentJson.orEmpty()
-            context.environmentReplayJson = replayJson
-            context.environmentSourceMode = EnvironmentRestorePolicy.sourceMode(saved.environment.source, replayJson)
-            context.physicalNoise = saved.noise.enabled
-            context.speed = saved.scenario.profile.speedMps
-            context.altitude = saved.scenario.profile.altitudeMeters
-            context.accuracy = saved.scenario.profile.accuracyMeters
-            context.reportDuration = saved.scenario.profile.intervalMs.toInt()
-            context.smoothRouteMotion = saved.scenario.profile.smoothMotion
-        }
-        startLocked(saved.scenario.frozen())
-    }.await()
-
     fun selectBackend(type: BackendType) = command {
         controller.selectBackend(type).also { if (it) preferences.edit().putString("backend", type.name).commit() }
     }
@@ -291,8 +265,10 @@ object ScenarioRuntime {
 
     internal fun beginStartupModeSetup(): Boolean = preferences.edit().putBoolean(STARTUP_MODE_PENDING, true).commit()
 
-    internal suspend fun completeStartupModeSetup(type: BackendType): Boolean = command {
-        if (!startupModePending()) return@command state.value.backend == type
+    internal suspend fun completeStartupModeSetup(type: BackendType): Boolean = saveMode(type, onboarding = true)
+
+    internal suspend fun saveMode(type: BackendType, onboarding: Boolean = false): Boolean = command {
+        if (onboarding != startupModePending()) return@command onboarding && state.value.backend == type
         val previous = state.value.backend
         if (!controller.selectBackend(type)) return@command false
         val previousBackend = preferences.getString("backend", null)
@@ -302,7 +278,7 @@ object ScenarioRuntime {
         if (settings.commit()) return@command true
 
         preferences.edit().putString("backend", previousBackend).putBoolean("native_opt_in", wasNativeOptedIn)
-            .putBoolean(STARTUP_MODE_PENDING, true).commit()
+            .putBoolean(STARTUP_MODE_PENDING, onboarding).commit()
         controller.selectBackend(previous)
         false
     }.await()
@@ -311,7 +287,7 @@ object ScenarioRuntime {
         return command { startLocked(frozen) }
     }
 
-    /** Caller holds commands; restore and start must not interleave with another accepted command. */
+    /** Caller holds commands throughout startup. */
     private suspend fun startLocked(frozen: Scenario): Boolean {
         physicalRecovery.cancel()
         return try {

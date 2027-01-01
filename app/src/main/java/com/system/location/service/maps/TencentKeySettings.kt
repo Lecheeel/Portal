@@ -18,7 +18,7 @@ object TencentKeySettings {
         ?.let(TencentKeyPolicy::normalize)
 
     fun effectiveKey(context: Context): String =
-        runCatching { customKey(context) }.getOrNull()
+        runCatching { if (MapProvider.TENCENT.usesCustomKey(context)) customKey(context) else null }.getOrNull()
             ?: BuildConfig.TENCENT_MAP_KEY.takeIf(String::isNotBlank).orEmpty()
 
     fun saveCustomKey(context: Context, value: String) {
@@ -28,6 +28,7 @@ object TencentKeySettings {
             return
         }
         store.write(context.applicationContext, key)
+        MapProvider.TENCENT.useCustomKey(context, true)
     }
 
     fun clearCustomKey(context: Context) = store.clear(context.applicationContext)

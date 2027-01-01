@@ -1,5 +1,6 @@
 package com.system.location.service.hook.hooks.gnss
 
+import com.system.location.service.core.routing.RouteContent
 import android.os.IBinder
 import android.os.IInterface
 import com.system.location.service.core.gnss.GnssFrameRoute
@@ -159,5 +160,5 @@ private fun gnssCallerDecision(packageName: String?, uid: Int, routing: RoutingC
     val packages = packageName?.takeIf { it.isNotBlank() }?.let(::listOf)
         ?: runCatching { BinderUtils.getUidPackageNames(uid = uid)?.toList().orEmpty() }.getOrDefault(emptyList())
     val system = packages.any { runCatching { BinderUtils.isSystemPackages(it) }.getOrDefault(false) }
-    return RoutingTable(config).decision(uid, packages, system)
+    return RoutingTable(config, RouteContent.GNSS).decision(uid, packages, system)
 }

@@ -1,6 +1,6 @@
 package com.system.location.service.designsystem.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
@@ -88,7 +88,7 @@ object PortalSpacing {
     val xxl = 28.dp
 }
 
-private val LightColors = lightColorScheme(
+internal val LightColors = lightColorScheme(
     primary = PortalGreen,
     onPrimary = Color.White,
     primaryContainer = PortalGreenContainer,
@@ -125,7 +125,7 @@ private val LightColors = lightColorScheme(
     onErrorContainer = Color(0xFF410002),
 )
 
-private val DarkColors = darkColorScheme(
+internal val DarkColors = darkColorScheme(
     primary = PortalGreenDark,
     onPrimary = Color(0xFF143018),
     primaryContainer = Color(0xFF285C2D),
@@ -161,21 +161,20 @@ private val DarkColors = darkColorScheme(
     onErrorContainer = Color(0xFFFFDAD6),
 )
 
-enum class PortalColorStyle { GREEN, CLASSIC }
-
 @Composable
 fun PortalTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    colorStyle: PortalColorStyle = PortalColorStyle.GREEN,
+    darkTheme: Boolean? = null,
+    colorStyle: PortalColorStyle? = null,
     content: @Composable () -> Unit,
 ) {
-    MaterialTheme(
-        colorScheme = when (colorStyle) {
-            PortalColorStyle.GREEN -> if (darkTheme) DarkColors else LightColors
-            PortalColorStyle.CLASSIC -> if (darkTheme) ClassicDarkColors else ClassicLightColors
-        },
-        typography = PortalTypography,
-        shapes = PortalShapes,
-        content = content,
-    )
+    val current = currentAppearance()
+    val appearance = if (colorStyle == null) current else current.copy(style = colorStyle)
+    CompositionLocalProvider(LocalPortalAppearance provides appearance) {
+        MaterialTheme(
+            colorScheme = appearance.scheme(darkTheme),
+            typography = PortalTypography,
+            shapes = PortalShapes,
+            content = content,
+        )
+    }
 }

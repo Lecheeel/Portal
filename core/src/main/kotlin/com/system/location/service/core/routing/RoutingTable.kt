@@ -6,6 +6,17 @@ import kotlinx.serialization.Serializable
 enum class RoutingMode { GLOBAL, PER_APP }
 
 @Serializable
+enum class RouteContent { LOCATION, WIFI, BLE, CELLS, GNSS, SENSORS, CARRIER }
+
+@Serializable
+data class AppListPolicy(val allowOnly: Boolean, val packages: Set<String>) {
+    init {
+        require(packages.size in 1..RoutingConfig.MAX_DENIED)
+        require(packages.all { it.isNotBlank() && it.length <= 255 })
+    }
+}
+
+@Serializable
 data class AppRoute(
     val packageName: String,
     val scenarioId: String = "",
@@ -29,6 +40,7 @@ data class RoutingConfig(
     val globalScenarioId: String? = null,
     val routes: List<AppRoute> = emptyList(),
     val deniedPackages: Set<String> = emptySet(),
+    val policies: Map<RouteContent, AppListPolicy> = emptyMap(),
 ) {
     init {
         require(schemaVersion == SCHEMA_VERSION) { "Unsupported routing schema: $schemaVersion" }
@@ -64,7 +76,9 @@ sealed class RoutingDecision {
  * UID route → global scenario → real global location. The table never decides *which* scenario a
  * package should get; it only resolves a stable ID supplied by the config.
  */
-class RoutingTable(private val config: RoutingConfig = RoutingConfig()) {
+class RoutingTable(private val config: RoutingConfig = RoutingConfig(), content: RouteContent = RouteContent.LOCATION) {
+    private val policy = config.policies[content]
+    private val listed = policy?.packages?.map { it.lowercase() }?.toSet().orEmpty()
     private val packageRoutes: Map<String, AppRoute>
     private val uidRoutes: Map<Int, AppRoute>
     private val deniedPackages: Set<String>
@@ -88,6 +102,12 @@ class RoutingTable(private val config: RoutingConfig = RoutingConfig()) {
         if (isSystemApp || uid < 0 || uid % 100000 < FIRST_APP_UID) return RoutingDecision.Global
         val normalized = packageNames.map { it.lowercase() }
         if (normalized.any { it in deniedPackages }) return RoutingDecision.Deny
+        // A shared UID must not grant an unlisted sibling access through an allowlist.
+        if (policy != null) {
+            val denied = if (policy.allowOnly) normalized.isEmpty() || normalized.any { it !in listed }
+                else normalized.any { it in listed }
+            if (denied) return RoutingDecision.Deny
+        }
         val packageRoute = normalized.firstNotNullOfOrNull { packageRoutes[it] }
         if (packageRoute != null) return packageRoute.decision()
         uidRoutes[uid]?.let { return it.decision() }

@@ -64,6 +64,8 @@ import com.system.location.service.designsystem.components.PortalCard
 import com.system.location.service.maps.PlaceSuggestion
 import com.system.location.service.maps.PortalMapView
 import com.system.location.service.runtime.ScenarioRuntime
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.distinctUntilChanged
 import com.system.location.service.ui.CallbackScheduler
 import com.system.location.service.ui.mock.RockerOverlay
 import com.system.location.service.ui.viewmodel.MockServiceViewModel
@@ -101,8 +103,8 @@ internal data class HomeTarget(
 private fun HomeMapButton(icon: Int, description: String, onClick: () -> Unit) {
     FilledTonalIconButton(onClick = onClick, modifier = Modifier.size(48.dp),
         colors = IconButtonDefaults.filledTonalIconButtonColors(
-            containerColor = androidx.compose.ui.graphics.Color.White,
-            contentColor = androidx.compose.ui.graphics.Color(0xFF263238),
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            contentColor = MaterialTheme.colorScheme.onSurface,
         )) {
         Icon(painterResource(icon), contentDescription = description, modifier = Modifier.size(24.dp))
     }
@@ -122,7 +124,7 @@ internal fun HomeScreen(
     onBrowse: () -> Unit,
     createMap: (Context) -> View,
     onMenu: () -> Unit,
-    onTarget: (Pair<Double, Double>, String?) -> Unit,
+    onTarget: (Pair<Double, Double>, String?, String) -> Unit,
     onSearch: (String, (List<PlaceSuggestion>) -> Unit) -> Unit,
     onSaveLocation: (String, String, Double, Double) -> Unit,
     onRocker: () -> Unit,
@@ -133,8 +135,9 @@ internal fun HomeScreen(
     onMapType: () -> Boolean,
 ) {
     val context = LocalContext.current
-    val runtimeState by mockModel.runtimeState.collectAsStateWithLifecycle()
-    val runtime = remember(runtimeState) { HomeRuntimeUi.from(runtimeState) }
+    val runtime by remember(mockModel) {
+        mockModel.runtimeState.map { HomeRuntimeUi(it.phase) }.distinctUntilChanged()
+    }.collectAsStateWithLifecycle(initialValue = remember(mockModel) { HomeRuntimeUi(mockModel.runtimeState.value.phase) })
     val location by locationFlow.collectAsStateWithLifecycle()
     val target by targetFlow.collectAsStateWithLifecycle(initialValue = HomeTarget())
     val library by libraryFlow.collectAsStateWithLifecycle()
@@ -148,8 +151,6 @@ internal fun HomeScreen(
     var suggestions by remember { mutableStateOf<List<PlaceSuggestion>>(emptyList()) }
     var saveDialog by remember { mutableStateOf(false) }
     var coordinateDialog by remember { mutableStateOf(false) }
-    var saveName by remember { mutableStateOf("") }
-    var saveAddress by remember { mutableStateOf("") }
     var latInput by remember { mutableStateOf("") }
     var lonInput by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
@@ -224,7 +225,7 @@ internal fun HomeScreen(
                             search.select { suggestions = emptyList(); query = suggestion.name }
                             collapseSearch()
                             val wgs = CoordinateTransform.toWgs84(suggestion.point)
-                            onTarget(wgs.latitude to wgs.longitude, suggestion.name)
+                            onTarget(wgs.latitude to wgs.longitude, suggestion.name, suggestion.address)
                         }) { Text("${suggestion.name}\n${suggestion.address}") }
                     }
                 }
@@ -233,24 +234,30 @@ internal fun HomeScreen(
         )
     }
 
-    if (saveDialog) {
+    val point = target.selection as? HomeSelection.Point
+    if (saveDialog && point != null) {
+        // Null follows the selected point as its address arrives. An explicit edit, even empty, wins.
+        var editedName by remember(point.coordinate, point.savedId) { mutableStateOf<String?>(null) }
+        var editedAddress by remember(point.coordinate, point.savedId) { mutableStateOf<String?>(null) }
+        val coordinates = String.format(Locale.ROOT, "%.6f, %.6f", point.coordinate.latitude, point.coordinate.longitude)
+        val saveName = editedName ?: point.name.orEmpty().ifBlank { point.address.ifBlank { "位置 $coordinates" } }
+        val saveAddress = editedAddress ?: point.address.ifBlank { coordinates }
         AlertDialog(
             onDismissRequest = { saveDialog = false },
             title = { Text("保存至位置库") },
             text = {
                 Column {
-                    OutlinedTextField(saveName, { saveName = it }, label = { Text("名称") }, singleLine = true)
+                    OutlinedTextField(saveName, { editedName = it }, label = { Text("名称") }, singleLine = true)
                     Spacer(Modifier.height(8.dp))
-                    OutlinedTextField(saveAddress, { saveAddress = it }, label = { Text("地址") }, singleLine = true)
+                    OutlinedTextField(saveAddress, { editedAddress = it }, label = { Text("地址") }, singleLine = true)
                 }
             },
             confirmButton = {
                 TextButton(onClick = {
-                    val selected = target.point
-                    if (selected == null || saveName.isBlank()) {
+                    if (saveName.isBlank()) {
                         Toast.makeText(context, "请填写名称并选择位置", Toast.LENGTH_SHORT).show()
                     } else {
-                        onSaveLocation(saveName, saveAddress.ifBlank { saveName }, selected.first, selected.second)
+                        onSaveLocation(saveName, saveAddress.ifBlank { saveName }, point.coordinate.latitude, point.coordinate.longitude)
                         saveDialog = false
                     }
                 }) { Text("保存") }
@@ -277,7 +284,7 @@ internal fun HomeScreen(
                     if (lat == null || lon == null || lat !in -90.0..90.0 || lon !in -180.0..180.0) {
                         Toast.makeText(context, "坐标格式错误", Toast.LENGTH_SHORT).show()
                     } else {
-                        onTarget(lat to lon, null)
+                        onTarget(lat to lon, null, "")
                         coordinateDialog = false
                     }
                 }) { Text("确定") }

@@ -15,8 +15,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 enum class LibraryKind { ROUTES, SCENARIOS, LOCATIONS }
-data class LibraryItem(val id: String, val title: String, val detail: String)
-data class LibraryUiState(val kind: LibraryKind = LibraryKind.ROUTES, val items: List<LibraryItem> = emptyList(),
+data class LibraryItem(val kind: LibraryKind, val id: String, val title: String, val detail: String)
+data class LibraryUiState(val items: List<LibraryItem> = emptyList(),
     val message: String? = null, val busy: Boolean = false)
 
 /** All persistence, import and scene construction occur off the UI thread. */
@@ -38,16 +38,21 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
     }
     private fun submit(action: suspend () -> Unit) { events.trySend(action) }
     fun refresh() = submit { }
-    fun kind(kind: LibraryKind) = submit { mutable.value = state.value.copy(kind = kind, message = null) }
     private fun reload() {
-        val items = when (state.value.kind) {
-            LibraryKind.ROUTES -> LibraryRepositories.routes.list().sortedWith(compareByDescending<SavedRoute> { it.favorite }.thenBy { it.route.name })
-                .map { LibraryItem(it.route.id, (if (it.favorite) "★ " else "") + it.route.name, "${it.route.points.size} 个点 · ${modeLabel(it.mode)}") }
-            LibraryKind.SCENARIOS -> LibraryRepositories.scenarios.list().map { LibraryItem(it.id, it.name,
-                "${if (it.route != null) "路线" else "单点"} · ${modeLabel(it.mode)} · ${it.profile.speedMps} m/s") }
-            LibraryKind.LOCATIONS -> LibraryRepositories.locations.list().map { LibraryItem(it.id, (if (it.favorite) "★ " else "") + it.name,
-                "${it.coordinate.latitude}, ${it.coordinate.longitude}\n${it.address}") }
-        }
+        val items = buildList {
+            LibraryRepositories.routes.list().forEach {
+                add(LibraryItem(LibraryKind.ROUTES, it.route.id, (if (it.favorite) "★ " else "") + it.route.name,
+                    "路线 · ${it.route.points.size} 个点 · ${modeLabel(it.mode)}"))
+            }
+            LibraryRepositories.locations.list().forEach {
+                add(LibraryItem(LibraryKind.LOCATIONS, it.id, (if (it.favorite) "★ " else "") + it.name,
+                    "位置 · ${it.coordinate.latitude}, ${it.coordinate.longitude}\n${it.address}"))
+            }
+            LibraryRepositories.scenarios.list().forEach {
+                add(LibraryItem(LibraryKind.SCENARIOS, it.id, it.name,
+                    "预设 · ${if (it.route != null) "路线" else "单点"} · ${modeLabel(it.mode)} · ${it.profile.speedMps} m/s"))
+            }
+        }.sortedWith(compareByDescending<LibraryItem> { it.title.startsWith("★ ") }.thenBy { it.title })
         mutable.value = state.value.copy(items = items)
     }
     private fun modeLabel(mode: RouteMode) = when (mode) {
@@ -55,46 +60,46 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
         RouteMode.LOOP -> "循环"
         RouteMode.PING_PONG -> "往返"
     }
-    fun rename(id: String, name: String) = submit {
+    fun rename(kind: LibraryKind, id: String, name: String) = submit {
         require(name.isNotBlank()) { "名称不能为空" }
-        when (state.value.kind) {
+        when (kind) {
             LibraryKind.ROUTES -> LibraryRepositories.routes.rename(id, name)
             LibraryKind.SCENARIOS -> LibraryRepositories.scenarios.run { update(get(id)!!.copy(name = name)) }
             LibraryKind.LOCATIONS -> LibraryRepositories.locations.run { update(get(id)!!.copy(name = name)) }
         }
     }
-    fun copy(id: String, name: String) = submit {
-        when (state.value.kind) {
+    fun copy(kind: LibraryKind, id: String, name: String) = submit {
+        when (kind) {
             LibraryKind.ROUTES -> LibraryRepositories.routes.copy(id, name)
             LibraryKind.SCENARIOS -> LibraryRepositories.scenarios.copy(id, name)
             LibraryKind.LOCATIONS -> LibraryRepositories.locations.copy(id, name)
         }
     }
-    fun delete(id: String) = submit {
-        when (state.value.kind) {
+    fun delete(kind: LibraryKind, id: String) = submit {
+        when (kind) {
             LibraryKind.ROUTES -> LibraryRepositories.routes.delete(id)
             LibraryKind.SCENARIOS -> LibraryRepositories.scenarios.delete(id)
             LibraryKind.LOCATIONS -> LibraryRepositories.locations.delete(id)
         }
     }
-    fun favorite(id: String) = submit {
-        when (state.value.kind) {
+    fun favorite(kind: LibraryKind, id: String) = submit {
+        when (kind) {
             LibraryKind.ROUTES -> LibraryRepositories.routes.run { favorite(id, !get(id)!!.favorite) }
             LibraryKind.LOCATIONS -> LibraryRepositories.locations.run { get(id)!!.let { update(it.copy(favorite = !it.favorite)) } }
             LibraryKind.SCENARIOS -> error("场景未提供收藏标记")
         }
     }
-    fun mode(id: String, mode: RouteMode) = submit {
-        when (state.value.kind) {
+    fun mode(kind: LibraryKind, id: String, mode: RouteMode) = submit {
+        when (kind) {
             LibraryKind.ROUTES -> LibraryRepositories.routes.mode(id, mode)
             LibraryKind.SCENARIOS -> LibraryRepositories.scenarios.run { update(get(id)!!.copy(mode = mode)) }
             LibraryKind.LOCATIONS -> error("单点没有路线播放模式")
         }
     }
-    fun start(id: String) = submit {
+    fun start(kind: LibraryKind, id: String) = submit {
         val context = getApplication<Application>()
         fun profile() = context.movementProfile()
-        val scene = when (state.value.kind) {
+        val scene = when (kind) {
             LibraryKind.ROUTES -> LibraryRepositories.routes.get(id)!!.let { Scenario(it.route.id, it.route.name, route = it.route, mode = it.mode, profile = profile()) }
             LibraryKind.SCENARIOS -> LibraryRepositories.scenarios.get(id)!!
             LibraryKind.LOCATIONS -> LibraryRepositories.locations.get(id)!!.let { Scenario(it.id, it.name, point = it.coordinate, profile = profile()) }
@@ -143,7 +148,7 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
         } ?: error("无法读取 GPX")
         val routes = com.system.location.service.core.gpx.GpxCodec.decode(text).map { SavedRoute(it) }
         LibraryRepositories.routes.importItems(routes)
-        mutable.value = state.value.copy(kind = LibraryKind.ROUTES, message = "已导入 ${routes.size} 条 GPX 路线（WGS84）；不同轨迹段分别保存")
+        mutable.value = state.value.copy(message = "已导入 ${routes.size} 条 GPX 路线（WGS84）；不同轨迹段分别保存")
     }
     fun exportGpx(uri: Uri, id: String? = null) = submit {
         val routes = if (id == null) LibraryRepositories.routes.list().map { it.route }

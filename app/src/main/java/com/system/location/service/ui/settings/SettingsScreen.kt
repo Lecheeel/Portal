@@ -23,6 +23,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.system.location.service.R
 import com.system.location.service.core.backend.BackendType
+import com.system.location.service.ui.displayLabel
+import com.system.location.service.maps.MapProvider
+import com.system.location.service.maps.usesCustomKey
 import com.system.location.service.core.runtime.RouteEndPosition
 import com.system.location.service.designsystem.components.PortalActionRow
 import com.system.location.service.designsystem.components.PortalSettingGroup
@@ -59,6 +62,7 @@ import com.system.location.service.ext.startupBurstEnabled
 import com.system.location.service.maps.mapProvider
 import com.system.location.service.privacy.SdkPrivacy
 import com.system.location.service.runtime.ScenarioRuntime
+import com.system.location.service.ext.sharedPrefs
 import com.system.location.service.ui.gnss.GnssCaptureStatus
 import com.system.location.service.ui.gnss.GnssPolicyControls
 import com.system.location.service.ui.mock.RockerOpacitySetting
@@ -115,6 +119,8 @@ private data class SettingsValues(
 
 @Composable
 internal fun SettingsScreen(
+    onOpenTools: (Int) -> Unit,
+    onMode: () -> Unit,
     category: SettingsCategory?,
     onCategory: (SettingsCategory) -> Unit,
     captureModel: GnssCaptureViewModel,
@@ -133,6 +139,7 @@ internal fun SettingsScreen(
     onRequestSensorScope: () -> Unit,
     onRouteEndPosition: () -> Unit,
     onAppRouting: () -> Unit,
+    onPolicy: (Set<com.system.location.service.core.routing.RouteContent>, Boolean, Set<String>) -> Unit,
     onSensorTargets: () -> Unit,
     onEditSensorPackages: () -> Unit,
     onAppPoint: () -> Unit,
@@ -140,10 +147,20 @@ internal fun SettingsScreen(
     onCrashReporting: (Boolean) -> Unit,
     onUpdateChannel: () -> Unit,
     onCheckUpdate: () -> Unit,
+    onExportDiagnostics: () -> Unit,
+    onOpenProbe: () -> Unit,
     onConfigChanged: () -> Unit,
     onRestartRequired: () -> Unit,
     refresh: () -> Unit,
 ) {
+    if (category == SettingsCategory.THEME) {
+        AppearanceScreen()
+        return
+    }
+    if (category == SettingsCategory.TOOLS) {
+        com.system.location.service.ui.runtime.RuntimeToolsSettings(onExportDiagnostics, onOpenProbe)
+        return
+    }
     val context = LocalContext.current
     // Lazy item lambdas are memoized. Capture immutable values that change with the
     // revision, rather than reading non-observable preferences inside skipped items.
@@ -186,7 +203,6 @@ internal fun SettingsScreen(
     }
     val runtime by ScenarioRuntime.state.collectAsStateWithLifecycle()
     val backend = runtime.backend
-    val xposedEnabled = backend == BackendType.XPOSED
     val sensorTargets = remember(context, revision, preferencesRevision) { context.sensorTargetPackages }
     val routingSummary by produceState("正在读取应用规则" to "正在读取应用规则", preferencesRevision, category) {
         if (category == SettingsCategory.APPS) value = withContext(Dispatchers.IO) {
@@ -212,6 +228,13 @@ internal fun SettingsScreen(
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 if (category == null) {
+                    item(key = "mode") {
+                        PortalSettingGroup("运行模式", 1) { _, row ->
+                            PortalActionRow("选择运行模式", backend.displayLabel(), onMode, modifier = row,
+                                enabled = !runtime.isActive,
+                                status = if (runtime.isActive) "停止模拟后可切换" else null)
+                        }
+                    }
                     item(key = "directory") {
                         SettingsDirectory(onCategory = onCategory, hooksEnabled = hooksEnabled,
                             mapProvider = values.mapProviderLabel, updateChannel = values.updateChannelLabel)
@@ -222,16 +245,15 @@ internal fun SettingsScreen(
                         PortalSettingGroup("地图服务", 2) { index, rowModifier ->
                             if (index == 0) PortalActionRow("地图提供方", values.mapProviderLabel, onMapProvider, modifier = rowModifier, status = "切换后重建地图")
                             else PortalActionRow("地图 Key", runCatching {
-                                val amap = com.system.location.service.maps.AMapKeySettings.customKey(context)
-                                val tencent = com.system.location.service.maps.TencentKeySettings.customKey(context)
+                                val amap = if (MapProvider.AMAP.usesCustomKey(context)) com.system.location.service.maps.AMapKeySettings.customKey(context) else null
+                                val tencent = if (MapProvider.TENCENT.usesCustomKey(context)) com.system.location.service.maps.TencentKeySettings.customKey(context) else null
                                 when {
                                     amap != null && tencent != null -> "高德、腾讯均使用自定义 Key"
                                     amap != null -> "高德使用自定义 Key"
                                     tencent != null -> "腾讯使用自定义 Key"
                                     else -> "使用内置 Key"
                                 }
-                            }.getOrElse { "Key 读取失败" }, onMapKeys, modifier = rowModifier,
-                                status = "包名与 SHA1 可复制到申请页")
+                            }.getOrElse { "Key 读取失败" }, onMapKeys, modifier = rowModifier)
                         }
                     }
                     item(key = "location") {
@@ -272,7 +294,7 @@ internal fun SettingsScreen(
                                 3 -> PortalSwitchRow(
                                     title = "物理漂移噪声",
                                     status = APPLY_WHILE_RUNNING,
-                                    subtitle = "仅 Xposed/Native：为位置、海拔和精度添加有界微漂移。",
+                                    subtitle = "仅 System：为位置、海拔和精度添加有界微漂移。",
                                     checked = values.physicalNoise,
                                     onCheckedChange = hookAction { context.physicalNoise = it },
                                     modifier = rowModifier,
@@ -282,7 +304,7 @@ internal fun SettingsScreen(
                         }
                     }
                     item(key = "step-simulation") {
-                        StepSimulationControls(preferencesRevision, onConfigChanged)
+                        StepSimulationControls(preferencesRevision, onConfigChanged, hooksEnabled)
                     }
                 }
                 if (category == SettingsCategory.ADVANCED) {
@@ -326,6 +348,9 @@ internal fun SettingsScreen(
                     }
                 }
                 if (category == SettingsCategory.APPS) {
+                    item(key = "policies") {
+                        RoutingPolicies(remember(preferencesRevision) { context.routingJson }, hooksEnabled, onPolicy)
+                    }
                     item(key = "app-scope-guidance") {
                         Text(
                             stringResource(R.string.settings_app_scope_note),
@@ -333,8 +358,55 @@ internal fun SettingsScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
+                    item(key = "battery") {
+                        PortalSettingGroup(stringResource(R.string.settings_battery_group), 4) { index, rowModifier ->
+                            when (index) {
+                                0 -> PortalSwitchRow(
+                                    title = stringResource(R.string.settings_battery_enabled),
+                                    subtitle = stringResource(R.string.settings_battery_enabled_summary),
+                                    status = APPLY_WHILE_RUNNING,
+                                    checked = values.batterySimulationEnabled,
+                                    onCheckedChange = if (hooksEnabled) {
+                                        { enabled ->
+                                            context.batterySimulationEnabled = enabled
+                                            refresh()
+                                            onConfigChanged()
+                                        }
+                                    } else null,
+                                    modifier = rowModifier,
+                                )
+                                1 -> PortalActionRow(
+                                    title = stringResource(R.string.settings_battery_level),
+                                    subtitle = stringResource(
+                                        R.string.settings_battery_level_value,
+                                        values.batterySimulationLevel,
+                                    ),
+                                    onClick = onEditBatteryLevel,
+                                    enabled = hooksEnabled,
+                                    modifier = rowModifier,
+                                )
+                                2 -> PortalActionRow(
+                                    title = stringResource(R.string.settings_battery_targets),
+                                    subtitle = stringResource(
+                                        R.string.settings_battery_targets_count,
+                                        values.batteryTargets.size,
+                                    ),
+                                    onClick = onBatteryTargets,
+                                    enabled = hooksEnabled,
+                                    modifier = rowModifier,
+                                )
+                                3 -> PortalActionRow(
+                                    title = stringResource(R.string.settings_battery_scope),
+                                    subtitle = stringResource(R.string.settings_battery_scope_summary),
+                                    onClick = onRequestBatteryScope,
+                                    enabled = hooksEnabled && values.batteryTargets.isNotEmpty(),
+                                    modifier = rowModifier,
+                                )
+                            }
+                        }
+                    }
                     item(key = "sensors") {
-                        SensorSettingsControls(sensorTargets, onSensorTargets, onEditSensorPackages)
+                        SensorSettingsControls(sensorTargets, onSensorTargets, onEditSensorPackages, hooksEnabled)
                     }
                     item(key = "sensor-app-scope") {
                         PortalSettingGroup(stringResource(R.string.settings_sensor_scope_title), 1) { _, rowModifier ->
@@ -342,16 +414,27 @@ internal fun SettingsScreen(
                                 title = stringResource(R.string.settings_sensor_scope_action),
                                 subtitle = stringResource(R.string.settings_battery_scope_summary),
                                 onClick = onRequestSensorScope,
-                                enabled = xposedEnabled && sensorTargets.isNotEmpty(),
+                                enabled = hooksEnabled && sensorTargets.isNotEmpty(),
                                 modifier = rowModifier,
                             )
                         }
                     }
                 }
                 if (category == SettingsCategory.SYSTEM) {
+                    item(key = "environment-settings") {
+                        val key = com.system.location.service.ui.home.CELL_SUGGESTIONS
+                        PortalSwitchRow("启动时查询附近基站", "向 OpenCelliD 查询目标区域，有数据时询问是否使用。",
+                            status = if (!context.sharedPrefs.contains(key)) "首次启动时询问" else null,
+                            checked = context.sharedPrefs.getBoolean(key, false),
+                            onCheckedChange = if (hooksEnabled) { checked ->
+                                context.sharedPrefs.edit().putBoolean(key, checked).apply(); refresh()
+                            } else null)
+                        PortalActionRow("环境与回放", "数据来源、附近基站和无线环境", { onOpenTools(R.id.nav_environment) },
+                            enabled = hooksEnabled, status = if (hooksEnabled) null else "需要 System")
+                    }
                     item(key = "system-hooks") {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("仅 Xposed/Native 后端有效；未运行或应用失败时，下次启动场景生效。", style = MaterialTheme.typography.bodySmall,
+                            Text("仅 System 模式有效；未运行或应用失败时，下次启动场景生效。", style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                             PortalSettingGroup("运营商身份", 2) { index, rowModifier ->
                                 if (index == 0) {
@@ -360,63 +443,14 @@ internal fun SettingsScreen(
                                         status = APPLY_WHILE_RUNNING,
                                         subtitle = "默认关闭；开启后默认全局，可切换为分应用。",
                                         checked = values.carrierIdentityEnabled,
-                                        onCheckedChange = {
-                                            context.carrierIdentityEnabled = it
-                                            refresh()
-                                            onConfigChanged()
-                                        },
+                                        onCheckedChange = hookAction { context.carrierIdentityEnabled = it },
                                         modifier = rowModifier,
                                     )
                                 } else {
                                     PortalActionRow(
                                         title = "编辑运营商身份",
                                         subtitle = "双卡、国家/运营商、全局与分应用路由",
-                                        onClick = onCarrierIdentity,
-                                        modifier = rowModifier,
-                                    )
-                                }
-                            }
-                            PortalSettingGroup(stringResource(R.string.settings_battery_group), 4) { index, rowModifier ->
-                                when (index) {
-                                    0 -> PortalSwitchRow(
-                                        title = stringResource(R.string.settings_battery_enabled),
-                                        subtitle = stringResource(R.string.settings_battery_enabled_summary),
-                                        status = APPLY_WHILE_RUNNING,
-                                        checked = values.batterySimulationEnabled,
-                                        onCheckedChange = if (xposedEnabled) {
-                                            { enabled ->
-                                                context.batterySimulationEnabled = enabled
-                                                refresh()
-                                                onConfigChanged()
-                                            }
-                                        } else null,
-                                        modifier = rowModifier,
-                                    )
-                                    1 -> PortalActionRow(
-                                        title = stringResource(R.string.settings_battery_level),
-                                        subtitle = stringResource(
-                                            R.string.settings_battery_level_value,
-                                            values.batterySimulationLevel,
-                                        ),
-                                        onClick = onEditBatteryLevel,
-                                        enabled = xposedEnabled,
-                                        modifier = rowModifier,
-                                    )
-                                    2 -> PortalActionRow(
-                                        title = stringResource(R.string.settings_battery_targets),
-                                        subtitle = stringResource(
-                                            R.string.settings_battery_targets_count,
-                                            values.batteryTargets.size,
-                                        ),
-                                        onClick = onBatteryTargets,
-                                        enabled = xposedEnabled,
-                                        modifier = rowModifier,
-                                    )
-                                    3 -> PortalActionRow(
-                                        title = stringResource(R.string.settings_battery_scope),
-                                        subtitle = stringResource(R.string.settings_battery_scope_summary),
-                                        onClick = onRequestBatteryScope,
-                                        enabled = xposedEnabled && values.batteryTargets.isNotEmpty(),
+                                        onClick = onCarrierIdentity, enabled = hooksEnabled,
                                         modifier = rowModifier,
                                     )
                                 }
@@ -461,7 +495,7 @@ internal fun SettingsScreen(
                 if (category == SettingsCategory.ADVANCED) {
                     item(key = "advanced-hooks") {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("仅 Xposed/Native 后端有效；未运行或应用失败时，下次启动场景生效。", style = MaterialTheme.typography.bodySmall,
+                            Text("仅 System 模式有效；未运行或应用失败时，下次启动场景生效。", style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                             val controls: List<@Composable (Modifier) -> Unit> = listOf(
                                 { rowModifier ->
@@ -534,7 +568,7 @@ internal fun SettingsScreen(
                                     PortalSwitchRow(
                                         title = "按设定间隔广播",
                                         status = APPLY_WHILE_RUNNING,
-                                        subtitle = "仅 Xposed/Native：开启时采用设定间隔，关闭时广播间隔至少为 500 ms。",
+                                        subtitle = "仅 System：开启时采用设定间隔，关闭时广播间隔至少为 500 ms。",
                                         checked = values.loopBroadcastlocation,
                                         onCheckedChange = hookAction { context.loopBroadcastlocation = it },
                                         modifier = rowModifier,
@@ -548,9 +582,12 @@ internal fun SettingsScreen(
                     }
                 }
                 if (category == SettingsCategory.GNSS) {
+                    item(key = "satellite-settings") {
+                        PortalActionRow("卫星观测与回放", "查看设备观测和卫星回放选项", { onOpenTools(R.id.nav_satellite_settings) })
+                    }
                     item(key = "gnss-policy") {
                         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Text("仅 Xposed/Native 后端有效；未运行或应用失败时，下次启动场景生效。", style = MaterialTheme.typography.bodySmall,
+                            Text("仅 System 模式有效；未运行或应用失败时，下次启动场景生效。", style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                             GnssPolicyControls(enabled = hooksEnabled, onChanged = { refresh(); onConfigChanged() })
                             PortalSettingGroup("卫星数量", 1) { _, rowModifier ->
@@ -570,12 +607,12 @@ internal fun SettingsScreen(
                 }
                 if (category == SettingsCategory.APPS) {
                     item(key = "apps") {
-                        PortalSettingGroup("分应用规则", 2) { index, rowModifier ->
+                        PortalSettingGroup("全局排除与固定点", 2) { index, rowModifier ->
                             when (index) {
-                                0 -> PortalActionRow("分应用路由（实验）", "${routingSummary.first}\n仅 Xposed/Native：选择不接收模拟定位的应用。", onAppRouting, enabled = hooksEnabled, status = APPLY_WHILE_RUNNING,
+                                0 -> PortalActionRow("全局排除", "${routingSummary.first}\n仅 System：选择不接收模拟定位的应用。", onAppRouting, enabled = hooksEnabled, status = APPLY_WHILE_RUNNING,
                                     modifier = rowModifier,
                                 )
-                                1 -> PortalActionRow("分应用固定点（实验）", "${routingSummary.second}\n仅 Xposed/Native：为选定应用指定已保存位置。", onAppPoint, enabled = hooksEnabled, status = APPLY_WHILE_RUNNING,
+                                1 -> PortalActionRow("分应用固定点", "${routingSummary.second}\n仅 System：为选定应用指定已保存位置。", onAppPoint, enabled = hooksEnabled, status = APPLY_WHILE_RUNNING,
                                     modifier = rowModifier,
                                 )
                             }

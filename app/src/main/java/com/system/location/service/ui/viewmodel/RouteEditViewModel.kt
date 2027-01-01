@@ -1,5 +1,8 @@
 package com.system.location.service.ui.viewmodel
 
+import com.system.location.service.ui.mock.routeEditorMessage
+import androidx.core.content.ContextCompat
+import com.system.location.service.R
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -21,8 +24,9 @@ import java.io.File
 
 /** Serializes editor events; async planning is generation-checked by the pure draft controller. */
 class RouteEditViewModel(application: Application) : AndroidViewModel(application) {
+    private val localized get() = ContextCompat.getContextForLanguage(getApplication<Application>())
     private val events = Channel<suspend (RouteDraftController) -> Unit>(Channel.UNLIMITED)
-    private val mutable = MutableStateFlow(RouteDraft(message = "正在恢复草稿"))
+    private val mutable = MutableStateFlow(RouteDraft(restoring = true))
     val state = mutable.asStateFlow()
     private val mutableMessage = MutableStateFlow<String?>(null)
     val message = mutableMessage.asStateFlow()
@@ -33,7 +37,7 @@ class RouteEditViewModel(application: Application) : AndroidViewModel(applicatio
             launch { draft.state.collect { mutable.value = it } }
             for (event in events) {
                 try { event(draft) } catch (cancelled: CancellationException) { throw cancelled }
-                catch (error: Exception) { mutableMessage.value = error.message ?: "路线操作失败" }
+                catch (error: Exception) { mutableMessage.value = error.routeEditorMessage(localized) }
             }
         }
     }
@@ -52,9 +56,9 @@ class RouteEditViewModel(application: Application) : AndroidViewModel(applicatio
                 try {
                     val segments = withTimeout(30_000) { com.system.location.service.maps.MapServices(getApplication()).walk(request) }
                     draft.complete(request, segments)
-                } catch (timeout: TimeoutCancellationException) { draft.fail(request, "路线规划超时，请重试") }
+                } catch (timeout: TimeoutCancellationException) { draft.fail(request, DraftNotice.TIMEOUT.name) }
                 catch (cancelled: CancellationException) { throw cancelled }
-                catch (error: Exception) { draft.fail(request, error.message ?: "路线规划失败") }
+                catch (error: Exception) { draft.fail(request, error.message ?: DraftNotice.PLAN_FAILED.name) }
             }
         }
     }
@@ -70,8 +74,8 @@ class RouteEditViewModel(application: Application) : AndroidViewModel(applicatio
             with(LibraryRepositories.scenarios) { if (get(scene.id) == null) create(scene) else update(scene) }
             context.selectRoute = saved.toHistorical()
             mutableMessage.value = if (start) {
-                if (ScenarioRuntime.start(scene).await()) "路线已保存，场景已启动" else ScenarioRuntime.state.value.error?.reason ?: "启动失败"
-            } else "路线已保存"
+                if (ScenarioRuntime.start(scene).await()) localized.getString(R.string.editor_started) else ScenarioRuntime.state.value.error?.reason ?: localized.getString(R.string.library_start_failed)
+            } else localized.getString(R.string.editor_saved)
         }
     }
     fun clearMessage() { mutableMessage.value = null }

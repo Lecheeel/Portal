@@ -21,11 +21,16 @@ class RouteEditorActionsTest {
     }
 
     @Test fun `restoration blocks editor actions until saved draft arrives`() {
-        val actions = RouteEditorActions.from(RouteDraft(message = "正在恢复草稿", start = start, end = end))
+        val actions = RouteEditorActions.from(RouteDraft(restoring = true, start = start, end = end))
         assertTrue(actions.restoring)
         assertFalse(actions.canPlan)
         assertFalse(actions.canUndo)
         assertFalse(actions.canSave)
+    }
+
+    @Test fun `a translated status cannot block editing`() {
+        val draft = RouteDraft(start = start, end = end, message = "正在恢复草稿")
+        assertTrue(RouteEditorActions.from(draft).canPlan)
     }
 
     @Test fun `planning cannot be submitted twice`() {

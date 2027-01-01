@@ -14,8 +14,7 @@ internal data class RouteEditorActions(
 ) {
     companion object {
         fun from(draft: RouteDraft): RouteEditorActions {
-            // The ViewModel currently publishes restoration as a message, before loading the draft.
-            val restoring = draft.message == "正在恢复草稿"
+            val restoring = draft.restoring
             val planning = draft.phase == DraftPhase.PLANNING
             return RouteEditorActions(
                 restoring = restoring,

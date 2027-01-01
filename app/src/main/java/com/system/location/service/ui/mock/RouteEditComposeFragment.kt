@@ -1,5 +1,8 @@
 package com.system.location.service.ui.mock
 
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalContext
+import com.system.location.service.R
 import android.graphics.Color
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
@@ -224,8 +227,8 @@ open class RouteEditComposeFragment : Fragment() {
         discardStroke()
         map.clear()
         previewLine = null
-        draft.start?.let { map.marker(it, "起点") }
-        draft.end?.let { map.marker(it, "终点") }
+        draft.start?.let { map.marker(it, getString(R.string.end_start)) }
+        draft.end?.let { map.marker(it, getString(R.string.end_finish)) }
         draft.route?.let { route ->
             if (route.points.size >= 2) {
                 map.line(route.points.map { CoordinateTransform.toGcj02(it) }, Color.rgb(30, 110, 230))
@@ -290,6 +293,7 @@ private fun RouteEditScreen(
     onPlace: (Gcj02) -> Unit,
 ) {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val context = LocalContext.current
     val draft by model.state.collectAsStateWithLifecycle()
     val actions = RouteEditorActions.from(draft)
     val restoring = actions.restoring
@@ -331,7 +335,7 @@ private fun RouteEditScreen(
                 model.state.value.selecting != current.endpoint || !lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
             ) return@LaunchedEffect
             suggestions = result
-            searchMessage = if (result.isEmpty()) "未找到地点，请直接点击地图" else null
+            searchMessage = if (result.isEmpty()) context.getString(R.string.editor_not_found) else null
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {
@@ -339,7 +343,7 @@ private fun RouteEditScreen(
             if (request == current && model.state.value.generation == current.generation &&
                 model.state.value.selecting == current.endpoint &&
                 lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
-            ) searchMessage = error.message ?: "地点搜索失败，请重试"
+            ) searchMessage = error.message ?: context.getString(R.string.editor_search_error)
         } finally {
             // Never update state after effect disposal or cancellation.
             if (coroutineContext[kotlinx.coroutines.Job]?.isActive == true && request == current &&
@@ -351,19 +355,19 @@ private fun RouteEditScreen(
     if (clearDialog) {
         AlertDialog(
             onDismissRequest = { clearDialog = false },
-            title = { Text("清空当前路线？") },
-            text = { Text("当前未保存的路线将被清空。") },
-            confirmButton = { TextButton(onClick = { cancelSearch(); model.cancel(); clearDialog = false }) { Text("清空") } },
-            dismissButton = { TextButton(onClick = { clearDialog = false }) { Text("继续编辑") } },
+            title = { Text(context.getString(R.string.editor_clear_title)) },
+            text = { Text(context.getString(R.string.editor_clear_hint)) },
+            confirmButton = { TextButton(onClick = { cancelSearch(); model.cancel(); clearDialog = false }) { Text(context.getString(R.string.editor_clear)) } },
+            dismissButton = { TextButton(onClick = { clearDialog = false }) { Text(context.getString(R.string.editor_continue)) } },
         )
     }
     pendingMode?.let { mode ->
         AlertDialog(
             onDismissRequest = { pendingMode = null },
-            title = { Text("切换绘制方式？") },
-            text = { Text("当前未保存的路线将被清空。") },
-            confirmButton = { TextButton(onClick = { cancelSearch(); model.mode(mode); pendingMode = null }) { Text("切换") } },
-            dismissButton = { TextButton(onClick = { pendingMode = null }) { Text("继续编辑") } },
+            title = { Text(context.getString(R.string.editor_change_title)) },
+            text = { Text(context.getString(R.string.editor_clear_hint)) },
+            confirmButton = { TextButton(onClick = { cancelSearch(); model.mode(mode); pendingMode = null }) { Text(context.getString(R.string.editor_change)) } },
+            dismissButton = { TextButton(onClick = { pendingMode = null }) { Text(context.getString(R.string.editor_continue)) } },
         )
     }
 
@@ -377,18 +381,18 @@ private fun RouteEditScreen(
         }
         AlertDialog(
             onDismissRequest = { saveSnapshot = null },
-            title = { Text("确认 ${snapshot.points.size} 个路线点") },
+            title = { Text(context.getString(R.string.editor_confirm, snapshot.points.size)) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
-                    Text("将保存当前完整路线。运行中的场景使用确认时的快照。", style = MaterialTheme.typography.bodySmall)
+                    Text(context.getString(R.string.editor_snapshot), style = MaterialTheme.typography.bodySmall)
                     Spacer(Modifier.height(PortalSpacing.sm))
                     OutlinedTextField(
                         value = saveName,
                         onValueChange = { saveName = it },
                         singleLine = true,
-                        label = { Text("路线名称") },
+                        label = { Text(context.getString(R.string.editor_name)) },
                         isError = saveName.isBlank(),
-                        supportingText = { if (saveName.isBlank()) Text("名称不能为空") },
+                        supportingText = { if (saveName.isBlank()) Text(context.getString(R.string.library_name_required)) },
                         modifier = Modifier.fillMaxWidth(),
                     )
                     Spacer(Modifier.height(PortalSpacing.sm))
@@ -397,7 +401,7 @@ private fun RouteEditScreen(
                             FilterChip(
                                 selected = saveMode == mode,
                                 onClick = { saveMode = mode },
-                                label = { Text(modeLabel(mode)) },
+                                label = { Text(stringResource(modeLabel(mode))) },
                             )
                         }
                     }
@@ -405,18 +409,18 @@ private fun RouteEditScreen(
             },
             confirmButton = {
                 Column(horizontalAlignment = Alignment.End) {
-                    TextButton(onClick = { save(false) }, enabled = saveName.isNotBlank()) { Text("保存") }
-                    TextButton(onClick = { save(true) }, enabled = saveName.isNotBlank()) { Text("保存并启动") }
+                    TextButton(onClick = { save(false) }, enabled = saveName.isNotBlank()) { Text(context.getString(R.string.common_save)) }
+                    TextButton(onClick = { save(true) }, enabled = saveName.isNotBlank()) { Text(context.getString(R.string.editor_save_start)) }
                 }
             },
-            dismissButton = { TextButton(onClick = { saveSnapshot = null }) { Text("取消") } },
+            dismissButton = { TextButton(onClick = { saveSnapshot = null }) { Text(context.getString(R.string.common_cancel)) } },
         )
     }
 
     if (suggestions.isNotEmpty() && request?.generation == draft.generation && request?.endpoint == draft.selecting) {
         AlertDialog(
             onDismissRequest = { cancelSearch() },
-            title = { Text("选择地点") },
+            title = { Text(context.getString(R.string.home_pick)) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     suggestions.forEach { suggestion ->
@@ -438,7 +442,7 @@ private fun RouteEditScreen(
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { cancelSearch() }) { Text("取消") } },
+            confirmButton = { TextButton(onClick = { cancelSearch() }) { Text(context.getString(R.string.common_cancel)) } },
         )
     }
 
@@ -457,7 +461,7 @@ private fun RouteEditScreen(
                             else { cancelSearch(); model.mode(mode) }
                         }
                     },
-                    label = { Text(editorModeLabel(mode)) },
+                    label = { Text(stringResource(editorModeLabel(mode))) },
                 )
             }
         }
@@ -470,7 +474,7 @@ private fun RouteEditScreen(
                 onValueChange = { query = it; cancelSearch() },
                 enabled = !restoring,
                 singleLine = true,
-                label = { Text("搜索地点") },
+                label = { Text(context.getString(R.string.home_search)) },
                 modifier = Modifier.weight(1f),
             )
             TextButton(
@@ -481,7 +485,7 @@ private fun RouteEditScreen(
                     searching = true
                     request = EditorSearch(query.trim(), draft.generation, draft.selecting, ++searchAttempt)
                 },
-            ) { Text(if (searching) "搜索中" else "搜索") }
+            ) { Text(if (searching) context.getString(R.string.editor_searching) else context.getString(R.string.action_search)) }
         }
         if (searching || planning || restoring) LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 4.dp))
         searchMessage?.let {
@@ -493,14 +497,14 @@ private fun RouteEditScreen(
                     selected = draft.selecting == Endpoint.START,
                     enabled = !restoring,
                     onClick = { cancelSearch(); model.select(Endpoint.START) },
-                    label = { Text(if (draft.start == null) "选择起点" else "起点已选") },
+                    label = { Text(if (draft.start == null) context.getString(R.string.editor_choose_start) else context.getString(R.string.editor_start_selected)) },
                 )
                 Spacer(Modifier.padding(4.dp))
                 FilterChip(
                     selected = draft.selecting == Endpoint.END,
                     enabled = !restoring,
                     onClick = { cancelSearch(); model.select(Endpoint.END) },
-                    label = { Text(if (draft.end == null) "选择终点" else "终点已选") },
+                    label = { Text(if (draft.end == null) context.getString(R.string.editor_choose_end) else context.getString(R.string.editor_end_selected)) },
                 )
             }
         }
@@ -508,9 +512,9 @@ private fun RouteEditScreen(
             transitionSpec = { fadeIn(tween(140)) togetherWith fadeOut(tween(100)) }) { mode ->
             Text(
                 text = when (mode) {
-                    DrawingMode.PLAN -> "点击地图设置起终点，沿道路规划步行路线"
-                    DrawingMode.POINTS -> "依次点击地图加点，按顺序连接"
-                    DrawingMode.FREEHAND -> "单指画线 · 双指移动/缩放并取消当前笔画 · 多笔之间直线连接"
+                    DrawingMode.PLAN -> context.getString(R.string.editor_plan_hint)
+                    DrawingMode.POINTS -> context.getString(R.string.editor_points_hint)
+                    DrawingMode.FREEHAND -> context.getString(R.string.editor_draw_hint)
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -520,9 +524,12 @@ private fun RouteEditScreen(
     }
     val editorActions: @Composable () -> Unit = {
         PortalCard(modifier = Modifier.padding(12.dp)) {
-            val status = if (planning) "正在规划步行路线…" else draft.message ?: if (draft.mode == DrawingMode.PLAN) {
-                "起点${if (draft.start == null) "未选" else "已选"} · 终点${if (draft.end == null) "未选" else "已选"}"
-            } else "从地图开始绘制你的路线"
+            val status = if (restoring) context.getString(R.string.editor_restore) else if (planning) context.getString(R.string.editor_planning)
+            else draft.statusText(context) ?: if (draft.mode == DrawingMode.PLAN) {
+                context.getString(R.string.editor_endpoints,
+                    if (draft.start == null) context.getString(R.string.editor_unset) else context.getString(R.string.editor_set),
+                    if (draft.end == null) context.getString(R.string.editor_unset) else context.getString(R.string.editor_set))
+            } else context.getString(R.string.editor_draw_start)
             AnimatedContent(targetState = status to (draft.phase == DraftPhase.ERROR), label = "route-editor-status",
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                 transitionSpec = { fadeIn(tween(140)) togetherWith fadeOut(tween(100)) }) { (message, failed) ->
@@ -536,20 +543,20 @@ private fun RouteEditScreen(
                         onClick = { cancelSearch(); model.plan() },
                         enabled = actions.canPlan,
                         modifier = Modifier.weight(1f),
-                    ) { Text(if (planning) "规划中…" else "规划") }
+                    ) { Text(if (planning) context.getString(R.string.editor_busy) else context.getString(R.string.editor_plan)) }
                 } else {
                     OutlinedButton(
                         onClick = { cancelSearch(); model.undo() },
                         enabled = actions.canUndo,
                         modifier = Modifier.weight(1f),
-                    ) { Text("撤销") }
+                    ) { Text(context.getString(R.string.editor_undo)) }
                 }
                 OutlinedButton(
                     onClick = { clearDialog = true },
                     enabled = !restoring && hasGeometry,
                     modifier = Modifier.weight(1f),
                 ) {
-                    Text("清空")
+                    Text(context.getString(R.string.editor_clear))
                 }
             }
             Spacer(Modifier.height(PortalSpacing.sm))
@@ -558,13 +565,13 @@ private fun RouteEditScreen(
                     val current = model.state.value
                     if (RouteEditorActions.from(current).canSave) {
                         saveSnapshot = current.route?.frozen()
-                        saveName = saveSnapshot?.name ?: "地图路线"
+                        saveName = context.getString(if (current.mode == DrawingMode.PLAN) R.string.editor_map_name else R.string.editor_manual_name)
                         saveMode = RouteMode.ONCE
                     }
                 },
                 enabled = actions.canSave,
                 modifier = Modifier.fillMaxWidth(),
-            ) { Text("保存路线") }
+            ) { Text(context.getString(R.string.editor_save)) }
         }
     }
     val editorMap = remember {
@@ -609,13 +616,13 @@ private fun RouteEditScreen(
 }
 
 private fun editorModeLabel(mode: DrawingMode) = when (mode) {
-    DrawingMode.PLAN -> "规划"
-    DrawingMode.POINTS -> "加点"
-    DrawingMode.FREEHAND -> "画线"
+    DrawingMode.PLAN -> R.string.editor_plan
+    DrawingMode.POINTS -> R.string.editor_add
+    DrawingMode.FREEHAND -> R.string.editor_freehand
 }
 
 private fun modeLabel(mode: RouteMode) = when (mode) {
-    RouteMode.ONCE -> "单次"
-    RouteMode.LOOP -> "循环（闭合回起点）"
-    RouteMode.PING_PONG -> "往返"
+    RouteMode.ONCE -> R.string.route_once
+    RouteMode.LOOP -> R.string.library_loop
+    RouteMode.PING_PONG -> R.string.route_return
 }

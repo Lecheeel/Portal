@@ -16,6 +16,22 @@ class RouteDraftTest {
     private val mid = Gcj02(25.1, 119.1)
     private val end = Gcj02(25.2, 119.2)
     private fun ready(store: Store = Store()) = RouteDraftController(store).apply { pick(start); pick(end) }
+    @Test fun statusSurvivesReloadAndReadsLegacyMessagesWithoutChangingGeometry() {
+        val store = Store()
+        val controller = RouteDraftController(store)
+        controller.mode(DrawingMode.POINTS)
+        controller.appendStroke(listOf(start, end))
+        val encoded = requireNotNull(store.text)
+        assertFalse(encoded.contains("restoring"))
+        assertTrue(encoded.contains(DraftNotice.MANUAL_READY.name))
+        store.text = encoded.replace(DraftNotice.MANUAL_READY.name, "2 个点 · 可继续编辑或保存")
+        val restored = RouteDraftController(store).state.value
+        assertFalse(restored.restoring)
+        assertEquals(controller.state.value.route, restored.route)
+        assertEquals(DraftNotice.MANUAL_READY, DraftNotice.fromMessage(restored.message))
+        assertEquals("disk full", DraftNotice.WRITE_FAILED.detail("草稿保存失败：disk full"))
+        assertNull(DraftNotice.fromMessage("unexpected provider error"))
+    }
     @Test fun assemblesAllSequentialStepsAndDeduplicatesOnlyAdjacentPoints() {
         val c = ready(); val request = c.beginPlan()!!
         assertTrue(c.complete(request, listOf(listOf(start, mid), listOf(mid, end))))

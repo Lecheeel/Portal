@@ -1,5 +1,7 @@
 package com.system.location.service.ui.environment
 
+import androidx.core.content.ContextCompat
+import com.system.location.service.R
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
@@ -30,6 +32,7 @@ internal class EnvironmentEditorViewModel(
     application: Application,
     handle: SavedStateHandle,
 ) : AndroidViewModel(application) {
+    private val localized get() = ContextCompat.getContextForLanguage(getApplication<Application>())
     val originalName: String = handle["name"] ?: ""
     private val draftName = handle.get<String>("draftName") ?: UUID.randomUUID().toString().also { handle["draftName"] = it }
     private val drafts = EnvironmentStore(File(application.cacheDir, "environment-editor-drafts"))
@@ -45,7 +48,7 @@ internal class EnvironmentEditorViewModel(
                 try { withContext(Dispatchers.IO) { drafts.save(draftName, profile) } }
                 catch (cancelled: CancellationException) { throw cancelled }
                 catch (error: Exception) {
-                    mutable.value = state.value.copy(error = "草稿暂存失败：${error.message}，请保存环境后再退出")
+                    mutable.value = state.value.copy(error = localized.getString(R.string.env_draft_failed, error.message.orEmpty()))
                 }
             }
         }
@@ -66,7 +69,7 @@ internal class EnvironmentEditorViewModel(
                 mutable.value = EnvironmentEditorState(profile, busy = false)
             } catch (cancelled: CancellationException) { throw cancelled }
             catch (error: Exception) {
-                mutable.value = EnvironmentEditorState(busy = false, error = "读取失败：${error.message}")
+                mutable.value = EnvironmentEditorState(busy = false, error = localized.getString(R.string.env_load_failed, error.message.orEmpty()))
             }
         }
     }
@@ -83,10 +86,10 @@ internal class EnvironmentEditorViewModel(
         viewModelScope.launch {
             mutable.value = current.copy(busy = true, error = null)
             try {
-                require(name.isNotBlank()) { "请输入环境名称" }
+                require(name.isNotBlank()) { localized.getString(R.string.env_enter_name) }
                 val hasOrigin = latitude.isNotBlank() || longitude.isNotBlank()
                 val origin = if (hasOrigin) Wgs84(latitude.trim().toDouble(), longitude.trim().toDouble()) else null
-                require(origin != null || accuracy.isBlank()) { "请先填写环境坐标" }
+                require(origin != null || accuracy.isBlank()) { localized.getString(R.string.env_enter_coords) }
                 val next = profile.copy(source = EnvironmentSourceType.REPLAY, origin = origin,
                     originAccuracyMeters = accuracy.trim().takeIf { it.isNotEmpty() }?.toDouble())
                 withContext(Dispatchers.IO) {
@@ -97,7 +100,7 @@ internal class EnvironmentEditorViewModel(
                 mutable.value = current.copy(profile = next, busy = false, saved = true)
             } catch (cancelled: CancellationException) { throw cancelled }
             catch (error: Exception) {
-                mutable.value = current.copy(busy = false, error = "保存失败：${error.message ?: "请检查输入"}")
+                mutable.value = current.copy(busy = false, error = localized.getString(R.string.env_save_failed, error.message ?: localized.getString(R.string.env_check_input)))
             }
         }
     }

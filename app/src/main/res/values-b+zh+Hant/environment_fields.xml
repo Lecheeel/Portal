@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="field_ble_add">新增 BLE 信標</string>
+    <string name="field_ble_edit">編輯 BLE 信標</string>
+    <string name="field_address">地址</string>
+    <string name="field_name">廣播名稱</string>
+    <string name="field_hex">廣播資料 Hex（可選）</string>
+    <string name="field_bad_hex">廣播資料 Hex 無效或 AD 結構不完整</string>
+    <string name="field_bad_ble">信標欄位無效</string>
+    <string name="field_ble_save">儲存信標</string>
+    <string name="field_wifi_add">新增 Wi-Fi AP</string>
+    <string name="field_wifi_edit">編輯 Wi-Fi AP</string>
+    <string name="field_frequency">頻率 (MHz)</string>
+    <string name="field_standard">Wi-Fi 標準編號</string>
+    <string name="field_connected">連線中的 AP</string>
+    <string name="field_bad_freq">頻率不是有效的 Wi-Fi 通道中心頻率</string>
+    <string name="field_bad_wifi">Wi-Fi AP 欄位無效</string>
+    <string name="field_wifi_save">儲存 AP</string>
+    <string name="field_cdma_add">新增 CDMA 小區</string>
+    <string name="field_cdma_edit">編輯 CDMA 小區</string>
+    <string name="field_lat">基站緯度（1/4 秒，可選）</string>
+    <string name="field_lon">基站經度（1/4 秒，可選）</string>
+    <string name="field_registered">目前註冊的小區</string>
+    <string name="field_bad_cdma">CDMA 小區欄位無效</string>
+    <string name="field_cdma_save">儲存 CDMA 小區</string>
+    <string name="field_cell_add">新增蜂窩小區</string>
+    <string name="field_cell_edit">編輯蜂窩小區</string>
+    <string name="field_type">制式：%1$s</string>
+    <string name="field_digits">MNC 位數：%1$s</string>
+    <string name="field_unknown">未知</string>
+    <string name="field_length">%1$d 位</string>
+    <string name="field_carrier">電信業者名稱（選填）</string>
+    <string name="field_number">MNC 必須是數字</string>
+    <string name="field_required">MNC 必須是 %1$d 位數字</string>
+    <string name="field_bad_cell">蜂窩小區欄位無效</string>
+    <string name="field_cell_save">儲存小區</string>
+    <string name="field_optional">%1$s（選填）</string>
+</resources>

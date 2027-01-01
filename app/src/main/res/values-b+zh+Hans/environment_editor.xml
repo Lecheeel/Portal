@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="env_bt">蓝牙</string>
+    <string name="env_cell">蜂窝</string>
+    <string name="env_cdma_kind">CDMA</string>
+    <string name="env_connected">已连接</string>
+    <string name="env_registered">已注册</string>
+    <string name="env_beacon">BLE 信标</string>
+    <string name="env_create">新建环境</string>
+    <string name="env_filename">名称用于文件保存；支持字母、数字、点、下划线和连字符</string>
+    <string name="env_position">回放位置（WGS84）</string>
+    <string name="env_position_hint">坐标与精度可留空暂存；用于回放时需填写，且模拟位置应在此坐标附近。</string>
+    <string name="env_lat">纬度</string>
+    <string name="env_lng">经度</string>
+    <string name="env_accuracy">精度（米）</string>
+    <string name="env_items">%1$s · %2$d 条</string>
+    <string name="env_summary">Wi-Fi %1$d · 蓝牙 %2$d · 小区 %3$d</string>
+    <string name="env_add_kind">添加%1$s</string>
+    <string name="env_empty_kind">还没有%1$s数据，可直接手动添加。</string>
+    <string name="env_save">保存环境</string>
+    <string name="env_back">返回</string>
+    <string name="env_bssid_exists">BSSID 已存在</string>
+    <string name="env_bt_exists">蓝牙地址已存在</string>
+    <string name="env_cell_exists">蜂窝小区已存在</string>
+    <string name="env_cdma_exists">CDMA 小区已存在</string>
+    <string name="env_draft_failed">草稿暂存失败：%1$s，请保存环境后再退出</string>
+    <string name="env_load_failed">读取失败：%1$s</string>
+    <string name="env_enter_name">请输入环境名称</string>
+    <string name="env_enter_coords">请先填写环境坐标</string>
+    <string name="env_save_failed">保存失败：%1$s</string>
+    <string name="env_check_input">请检查输入</string>
+</resources>

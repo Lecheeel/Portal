@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="field_ble_add">BLE ビーコンを追加</string>
+    <string name="field_ble_edit">BLE ビーコンを編集</string>
+    <string name="field_address">アドレス</string>
+    <string name="field_name">広告名</string>
+    <string name="field_hex">広告データ（16 進数、任意）</string>
+    <string name="field_bad_hex">16 進データが無効か、AD 構造が不完全です</string>
+    <string name="field_bad_ble">ビーコンの入力内容が正しくありません</string>
+    <string name="field_ble_save">ビーコンを保存</string>
+    <string name="field_wifi_add">Wi-Fi AP を追加</string>
+    <string name="field_wifi_edit">Wi-Fi AP を編集</string>
+    <string name="field_frequency">周波数（MHz）</string>
+    <string name="field_standard">Wi-Fi 規格番号</string>
+    <string name="field_connected">接続中の AP</string>
+    <string name="field_bad_freq">有効な Wi-Fi チャンネルの中心周波数を入力してください</string>
+    <string name="field_bad_wifi">Wi-Fi AP の入力内容が正しくありません</string>
+    <string name="field_wifi_save">AP を保存</string>
+    <string name="field_cdma_add">CDMA セルを追加</string>
+    <string name="field_cdma_edit">CDMA セルを編集</string>
+    <string name="field_lat">基地局の緯度（1/4 秒、任意）</string>
+    <string name="field_lon">基地局の経度（1/4 秒、任意）</string>
+    <string name="field_registered">現在登録中のセル</string>
+    <string name="field_bad_cdma">CDMA セルの入力内容が正しくありません</string>
+    <string name="field_cdma_save">CDMA セルを保存</string>
+    <string name="field_cell_add">セルを追加</string>
+    <string name="field_cell_edit">セルを編集</string>
+    <string name="field_type">通信方式：%1$s</string>
+    <string name="field_digits">MNC の桁数：%1$s</string>
+    <string name="field_unknown">不明</string>
+    <string name="field_length">%1$d 桁</string>
+    <string name="field_carrier">通信事業者名（任意）</string>
+    <string name="field_number">MNC は数字のみで入力してください</string>
+    <string name="field_required">MNC は %1$d 桁で入力してください</string>
+    <string name="field_bad_cell">セルの入力内容が正しくありません</string>
+    <string name="field_cell_save">セルを保存</string>
+    <string name="field_optional">%1$s（任意）</string>
+</resources>

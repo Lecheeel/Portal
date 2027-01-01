@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="field_ble_add">Add BLE beacon</string>
+    <string name="field_ble_edit">Edit BLE beacon</string>
+    <string name="field_address">Address</string>
+    <string name="field_name">Advertised name</string>
+    <string name="field_hex">Advertising data in hex (optional)</string>
+    <string name="field_bad_hex">Invalid hex or incomplete AD structure</string>
+    <string name="field_bad_ble">Invalid beacon fields</string>
+    <string name="field_ble_save">Save beacon</string>
+    <string name="field_wifi_add">Add Wi-Fi AP</string>
+    <string name="field_wifi_edit">Edit Wi-Fi AP</string>
+    <string name="field_frequency">Frequency (MHz)</string>
+    <string name="field_standard">Wi-Fi standard number</string>
+    <string name="field_connected">Connected AP</string>
+    <string name="field_bad_freq">Enter a valid Wi-Fi channel center frequency</string>
+    <string name="field_bad_wifi">Invalid Wi-Fi AP fields</string>
+    <string name="field_wifi_save">Save AP</string>
+    <string name="field_cdma_add">Add CDMA cell</string>
+    <string name="field_cdma_edit">Edit CDMA cell</string>
+    <string name="field_lat">Tower latitude (¼ arcsec, optional)</string>
+    <string name="field_lon">Tower longitude (¼ arcsec, optional)</string>
+    <string name="field_registered">Currently registered cell</string>
+    <string name="field_bad_cdma">Invalid CDMA cell fields</string>
+    <string name="field_cdma_save">Save CDMA cell</string>
+    <string name="field_cell_add">Add cellular cell</string>
+    <string name="field_cell_edit">Edit cellular cell</string>
+    <string name="field_type">Network type: %1$s</string>
+    <string name="field_digits">MNC digits: %1$s</string>
+    <string name="field_unknown">Unknown</string>
+    <string name="field_length">%1$d digits</string>
+    <string name="field_carrier">Carrier name (optional)</string>
+    <string name="field_number">MNC must contain digits only</string>
+    <string name="field_required">MNC must have %1$d digits</string>
+    <string name="field_bad_cell">Invalid cell fields</string>
+    <string name="field_cell_save">Save cell</string>
+    <string name="field_optional">%1$s (optional)</string>
+</resources>

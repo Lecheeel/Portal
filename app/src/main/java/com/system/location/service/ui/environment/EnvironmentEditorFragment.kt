@@ -1,5 +1,7 @@
 package com.system.location.service.ui.environment
 
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.ui.platform.LocalContext
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -44,7 +46,7 @@ class EnvironmentEditorFragment : Fragment() {
                         Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                             if (state.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
                             state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-                            TextButton(model::load, enabled = !state.busy) { Text("重新加载") }
+                            TextButton(model::load, enabled = !state.busy) { Text(getString(R.string.env_reload)) }
                         }
                     } else EnvironmentProfileEditor(profile, state, model.originalName, model::update,
                         model::save, { findNavController().popBackStack() })
@@ -66,16 +68,18 @@ private fun EnvironmentProfileEditor(
     var latitude by rememberSaveable { mutableStateOf(profile.origin?.latitude?.toString().orEmpty()) }
     var longitude by rememberSaveable { mutableStateOf(profile.origin?.longitude?.toString().orEmpty()) }
     var accuracy by rememberSaveable { mutableStateOf(profile.originAccuracyMeters?.toString().orEmpty()) }
+    val context = LocalContext.current
     var kind by rememberSaveable { mutableStateOf(EnvironmentDataKind.WIFI) }
     var editIndex by rememberSaveable { mutableStateOf<Int?>(null) }
     val scroll = rememberLazyListState()
+    val kindName = context.getString(kind.labelRes)
     val labels = when (kind) {
-        EnvironmentDataKind.WIFI -> profile.wifi.map { it.ssid to "${it.bssid} · ${it.rssi} dBm${if (it.connected) " · 已连接" else ""}" }
-        EnvironmentDataKind.BLE -> profile.ble.map { it.name.ifBlank { "BLE 信标" } to "${it.address} · ${it.rssi} dBm" }
+        EnvironmentDataKind.WIFI -> profile.wifi.map { it.ssid to "${it.bssid} · ${it.rssi} dBm${if (it.connected) " · " + context.getString(R.string.env_connected) else ""}" }
+        EnvironmentDataKind.BLE -> profile.ble.map { it.name.ifBlank { context.getString(R.string.env_beacon) } to "${it.address} · ${it.rssi} dBm" }
         EnvironmentDataKind.CELL -> profile.cells.map { "${it.type} · ${it.cellId}" to
-            "${it.operatorNumeric ?: "${it.mcc}-${it.mnc}"} · ${it.rsrp} dBm${if (it.registered) " · 已注册" else ""}" }
+            "${it.operatorNumeric ?: "${it.mcc}-${it.mnc}"} · ${it.rsrp} dBm${if (it.registered) " · " + context.getString(R.string.env_registered) else ""}" }
         EnvironmentDataKind.CDMA -> profile.cdmaCells.map { "SID ${it.systemId} · BID ${it.baseStationId}" to
-            "NID ${it.networkId}${if (it.registered) " · 已注册" else ""}" }
+            "NID ${it.networkId}${if (it.registered) " · " + context.getString(R.string.env_registered) else ""}" }
     }
     val limit = when (kind) {
         EnvironmentDataKind.WIFI -> EnvironmentProfile.MAX_WIFI
@@ -86,41 +90,41 @@ private fun EnvironmentProfileEditor(
         profile.cells.size + profile.cdmaCells.size else labels.size
 
     Box {
-        if (editIndex == null) EnvironmentEditorPage(onBack, { Text(if (originalName.isBlank()) "新建环境" else "编辑环境") }, text = {
+        if (editIndex == null) EnvironmentEditorPage(onBack, { Text(if (originalName.isBlank()) context.getString(R.string.env_create) else context.getString(R.string.env_edit)) }, text = {
             LazyColumn(Modifier.fillMaxSize(), state = scroll, verticalArrangement = Arrangement.spacedBy(12.dp),
                 contentPadding = PaddingValues(bottom = 16.dp)) {
                 item(key = "identity") {
                     PortalCard {
-                        OutlinedTextField(name, { name = it }, label = { Text("环境名称") },
+                        OutlinedTextField(name, { name = it }, label = { Text(context.getString(R.string.env_name)) },
                             enabled = originalName.isBlank() && !state.busy, singleLine = true, modifier = Modifier.fillMaxWidth(),
-                            supportingText = { Text("名称用于文件保存；支持字母、数字、点、下划线和连字符") })
-                        Text("回放位置（WGS84）", style = MaterialTheme.typography.titleSmall)
-                        Text("坐标与精度可留空暂存；用于回放时需填写，且模拟位置应在此坐标附近。",
+                            supportingText = { Text(context.getString(R.string.env_filename)) })
+                        Text(context.getString(R.string.env_position), style = MaterialTheme.typography.titleSmall)
+                        Text(context.getString(R.string.env_position_hint),
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        OutlinedTextField(latitude, { latitude = it }, label = { Text("纬度") },
+                        OutlinedTextField(latitude, { latitude = it }, label = { Text(context.getString(R.string.env_lat)) },
                             singleLine = true, modifier = Modifier.fillMaxWidth())
-                        OutlinedTextField(longitude, { longitude = it }, label = { Text("经度") },
+                        OutlinedTextField(longitude, { longitude = it }, label = { Text(context.getString(R.string.env_lng)) },
                             singleLine = true, modifier = Modifier.fillMaxWidth())
-                        OutlinedTextField(accuracy, { accuracy = it }, label = { Text("精度（米）") },
+                        OutlinedTextField(accuracy, { accuracy = it }, label = { Text(context.getString(R.string.env_accuracy)) },
                             singleLine = true, modifier = Modifier.fillMaxWidth())
                     }
                 }
                 item(key = "kind") {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         EnvironmentDataKind.entries.forEach { option ->
-                            FilterChip(kind == option, { kind = option }, label = { Text(option.label) })
+                            FilterChip(kind == option, { kind = option }, label = { Text(context.getString(option.labelRes)) })
                         }
                     }
-                    Text("${kind.label} · ${labels.size} 条", style = MaterialTheme.typography.titleMedium)
-                    Text("Wi-Fi ${profile.wifi.size} · 蓝牙 ${profile.ble.size} · 小区 ${profile.cells.size + profile.cdmaCells.size}",
+                    Text(context.getString(R.string.env_items, kindName, labels.size), style = MaterialTheme.typography.titleMedium)
+                    Text(context.getString(R.string.env_summary, profile.wifi.size, profile.ble.size, profile.cells.size + profile.cdmaCells.size),
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 item(key = "add") {
                     OutlinedButton({ editIndex = -1 }, enabled = !state.busy && count < limit,
-                        modifier = Modifier.fillMaxWidth()) { Text("添加${kind.label}") }
+                        modifier = Modifier.fillMaxWidth()) { Text(context.getString(R.string.env_add_kind, kindName)) }
                 }
                 if (labels.isEmpty()) item(key = "empty") {
-                    Text("还没有${kind.label}数据，可直接手动添加。", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(context.getString(R.string.env_empty_kind, kindName), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 items(labels.size, key = { "${kind.name}-$it" }) { index ->
                     PortalCard {
@@ -135,7 +139,7 @@ private fun EnvironmentProfileEditor(
                             })
                         }, enabled = !state.busy) {
                             Icon(painterResource(R.drawable.ic_portal_delete), null, Modifier.size(18.dp))
-                            Text("移除", Modifier.padding(start = 6.dp))
+                            Text(context.getString(R.string.common_remove), Modifier.padding(start = 6.dp))
                         }
                     }
                 }
@@ -143,8 +147,8 @@ private fun EnvironmentProfileEditor(
             }
         }, confirmButton = {
             if (state.busy) CircularProgressIndicator(Modifier.size(22.dp))
-            TextButton({ onSave(name, latitude, longitude, accuracy) }, enabled = !state.busy) { Text("保存环境") }
-        }, dismissButton = { TextButton(onBack, enabled = !state.busy) { Text("返回") } })
+            TextButton({ onSave(name, latitude, longitude, accuracy) }, enabled = !state.busy) { Text(context.getString(R.string.env_save)) }
+        }, dismissButton = { TextButton(onBack, enabled = !state.busy) { Text(context.getString(R.string.env_back)) } })
 
         editIndex?.let { index ->
             key(kind, index) {
@@ -155,18 +159,18 @@ private fun EnvironmentProfileEditor(
                 }
                 when (kind) {
                     EnvironmentDataKind.WIFI -> EnvironmentWifiApPage(profile.wifi.getOrNull(index), close, { ap -> apply {
-                        require(profile.wifi.withIndex().none { it.index != index && it.value.bssid.equals(ap.bssid, true) }) { "BSSID 已存在" }
+                        require(profile.wifi.withIndex().none { it.index != index && it.value.bssid.equals(ap.bssid, true) }) { context.getString(R.string.env_bssid_exists) }
                         val list = profile.wifi.mapIndexed { i, old -> if (i == index) ap else if (ap.connected) old.copy(connected = false) else old }
                         profile.copy(wifi = if (index < 0) list + ap else list)
                     } })
                     EnvironmentDataKind.BLE -> EnvironmentBleBeaconPage(profile.ble.getOrNull(index), close, { beacon -> apply {
-                        require(profile.ble.withIndex().none { it.index != index && it.value.address.equals(beacon.address, true) }) { "蓝牙地址已存在" }
+                        require(profile.ble.withIndex().none { it.index != index && it.value.address.equals(beacon.address, true) }) { context.getString(R.string.env_bt_exists) }
                         profile.copy(ble = if (index < 0) profile.ble + beacon else profile.ble.mapIndexed { i, old -> if (i == index) beacon else old })
                     } })
                     EnvironmentDataKind.CELL -> EnvironmentCellTowerPage(profile.cells.getOrNull(index), close, { cell -> apply {
                         require(profile.cells.withIndex().none { it.index != index && it.value.let { old ->
                             old.type == cell.type && old.mcc == cell.mcc && old.mnc == cell.mnc && old.areaCode == cell.areaCode && old.cellId == cell.cellId
-                        } }) { "蜂窝小区已存在" }
+                        } }) { context.getString(R.string.env_cell_exists) }
                         val list = profile.cells.mapIndexed { i, old -> if (i == index) cell else if (cell.registered) old.copy(registered = false) else old }
                         profile.copy(cells = if (index < 0) list + cell else list,
                             cdmaCells = if (cell.registered) profile.cdmaCells.map { it.copy(registered = false) } else profile.cdmaCells)
@@ -174,7 +178,7 @@ private fun EnvironmentProfileEditor(
                     EnvironmentDataKind.CDMA -> EnvironmentCdmaTowerPage(profile.cdmaCells.getOrNull(index), close, { cell -> apply {
                         require(profile.cdmaCells.withIndex().none { it.index != index && it.value.let { old ->
                             old.systemId == cell.systemId && old.networkId == cell.networkId && old.baseStationId == cell.baseStationId
-                        } }) { "CDMA 小区已存在" }
+                        } }) { context.getString(R.string.env_cdma_exists) }
                         val list = profile.cdmaCells.mapIndexed { i, old -> if (i == index) cell else if (cell.registered) old.copy(registered = false) else old }
                         profile.copy(cdmaCells = if (index < 0) list + cell else list,
                             cells = if (cell.registered) profile.cells.map { it.copy(registered = false) } else profile.cells)

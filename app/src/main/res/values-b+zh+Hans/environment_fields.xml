@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="field_ble_add">新增 BLE 信标</string>
+    <string name="field_ble_edit">编辑 BLE 信标</string>
+    <string name="field_address">地址</string>
+    <string name="field_name">广播名称</string>
+    <string name="field_hex">广播数据 Hex（可选）</string>
+    <string name="field_bad_hex">广播数据 Hex 无效或 AD 结构不完整</string>
+    <string name="field_bad_ble">信标字段无效</string>
+    <string name="field_ble_save">保存信标</string>
+    <string name="field_wifi_add">新增 Wi-Fi AP</string>
+    <string name="field_wifi_edit">编辑 Wi-Fi AP</string>
+    <string name="field_frequency">频率 (MHz)</string>
+    <string name="field_standard">Wi-Fi 标准编号</string>
+    <string name="field_connected">连接中的 AP</string>
+    <string name="field_bad_freq">频率不是有效的 Wi-Fi 信道中心频率</string>
+    <string name="field_bad_wifi">Wi-Fi AP 字段无效</string>
+    <string name="field_wifi_save">保存 AP</string>
+    <string name="field_cdma_add">新增 CDMA 小区</string>
+    <string name="field_cdma_edit">编辑 CDMA 小区</string>
+    <string name="field_lat">基站纬度（1/4 秒，可选）</string>
+    <string name="field_lon">基站经度（1/4 秒，可选）</string>
+    <string name="field_registered">当前注册小区</string>
+    <string name="field_bad_cdma">CDMA 小区字段无效</string>
+    <string name="field_cdma_save">保存 CDMA 小区</string>
+    <string name="field_cell_add">新增蜂窝小区</string>
+    <string name="field_cell_edit">编辑蜂窝小区</string>
+    <string name="field_type">制式：%1$s</string>
+    <string name="field_digits">MNC 位数：%1$s</string>
+    <string name="field_unknown">未知</string>
+    <string name="field_length">%1$d 位</string>
+    <string name="field_carrier">运营商名称（可选）</string>
+    <string name="field_number">MNC 必须是数字</string>
+    <string name="field_required">MNC 必须是 %1$d 位数字</string>
+    <string name="field_bad_cell">蜂窝小区字段无效</string>
+    <string name="field_cell_save">保存小区</string>
+    <string name="field_optional">%1$s（可选）</string>
+</resources>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="env_bt">Bluetooth</string>
+    <string name="env_cell">Cellular</string>
+    <string name="env_cdma_kind">CDMA</string>
+    <string name="env_connected">Connected</string>
+    <string name="env_registered">Registered</string>
+    <string name="env_beacon">BLE beacon</string>
+    <string name="env_create">New environment</string>
+    <string name="env_filename">The file name can contain letters, digits, periods, underscores and hyphens.</string>
+    <string name="env_position">Replay location (WGS84)</string>
+    <string name="env_position_hint">You can save without coordinates or accuracy. To replay, enter both and simulate a location near these coordinates.</string>
+    <string name="env_lat">Latitude</string>
+    <string name="env_lng">Longitude</string>
+    <string name="env_accuracy">Accuracy (m)</string>
+    <string name="env_items">%1$s · %2$d</string>
+    <string name="env_summary">Wi-Fi %1$d · Bluetooth %2$d · Cells %3$d</string>
+    <string name="env_add_kind">Add %1$s</string>
+    <string name="env_empty_kind">No %1$s data. Add it manually.</string>
+    <string name="env_save">Save environment</string>
+    <string name="env_back">Back</string>
+    <string name="env_bssid_exists">BSSID already exists</string>
+    <string name="env_bt_exists">Bluetooth address already exists</string>
+    <string name="env_cell_exists">Cell already exists</string>
+    <string name="env_cdma_exists">CDMA cell already exists</string>
+    <string name="env_draft_failed">Could not save draft: %1$s. Save the environment before leaving.</string>
+    <string name="env_load_failed">Could not load: %1$s</string>
+    <string name="env_enter_name">Enter an environment name</string>
+    <string name="env_enter_coords">Enter the environment coordinates first</string>
+    <string name="env_save_failed">Could not save: %1$s</string>
+    <string name="env_check_input">Check your input</string>
+</resources>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="env_bt">Bluetooth</string>
+    <string name="env_cell">モバイル</string>
+    <string name="env_cdma_kind">CDMA</string>
+    <string name="env_connected">接続中</string>
+    <string name="env_registered">登録済み</string>
+    <string name="env_beacon">BLE ビーコン</string>
+    <string name="env_create">環境を作成</string>
+    <string name="env_filename">ファイル名には英数字、ピリオド、アンダースコア、ハイフンが使用できます。</string>
+    <string name="env_position">再生位置（WGS84）</string>
+    <string name="env_position_hint">座標と精度は空欄でも保存できます。再生時は両方を入力し、座標の近くで位置を模擬してください。</string>
+    <string name="env_lat">緯度</string>
+    <string name="env_lng">経度</string>
+    <string name="env_accuracy">精度（m）</string>
+    <string name="env_items">%1$s · %2$d 件</string>
+    <string name="env_summary">Wi-Fi %1$d · Bluetooth %2$d · セル %3$d</string>
+    <string name="env_add_kind">%1$s を追加</string>
+    <string name="env_empty_kind">%1$s データがありません。手動で追加できます。</string>
+    <string name="env_save">環境を保存</string>
+    <string name="env_back">戻る</string>
+    <string name="env_bssid_exists">この BSSID は登録済みです</string>
+    <string name="env_bt_exists">この Bluetooth アドレスは登録済みです</string>
+    <string name="env_cell_exists">このセルは登録済みです</string>
+    <string name="env_cdma_exists">この CDMA セルは登録済みです</string>
+    <string name="env_draft_failed">下書きを保存できません：%1$s。終了前に環境を保存してください。</string>
+    <string name="env_load_failed">読み込めません：%1$s</string>
+    <string name="env_enter_name">環境名を入力してください</string>
+    <string name="env_enter_coords">先に環境の座標を入力してください</string>
+    <string name="env_save_failed">保存できません：%1$s</string>
+    <string name="env_check_input">入力内容を確認してください</string>
+</resources>

@@ -248,6 +248,8 @@ object ScenarioRuntime {
     }
 
     @Volatile private var service: ScenarioService? = null
+
+    internal fun refreshLanguage(activity: Context) { service?.refreshLanguage(activity) }
     @Volatile private var ready = CompletableDeferred<Unit>()
     private val serviceStarts = ServiceStartGate()
     private var startupBurst: StartupBurst? = null

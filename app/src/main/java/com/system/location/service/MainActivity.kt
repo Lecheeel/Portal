@@ -212,6 +212,8 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        // Before Android 13 AppCompat applies app locales to the Activity, not the service.
+        if (Build.VERSION.SDK_INT < 33) ScenarioRuntime.refreshLanguage(this)
         applySystemBarTheme()
         com.system.location.service.ui.mock.RockerOverlay.refresh()
     }

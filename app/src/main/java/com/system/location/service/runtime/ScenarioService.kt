@@ -1,8 +1,10 @@
 package com.system.location.service.runtime
 
 import android.app.*
+import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.content.res.Configuration
 import android.os.IBinder
 import android.os.PowerManager
 import androidx.core.app.NotificationCompat
@@ -31,19 +33,42 @@ class ScenarioService : Service() {
     private var startupError: Exception? = null
     private val scheduleChanges = Channel<Unit>(Channel.CONFLATED)
     internal fun reschedule() { scheduleChanges.trySend(Unit) }
-    override fun onCreate() {
-        super.onCreate()
-        val localized = ContextCompat.getContextForLanguage(this)
+    private var notificationLocales: String? = null
+
+    private fun playbackNotification(localized: Context): Notification {
         val notifications = getSystemService(NotificationManager::class.java)
         notifications.createNotificationChannel(NotificationChannel(CHANNEL, localized.getString(R.string.notify_channel), NotificationManager.IMPORTANCE_LOW))
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         val stop = PendingIntent.getService(this, 1, Intent(this, ScenarioService::class.java).setAction(STOP), PendingIntent.FLAG_IMMUTABLE)
-        val notification = NotificationCompat.Builder(this, CHANNEL)
+        return NotificationCompat.Builder(this, CHANNEL).setOnlyAlertOnce(true)
             .setSmallIcon(R.drawable.baseline_play_24).setContentTitle(localized.getString(R.string.notify_scenario))
             .setContentText(localized.getString(R.string.notify_detail))
             .setContentIntent(open).addAction(R.drawable.baseline_stop_24, localized.getString(R.string.notify_stop), stop).setOngoing(true).build()
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        refreshLanguage(ContextCompat.getContextForLanguage(this))
+    }
+
+    internal fun refreshLanguage(localized: Context) {
+        val locales = localized.resources.configuration.locales.toLanguageTags()
+        if (notificationLocales == null || notificationLocales == locales) return
+        val manager = getSystemService(NotificationManager::class.java)
+        if (manager.areNotificationsEnabled()) {
+            manager.notify(NOTIFICATION_ID, playbackNotification(localized))
+        }
+        notificationLocales = locales
+        ScenarioRuntime.refreshDiagnostics()
+    }
+
+    override fun onCreate() {
+        super.onCreate()
+        val localized = ContextCompat.getContextForLanguage(this)
+        val notification = playbackNotification(localized)
         try {
-            ServiceCompat.startForeground(this, 201, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
+            ServiceCompat.startForeground(this, NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
+            notificationLocales = localized.resources.configuration.locales.toLanguageTags()
             wakeLock = getSystemService(PowerManager::class.java)
                 .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "LocationService:Playback").apply {
                     setReferenceCounted(false)
@@ -119,7 +144,11 @@ class ScenarioService : Service() {
         // A dead process is reported as interrupted, never silently restored as running.
         return START_NOT_STICKY
     }
-    internal fun finishPlayback() { stopForeground(STOP_FOREGROUND_REMOVE); stopSelf() }
+    internal fun finishPlayback() {
+        notificationLocales = null
+        stopForeground(STOP_FOREGROUND_REMOVE)
+        stopSelf()
+    }
     override fun onDestroy() {
         ScenarioRuntime.detached(this)
         scope.cancel()
@@ -128,6 +157,7 @@ class ScenarioService : Service() {
     }
     override fun onBind(intent: Intent?): IBinder? = null
     companion object {
+        internal const val NOTIFICATION_ID = 201
         private const val CHANNEL = "scenario_playback"
         private const val STOP = "com.system.location.service.STOP_SCENARIO"
         const val REQUEST = "request_id"

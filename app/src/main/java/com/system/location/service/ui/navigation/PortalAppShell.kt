@@ -20,6 +20,7 @@ import com.system.location.service.runtime.ScenarioRuntime
 import com.system.location.service.ui.displayLabel
 import com.system.location.service.ui.runtime.MockWirelessReminderDialog
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.distinctUntilChanged
 
 internal data class PortalDestination(val id: Int, val label: Int, val icon: Int, val section: Int)
 
@@ -37,7 +38,13 @@ internal val portalDestinations = listOf(
 internal fun PortalAppShell(drawer: DrawerState, selectedSection: Int,
     onNavigate: (Int) -> Unit, createHost: () -> View) = BoxWithConstraints(Modifier.fillMaxSize()) {
     val scope = rememberCoroutineScope()
-    val runtime by ScenarioRuntime.state.collectAsStateWithLifecycle()
+    // The drawer and wireless reminder only depend on the active session and phase.
+    val runtime by remember {
+        ScenarioRuntime.state.distinctUntilChanged { old, new ->
+            old.phase == new.phase && old.backend == new.backend && old.holdingPosition == new.holdingPosition &&
+                old.scenarioId == new.scenarioId && old.startedAt == new.startedAt
+        }
+    }.collectAsStateWithLifecycle(initialValue = remember { ScenarioRuntime.state.value })
     MockWirelessReminderDialog(runtime)
     val drawerWidth = minOf(288.dp, maxWidth * .78f)
     ModalNavigationDrawer(drawerState = drawer,

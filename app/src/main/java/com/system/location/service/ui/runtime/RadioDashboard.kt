@@ -44,48 +44,48 @@ internal fun RadioDashboard() {
     val satellite = if (context.sharedPrefs.getBoolean("gnssReplayOnStart", false))
         context.sharedPrefs.getString("gnssSimulationMode", "OFF") else "OFF"
     val cadence = when {
-        !steps.enabled -> "未开启"
-        steps.automatic -> "随速度调整"
-        else -> "${steps.manualStepsPerMinute} 步/分钟"
+        !steps.enabled -> context.getString(R.string.radio_off)
+        steps.automatic -> context.getString(R.string.radio_speed)
+        else -> context.getString(R.string.radio_steps, steps.manualStepsPerMinute)
     }
     val source = when (context.environmentSourceMode) {
         "REPLAY" -> when {
-            replay == null -> "读取中…"
-            counts == null -> "回放不可用"
-            else -> "回放"
+            replay == null -> context.getString(R.string.radio_loading)
+            counts == null -> context.getString(R.string.radio_unavailable)
+            else -> context.getString(R.string.radio_replay)
         }
-        "PROCEDURAL" -> "自动生成"
-        else -> "自动"
+        "PROCEDURAL" -> context.getString(R.string.radio_auto)
+        else -> context.getString(R.string.replay_auto)
     }
     val satelliteMode = when (satellite) {
-        "OFF" -> "未开启"
-        "REPLAY" -> "回放"
-        else -> "生成"
+        "OFF" -> context.getString(R.string.radio_off)
+        "REPLAY" -> context.getString(R.string.radio_replay)
+        else -> context.getString(R.string.radio_generated)
     }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         HorizontalDivider()
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             if (maxWidth < 270.dp * LocalDensity.current.fontScale) {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Reading(R.drawable.rocker_walk, "步频", cadence)
-                    Reading(R.drawable.ic_portal_satellite, "卫星", satelliteMode)
+                    Reading(R.drawable.rocker_walk, context.getString(R.string.radio_cadence), cadence)
+                    Reading(R.drawable.ic_portal_satellite, context.getString(R.string.simulation_satellite_tab), satelliteMode)
                 }
             } else Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                Reading(R.drawable.rocker_walk, "步频", cadence, Modifier.weight(1f))
+                Reading(R.drawable.rocker_walk, context.getString(R.string.radio_cadence), cadence, Modifier.weight(1f))
                 VerticalDivider()
-                Reading(R.drawable.ic_portal_satellite, "卫星", satelliteMode, Modifier.weight(1f))
+                Reading(R.drawable.ic_portal_satellite, context.getString(R.string.simulation_satellite_tab), satelliteMode, Modifier.weight(1f))
             }
         }
         HorizontalDivider()
-        SectionHeading(R.drawable.ic_home_layers, "无线环境", source)
-        val wifi = if (context.wifiFingerprintEnabled) "开启" else "关闭"
+        SectionHeading(R.drawable.ic_home_layers, context.getString(R.string.radio_wireless), source)
+        val wifi = if (context.wifiFingerprintEnabled) context.getString(R.string.radio_on) else context.getString(R.string.replay_off)
         Column(Modifier.padding(start = 24.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-            Detail("基站模式", cellModeLabel(context.cellMode))
-            Detail("Wi-Fi 指纹", wifi)
+            Detail(context.getString(R.string.radio_mode), cellModeLabel(context.cellMode))
+            Detail(context.getString(R.string.radio_wifi), wifi)
             if (counts != null) {
-                Detail("回放记录", "基站 ${counts.cells}  ·  Wi-Fi ${counts.wifi}  ·  BLE ${counts.ble}")
+                Detail(context.getString(R.string.radio_record), context.getString(R.string.radio_counts, counts.cells, counts.wifi, counts.ble))
             } else if (context.environmentSourceMode != "REPLAY") {
-                Detail("每格 Wi-Fi 热点", "${context.environmentApCount} 个")
+                Detail(context.getString(R.string.radio_grid), context.getString(R.string.radio_count, context.environmentApCount))
             }
         }
     }
@@ -136,30 +136,31 @@ private fun SectionHeading(icon: Int, label: String, value: String?) {
 
 @Composable
 internal fun NearbyStations(state: NearbyCellsController.UiState) {
+    val context = LocalContext.current
     val stations = state.applied?.cells.orEmpty()
     val status = when {
-        state.mode == NearbyCellsController.Mode.DISABLED -> "未启用"
-        stations.isNotEmpty() -> "已应用（${stations.size} 个）"
-        state.delivery == NearbyCellsController.Delivery.CELL_MODE_DISABLED -> "制式不支持"
-        state.delivery == NearbyCellsController.Delivery.FAILED -> "应用失败"
-        state.delivery == NearbyCellsController.Delivery.WAITING -> "等待确认"
-        state.loading -> "查询中…"
+        state.mode == NearbyCellsController.Mode.DISABLED -> context.getString(R.string.env_disabled)
+        stations.isNotEmpty() -> context.getString(R.string.radio_applied, stations.size)
+        state.delivery == NearbyCellsController.Delivery.CELL_MODE_DISABLED -> context.getString(R.string.radio_unsupported)
+        state.delivery == NearbyCellsController.Delivery.FAILED -> context.getString(R.string.radio_failed)
+        state.delivery == NearbyCellsController.Delivery.WAITING -> context.getString(R.string.radio_wait)
+        state.loading -> context.getString(R.string.radio_search)
         state.target == null -> null
-        state.choices.isEmpty() -> if (state.issue == null) "未找到基站" else "查询失败"
-        else -> "候选（${state.choices.size} 个）"
+        state.choices.isEmpty() -> if (state.issue == null) context.getString(R.string.radio_empty) else context.getString(R.string.radio_error)
+        else -> context.getString(R.string.radio_candidates, state.choices.size)
     }
-    SectionHeading(R.drawable.rocker_cell_tower, "目标基站", status)
-    if (status == null) Text("在地图上选择目标位置后查看目标基站", Modifier.padding(start = 24.dp),
+    SectionHeading(R.drawable.rocker_cell_tower, context.getString(R.string.radio_target), status)
+    if (status == null) Text(context.getString(R.string.radio_hint), Modifier.padding(start = 24.dp),
         style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     val serving = stations.firstOrNull() ?: return
     val operator = serving.operatorName ?: serving.operatorNumeric ?: "${serving.mcc}/${serving.mnc}"
-    val source = if (state.choices.any { it.id == state.selected && it.modeled }) " · 模拟补充" else ""
+    val source = if (state.choices.any { it.id == state.selected && it.modeled }) " · " + context.getString(R.string.radio_modeled) else ""
     Text("$operator · ${serving.type}$source", style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant)
     var expanded by remember(stations) { mutableStateOf(false) }
     stations.take(if (expanded) stations.size else 3).forEach { tower ->
         Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(if (tower.registered) "主基站" else "邻区", Modifier.weight(1f),
+            Text(if (tower.registered) context.getString(R.string.radio_main) else context.getString(R.string.radio_neighbor), Modifier.weight(1f),
                 color = if (tower.registered) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.labelMedium)
             Text("ID ${tower.cellId}", Modifier.weight(2f), style = MaterialTheme.typography.bodySmall)
@@ -167,7 +168,7 @@ internal fun NearbyStations(state: NearbyCellsController.UiState) {
         }
     }
     if (stations.size > 3) TextButton(onClick = { expanded = !expanded }) {
-        Text(if (expanded) "收起" else "查看全部 ${stations.size} 个基站")
+        Text(if (expanded) context.getString(R.string.radio_less) else context.getString(R.string.radio_more, stations.size))
         Icon(painterResource(if (expanded) R.drawable.baseline_keyboard_arrow_up_24
             else R.drawable.baseline_keyboard_arrow_down_24), null, Modifier.size(20.dp))
     }

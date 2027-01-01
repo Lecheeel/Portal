@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="radio_off">Off</string>
+    <string name="radio_speed">Follows speed</string>
+    <string name="radio_steps">%1$d steps/min</string>
+    <string name="radio_loading">Loading…</string>
+    <string name="radio_unavailable">Replay unavailable</string>
+    <string name="radio_replay">Replay</string>
+    <string name="radio_auto">Auto-generated</string>
+    <string name="radio_generated">Generated</string>
+    <string name="radio_cadence">Cadence</string>
+    <string name="radio_wireless">Wireless environment</string>
+    <string name="radio_on">On</string>
+    <string name="radio_mode">Cell mode</string>
+    <string name="radio_wifi">Wi-Fi fingerprints</string>
+    <string name="radio_record">Replay data</string>
+    <string name="radio_counts">Cells %1$d  ·  Wi-Fi %2$d  ·  BLE %3$d</string>
+    <string name="radio_grid">Wi-Fi APs per grid cell</string>
+    <string name="radio_count">%1$d</string>
+    <string name="radio_applied">Applied (%1$d)</string>
+    <string name="radio_unsupported">Unsupported network type</string>
+    <string name="radio_failed">Could not apply</string>
+    <string name="radio_wait">Awaiting confirmation</string>
+    <string name="radio_search">Searching…</string>
+    <string name="radio_empty">No towers found</string>
+    <string name="radio_error">Search failed</string>
+    <string name="radio_candidates">Candidates (%1$d)</string>
+    <string name="radio_target">Target towers</string>
+    <string name="radio_hint">Choose a location on the map to see target towers.</string>
+    <string name="radio_modeled">Simulated supplement</string>
+    <string name="radio_main">Serving cell</string>
+    <string name="radio_neighbor">Neighbor</string>
+    <string name="radio_less">Collapse</string>
+    <string name="radio_more">Show all towers (%1$d)</string>
+    <string name="radio_device">Device and permissions</string>
+    <string name="radio_check_error">Device check failed. Reopen the overview.</string>
+    <string name="radio_checking">Checking device status…</string>
+</resources>

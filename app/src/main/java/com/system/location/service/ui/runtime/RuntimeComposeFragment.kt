@@ -91,12 +91,12 @@ private fun RuntimeScreen(sky: @Composable (Boolean, Boolean) -> Unit) {
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             item(key = "device") {
-                Text("设备与授权", style = MaterialTheme.typography.titleSmall)
+                Text(context.getString(R.string.radio_device), style = MaterialTheme.typography.titleSmall)
                 Spacer(Modifier.height(8.dp))
                 val env = environment
                 if (env == null) {
                     Text(
-                        if (environmentCheckFailed) "设备状态检查失败，请重新进入概览" else "正在检查设备状态…",
+                        if (environmentCheckFailed) context.getString(R.string.radio_check_error) else context.getString(R.string.radio_checking),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 } else {

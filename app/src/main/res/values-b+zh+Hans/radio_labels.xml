@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="radio_off">未开启</string>
+    <string name="radio_speed">随速度调整</string>
+    <string name="radio_steps">%1$d 步/分钟</string>
+    <string name="radio_loading">读取中…</string>
+    <string name="radio_unavailable">回放不可用</string>
+    <string name="radio_replay">回放</string>
+    <string name="radio_auto">自动生成</string>
+    <string name="radio_generated">生成</string>
+    <string name="radio_cadence">步频</string>
+    <string name="radio_wireless">无线环境</string>
+    <string name="radio_on">开启</string>
+    <string name="radio_mode">基站模式</string>
+    <string name="radio_wifi">Wi-Fi 指纹</string>
+    <string name="radio_record">回放记录</string>
+    <string name="radio_counts">基站 %1$d  ·  Wi-Fi %2$d  ·  BLE %3$d</string>
+    <string name="radio_grid">每格 Wi-Fi 热点</string>
+    <string name="radio_count">%1$d 个</string>
+    <string name="radio_applied">已应用（%1$d 个）</string>
+    <string name="radio_unsupported">制式不支持</string>
+    <string name="radio_failed">应用失败</string>
+    <string name="radio_wait">等待确认</string>
+    <string name="radio_search">查询中…</string>
+    <string name="radio_empty">未找到基站</string>
+    <string name="radio_error">查询失败</string>
+    <string name="radio_candidates">候选（%1$d 个）</string>
+    <string name="radio_target">目标基站</string>
+    <string name="radio_hint">在地图上选择目标位置后查看目标基站</string>
+    <string name="radio_modeled">模拟补充</string>
+    <string name="radio_main">主基站</string>
+    <string name="radio_neighbor">邻区</string>
+    <string name="radio_less">收起</string>
+    <string name="radio_more">查看全部 %1$d 个基站</string>
+    <string name="radio_device">设备与授权</string>
+    <string name="radio_check_error">设备状态检查失败，请重新进入概览</string>
+    <string name="radio_checking">正在检查设备状态…</string>
+</resources>

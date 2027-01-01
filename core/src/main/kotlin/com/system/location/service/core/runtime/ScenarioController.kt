@@ -138,11 +138,16 @@ class ScenarioController(private val factory: (BackendType) -> LocationBackend, 
         publishLocked()
     }
 
-    suspend fun setMotion(bearing: Double, moving: Boolean, strength: Double = 1.0): Boolean = mutex.withLock {
-        if (engine?.scenario?.route != null || !state.value.isActive || !bearing.isFinite() || !strength.isFinite() || strength !in 0.0..1.0) return@withLock false
-        if (!publishLocked()) return@withLock false
-        engine?.setMotion(bearing, moving, strength)
-        true
+    suspend fun setMotion(bearing: Double, moving: Boolean, strength: Double = 1.0,
+        inputNanos: Long = clock.nanos()): Boolean = mutex.withLock {
+        val playback = engine ?: return@withLock false
+        if (playback.scenario.route != null || !bearing.isFinite() || !strength.isFinite() || strength !in 0.0..1.0 ||
+            state.value.phase !in setOf(RuntimePhase.RUNNING, RuntimePhase.PAUSED)) return@withLock false
+        // Integrate the old velocity only up to the input, even if the last submission blocked.
+        // tick clamps late inputs to the last integrated time. Only publish the new velocity.
+        playback.tick(inputNanos.coerceIn(0L, clock.nanos()), clock.millis())
+        playback.setMotion(bearing, moving, strength)
+        publishLocked()
     }
 
     suspend fun configureOrbit(enabled: Boolean, radiusMeters: Double, periodSeconds: Double = 20.0): Boolean = mutex.withLock {

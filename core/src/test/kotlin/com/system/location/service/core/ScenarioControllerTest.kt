@@ -44,6 +44,25 @@ class ScenarioControllerTest {
     }
     private val scenario = Scenario("s", "test", route = Route("r", "route", listOf(Wgs84(0.0, 0.0), Wgs84(0.01, 0.01))))
 
+    @Test fun delayedReleaseStopsAtInputTimeAndPublishesZeroImmediately() = runBlocking {
+        val clock = Clock()
+        val backend = Backend()
+        val c = ScenarioController({ backend }, clock)
+        assertTrue(c.start(Scenario("p", "point", point = Wgs84(0.0, 0.0), profile = MovementProfile(speedMps = 4.0))))
+        assertTrue(c.setMotion(90.0, true, 0.5))
+        assertEquals(2f, backend.publishedSamples.last().speed)
+        assertEquals(90f, backend.publishedSamples.last().bearing)
+        clock.time = 1500
+        assertTrue(c.setMotion(90.0, false, inputNanos = 1_000_000_000L))
+        assertEquals(3, backend.publishedSamples.size)
+        val stop = backend.publishedSamples.last()
+        assertEquals(0f, stop.speed)
+        assertEquals(2.0, Geodesic.WGS84.Inverse(0.0, 0.0, stop.latitude, stop.longitude).s12, 0.001)
+        clock.time = 3000
+        assertTrue(c.tick())
+        assertEquals(stop.coordinate, backend.publishedSamples.last().coordinate)
+    }
+
     @Test fun userScenarioNameRemainsInRuntimeStateButIsOmittedFromDiagnostics() = runBlocking {
         val backend = Backend()
         val accepted = mutableListOf<DiagnosticEvent>()

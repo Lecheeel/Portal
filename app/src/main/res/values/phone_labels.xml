@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_rules_error">Could not load number rules. Enter a number manually.</string>
+    <string name="phone_title">Phone number</string>
+    <string name="phone_optional">Simulated mobile number (optional)</string>
+    <string name="phone_city">Number range city: %1$s</string>
+    <string name="phone_choose_city">Choose a city for the number range</string>
+    <string name="phone_preset">Select a Chinese carrier preset first. For custom carriers, enter a number manually.</string>
+    <string name="phone_missing">No offline city ranges for this carrier. Enter a number manually.</string>
+    <string name="phone_error">Generation unavailable. Enter a number manually.</string>
+    <string name="phone_generate">Generate random number</string>
+    <string name="phone_clear">Clear number</string>
+    <string name="phone_cn_hint">Uses the original city and carrier assignments in offline data. Ported numbers may differ. The saved number stays the same when read.</string>
+    <string name="phone_world_hint">Uses regional number rules. If mobile ranges are unavailable, general local rules apply.</string>
+    <string name="phone_notice">A simulated number may be inactive or unable to receive SMS. Apps still need permission to read it. Leave blank for standard API behavior.</string>
+    <string name="phone_search">Search province, city or region</string>
+</resources>

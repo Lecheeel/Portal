@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_rules_error">号码规则加载失败，请手动填写</string>
+    <string name="phone_title">本机号码</string>
+    <string name="phone_optional">模拟手机号码（可选）</string>
+    <string name="phone_city">号段归属城市：%1$s</string>
+    <string name="phone_choose_city">选择号段归属城市</string>
+    <string name="phone_preset">请先选择中国运营商预设；自定义运营商可手动填写号码。</string>
+    <string name="phone_missing">离线数据暂无此运营商的城市号段，请手动填写号码。</string>
+    <string name="phone_error">暂不能生成，请手动填写</string>
+    <string name="phone_generate">随机填充号码</string>
+    <string name="phone_clear">清空号码</string>
+    <string name="phone_cn_hint">按离线号段的原始城市与运营商分配生成；携号转网后归属可能不同。生成后保存，读取时不再随机。</string>
+    <string name="phone_world_hint">按国家/地区号码规则生成并保存；没有移动号段规则时使用本地普通号码规则。</string>
+    <string name="phone_notice">号码仅用于模拟，不表示已开通或可接收短信；应用仍需号码读取权限。留空保留原接口行为。</string>
+    <string name="phone_search">搜索省、市或地区</string>
+</resources>

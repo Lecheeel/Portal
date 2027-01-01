@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_rules_error">番号の規則を読み込めません。手動で入力してください。</string>
+    <string name="phone_title">電話番号</string>
+    <string name="phone_optional">模擬携帯番号（任意）</string>
+    <string name="phone_city">番号帯の都市：%1$s</string>
+    <string name="phone_choose_city">番号帯の都市を選択</string>
+    <string name="phone_preset">中国の通信事業者プリセットを選択してください。カスタムの場合は番号を手動入力できます。</string>
+    <string name="phone_missing">この通信事業者の都市別番号帯データがありません。番号を手動で入力してください。</string>
+    <string name="phone_error">生成できません。手動で入力してください。</string>
+    <string name="phone_generate">番号をランダム生成</string>
+    <string name="phone_clear">番号を消去</string>
+    <string name="phone_cn_hint">オフラインデータの元の都市と通信事業者に基づいて生成します。番号移行後は異なる場合があります。保存後は読み出すたびに変わることはありません。</string>
+    <string name="phone_world_hint">国・地域の規則で番号を生成・保存します。携帯番号帯の規則がなければ一般の電話番号規則を使います。</string>
+    <string name="phone_notice">模擬用の番号です。契約や SMS 受信を保証するものではありません。アプリには番号の読み取り権限が必要です。空欄にすると元の API の動作を維持します。</string>
+    <string name="phone_search">省・都市・地域を検索</string>
+</resources>

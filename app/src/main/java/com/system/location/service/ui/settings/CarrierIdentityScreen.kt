@@ -1,5 +1,6 @@
 package com.system.location.service.ui.settings
 
+import com.system.location.service.R
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -90,7 +91,7 @@ internal fun CarrierIdentityScreen(
                     routes.clear()
                     routes.addAll(updated)
                 }
-                .onFailure { error = "应用规则超过上限，最多 ${CarrierIdentityConfig.MAX_ROUTES} 个" }
+                .onFailure { error = context.getString(R.string.carrier_limits, CarrierIdentityConfig.MAX_ROUTES) }
             onAppSelectionConsumed()
         }
     }
@@ -102,40 +103,40 @@ internal fun CarrierIdentityScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item {
-                PortalSectionTitle("运营商身份", "SIM/运营商覆盖；全局模式会影响系统电话栈与状态栏")
+                PortalSectionTitle(context.getString(R.string.nav_carrier), context.getString(R.string.carrier_details))
             }
             item {
                 PortalCard {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
-                                Text("启用运营商身份", style = MaterialTheme.typography.titleMedium)
+                                Text(context.getString(R.string.carrier_enable), style = MaterialTheme.typography.titleMedium)
                                 Text(
-                                    "关闭时完全透传真实 SIM；配置会保留。",
+                                    context.getString(R.string.carrier_off_hint),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
                             Switch(checked = enabled, onCheckedChange = { enabled = it })
                         }
-                        Text("模式", style = MaterialTheme.typography.labelLarge)
+                        Text(context.getString(R.string.carrier_mode), style = MaterialTheme.typography.labelLarge)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             FilterChip(
                                 selected = mode == CarrierIdentityMode.GLOBAL,
                                 onClick = { mode = CarrierIdentityMode.GLOBAL },
-                                label = { Text("全局（含系统/状态栏）") },
+                                label = { Text(context.getString(R.string.carrier_global)) },
                             )
                             FilterChip(
                                 selected = mode == CarrierIdentityMode.PER_APP,
                                 onClick = { mode = CarrierIdentityMode.PER_APP },
-                                label = { Text("仅分应用") },
+                                label = { Text(context.getString(R.string.carrier_apps)) },
                             )
                         }
                         Text(
                             if (mode == CarrierIdentityMode.GLOBAL) {
-                                "全局模式会同时覆盖系统电话栈、SystemUI 状态栏和第三方应用；需要 Root/Xposed。"
+                                context.getString(R.string.carrier_global_detail)
                             } else {
-                                "分应用模式只覆盖下列应用；系统电话栈、状态栏和其他应用保持真实。"
+                                context.getString(R.string.carrier_apps_detail)
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -146,24 +147,24 @@ internal fun CarrierIdentityScreen(
             item(key = "sim-profile-summary") {
                 PortalCard {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("双卡配置概览", style = MaterialTheme.typography.titleMedium)
-                        Text(if (hasUnsavedChanges) "有未保存的修改" else "与已保存配置一致",
+                        Text(context.getString(R.string.carrier_dual), style = MaterialTheme.typography.titleMedium)
+                        Text(if (hasUnsavedChanges) context.getString(R.string.carrier_unsaved) else context.getString(R.string.carrier_saved),
                             color = if (hasUnsavedChanges) MaterialTheme.colorScheme.primary
                                 else MaterialTheme.colorScheme.onSurfaceVariant,
                             style = MaterialTheme.typography.labelMedium)
                         drafts.forEach { draft ->
                             val plmn = if (draft.mcc.length == 3 && draft.mnc.length in 2..3)
-                                "${draft.mcc}${draft.mnc}" else "PLMN 待完善"
-                            val label = draft.carrierName.ifBlank { "未配置运营商" }
+                                "${draft.mcc}${draft.mnc}" else context.getString(R.string.carrier_plmn_pending)
+                            val label = draft.carrierName.ifBlank { context.getString(R.string.carrier_missing) }
                             Text("SIM ${draft.slot} · $label", style = MaterialTheme.typography.titleSmall)
-                            Text(if (!draft.enabled) "未启用 · 配置保留" else buildString {
+                            Text(if (!draft.enabled) context.getString(R.string.carrier_disabled) else buildString {
                                 append("${draft.countryIso} · $plmn · ")
                                 append(if (draft.radio == CarrierRadio.NR) "NR SA n${draft.nrBand}" else "LTE")
-                                append(if (draft.virtual) " · 允许无卡模拟" else " · 仅实体卡")
+                                append(" · ").append(if (draft.virtual) context.getString(R.string.carrier_sim_virtual) else context.getString(R.string.carrier_sim_real))
                             }, style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        Text("此处显示编辑中的配置；实际订阅和界面效果以应用后设备返回为准。",
+                        Text(context.getString(R.string.carrier_preview),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
@@ -194,8 +195,8 @@ internal fun CarrierIdentityScreen(
                         }
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
-                                Text("无卡时模拟此 SIM", style = MaterialTheme.typography.titleSmall)
-                                Text("此槽没有活跃实体卡时使用虚拟订阅；有实体卡时优先覆盖实体卡。",
+                                Text(context.getString(R.string.carrier_virtual), style = MaterialTheme.typography.titleSmall)
+                                Text(context.getString(R.string.carrier_virtual_hint),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
@@ -203,10 +204,10 @@ internal fun CarrierIdentityScreen(
                                 onCheckedChange = { drafts[selectedSlot - 1] = draft.copy(virtual = it) })
                         }
                         val countryLabel = CarrierCountries.byIso(draft.countryIso)?.let {
-                            "${it.displayName} (${it.iso})"
+                            "${it.localizedName(context.resources.configuration.locales[0])} (${it.iso})"
                         } ?: draft.countryIso
                         TextButton(onClick = { countryPickerSlot = selectedSlot }) {
-                            Text("国家/地区：$countryLabel")
+                            Text(context.getString(R.string.carrier_country, countryLabel))
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             OutlinedTextField(
@@ -220,7 +221,7 @@ internal fun CarrierIdentityScreen(
                                 },
                                 label = { Text("MCC") },
                                 isError = draft.mcc.isNotEmpty() && (draft.mcc.length != 3 || draft.mcc == "000"),
-                                supportingText = { Text(if (draft.mcc == "000") "MCC 不能为 000" else "3 位数字") },
+                                supportingText = { Text(if (draft.mcc == "000") context.getString(R.string.carrier_mcc_zero) else context.getString(R.string.carrier_mcc_digits)) },
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                 singleLine = true,
                                 modifier = Modifier.weight(1f),
@@ -239,7 +240,7 @@ internal fun CarrierIdentityScreen(
                                 },
                                 label = { Text("MNC") },
                                 isError = draft.mnc.isNotEmpty() && draft.mnc.length !in 2..3,
-                                supportingText = { Text("2 或 3 位，保留前导零") },
+                                supportingText = { Text(context.getString(R.string.carrier_mnc_digits)) },
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                 singleLine = true,
                                 modifier = Modifier.weight(1f),
@@ -248,21 +249,21 @@ internal fun CarrierIdentityScreen(
                         val parsedPlmn = runCatching {
                             com.system.location.service.core.carrier.CarrierPlmnInput.parse(draft.mcc, draft.mnc)
                         }.getOrNull()
-                        Text(if (parsedPlmn == null) "PLMN：请填写完整的 MCC 与 MNC"
-                            else "PLMN：${draft.mcc}${draft.mnc}（MNC ${parsedPlmn.mncDigits} 位）",
+                        Text(if (parsedPlmn == null) context.getString(R.string.carrier_plmn_missing)
+                            else context.getString(R.string.carrier_plmn, draft.mcc, draft.mnc, parsedPlmn.mncDigits),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                         OutlinedTextField(
                             value = draft.carrierName,
                             onValueChange = { drafts[selectedSlot - 1] = draft.copy(carrierName = it) },
-                            label = { Text("运营商名称") },
+                            label = { Text(context.getString(R.string.carrier_name)) },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth(),
                         )
                         OutlinedTextField(
                             value = draft.operatorName,
                             onValueChange = { drafts[selectedSlot - 1] = draft.copy(operatorName = it) },
-                            label = { Text("显示名称（可选）") },
+                            label = { Text(context.getString(R.string.carrier_display_name)) },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth(),
                         )
@@ -283,7 +284,7 @@ internal fun CarrierIdentityScreen(
                             )
                         }
                         if (draft.radio == CarrierRadio.NR) {
-                            Text("NR 生成参数", style = MaterialTheme.typography.labelLarge)
+                            Text(context.getString(R.string.carrier_nr), style = MaterialTheme.typography.labelLarge)
                             val bands = (CarrierNrBandCatalog.commonBands(
                                 draft.countryIso, draft.mcc.toIntOrNull() ?: 0,
                                 draft.mnc.toIntOrNull() ?: 0,
@@ -305,7 +306,7 @@ internal fun CarrierIdentityScreen(
                                 }, label = { Text("NR-ARFCN") }, singleLine = true,
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                 modifier = Modifier.fillMaxWidth())
-                            Text("没有 NR 回放数据时，按目标点和固定种子生成 NR SA 小区；LTE 仅参考相对信号。频段需按测试场景选择，不代表当地实际部署。",
+                            Text(context.getString(R.string.carrier_nr_hint),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
@@ -316,7 +317,7 @@ internal fun CarrierIdentityScreen(
                             )
                         }
                         TextButton(onClick = { carrierPickerSlot = selectedSlot }) {
-                            Text("从运营商预设填充")
+                            Text(context.getString(R.string.carrier_fill))
                         }
                     }
                 }
@@ -324,17 +325,17 @@ internal fun CarrierIdentityScreen(
             item {
                 PortalCard {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("分应用路由", style = MaterialTheme.typography.titleMedium)
+                        Text(context.getString(R.string.carrier_routing), style = MaterialTheme.typography.titleMedium)
                         Text(
-                            "以下规则仅在分应用模式下生效。已选应用可使用对应卡槽配置、SIM1、SIM2 或真实值；未选应用保持真实。",
+                            context.getString(R.string.carrier_routing_hint),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Button(onClick = { onAddApps(routes.map { it.packageName }) }) {
-                            Text("添加应用")
+                            Text(context.getString(R.string.carrier_add))
                         }
                         if (routes.isEmpty()) {
-                            Text("还没有分应用覆盖", style = MaterialTheme.typography.bodySmall)
+                            Text(context.getString(R.string.carrier_no_apps), style = MaterialTheme.typography.bodySmall)
                         }
                         routes.forEachIndexed { index, route ->
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -344,7 +345,7 @@ internal fun CarrierIdentityScreen(
                                     target = route.target,
                                     onTarget = { routes[index] = route.copy(target = it) },
                                 )
-                                TextButton(onClick = { routes.removeAt(index) }) { Text("移除") }
+                                TextButton(onClick = { routes.removeAt(index) }) { Text(context.getString(R.string.common_remove)) }
                             }
                         }
                     }
@@ -358,7 +359,7 @@ internal fun CarrierIdentityScreen(
                                 if (!draft.enabled && draft.mcc.isBlank() && draft.mnc.isBlank() &&
                                     draft.carrierName.isBlank()) return@mapNotNull null
                                 require(CarrierCountries.isValid(draft.countryIso)) {
-                                    "SIM ${draft.slot} 国家/地区无效"
+                                    context.getString(R.string.carrier_country_invalid, draft.slot)
                                 }
                                 val plmn = com.system.location.service.core.carrier.CarrierPlmnInput.parse(draft.mcc, draft.mnc)
                                 val mcc = plmn.mcc
@@ -369,10 +370,10 @@ internal fun CarrierIdentityScreen(
                                     require(draft.countryIso == "CN" && operator != null &&
                                         com.system.location.service.core.carrier.CarrierPhoneNumbers.belongsToCity(number,
                                             com.system.location.service.core.carrier.CarrierPhoneCity(draft.phoneNumberCity, operator))) {
-                                        "SIM ${draft.slot} 号码与当前城市/运营商不匹配，请重新生成"
+                                        context.getString(R.string.carrier_number_invalid, draft.slot)
                                     }
                                 }
-                                require(draft.carrierName.isNotBlank()) { "SIM ${draft.slot} 运营商名称不能为空" }
+                                require(draft.carrierName.isNotBlank()) { context.getString(R.string.carrier_blank, draft.slot) }
                                 SimCarrierProfile(
                                     slot = draft.slot,
                                     enabled = draft.enabled,
@@ -385,21 +386,21 @@ internal fun CarrierIdentityScreen(
                                     operatorName = draft.operatorName.ifBlank { draft.carrierName }.trim(),
                                     radio = draft.radio,
                                     nrBand = draft.nrBand,
-                                    nrArfcn = draft.nrArfcn.toIntOrNull() ?: error("SIM ${draft.slot} NR-ARFCN 无效"),
+                                    nrArfcn = draft.nrArfcn.toIntOrNull() ?: error(context.getString(R.string.carrier_arfcn_invalid, draft.slot)),
                                     identitySeed = draft.identitySeed,
                                     virtualSubscriptionId = draft.virtualSubscriptionId,
                                     phoneNumber = number,
                                     phoneNumberCity = draft.phoneNumberCity,
                                 )
                             }
-                            require(!enabled || sims.any { it.enabled }) { "开启后至少配置一张 SIM" }
+                            require(!enabled || sims.any { it.enabled }) { context.getString(R.string.carrier_one) }
                             val config = com.system.location.service.data.persistence.CarrierIdentityPreferences.seedMissing(
                                 CarrierIdentityConfig(mode = mode, sims = sims, appRoutes = routes.toList()),
                                 com.system.location.service.data.persistence.CarrierIdentityPreferences.occupiedIds(context))
                             val json = com.system.location.service.core.carrier.CarrierIdentityCodec.encode(config)
                             check(context.sharedPrefs.edit()
                                 .putString("carrierIdentityJson", json)
-                                .putBoolean("carrierIdentityEnabled", enabled).commit()) { "保存失败，请重试" }
+                                .putBoolean("carrierIdentityEnabled", enabled).commit()) { context.getString(R.string.carrier_save_error) }
                             config.sims.forEach { profile ->
                                 drafts[profile.slot - 1] = drafts[profile.slot - 1].copy(identitySeed = profile.identitySeed,
                                     virtualSubscriptionId = profile.virtualSubscriptionId,
@@ -417,30 +418,30 @@ internal fun CarrierIdentityScreen(
                                             )
                                         }.getOrDefault(false)
                                     }
-                                    status = if (!applied) "已保存；当前场景未连接，下次生效" else when (MockServiceHelper.carrierIdentityStatus) {
-                                        "global_applied" -> "已保存，全局临时配置已写入"
-                                        "per_app" -> "已保存，分应用规则已启用"
-                                        "disabled" -> "已保存，运营商身份已关闭"
-                                        "waiting_for_scenario" -> "已保存，启动模拟场景后生效"
-                                        "no_active_sim" -> "已保存，当前没有匹配的活跃 SIM 或虚拟 SIM"
-                                         "virtual_applied" -> "已保存并发送虚拟 SIM 配置，设备显示正在同步"
-                                        "service_unavailable" -> "已保存，电话配置服务暂不可用"
-                                        "failed", "restore_pending" -> "已保存，但系统覆盖或还原未完成；请重试"
-                                        "unconfigured" -> "已保存，请先配置启用的 SIM"
-                                        else -> "已保存并发送配置，设备效果待确认"
+                                    status = if (!applied) context.getString(R.string.carrier_offline) else when (MockServiceHelper.carrierIdentityStatus) {
+                                        "global_applied" -> context.getString(R.string.carrier_global_saved)
+                                        "per_app" -> context.getString(R.string.carrier_per_app_saved)
+                                        "disabled" -> context.getString(R.string.carrier_off_saved)
+                                        "waiting_for_scenario" -> context.getString(R.string.carrier_wait)
+                                        "no_active_sim" -> context.getString(R.string.carrier_inactive)
+                                         "virtual_applied" -> context.getString(R.string.carrier_virtual_saved)
+                                        "service_unavailable" -> context.getString(R.string.carrier_unavailable)
+                                        "failed", "restore_pending" -> context.getString(R.string.carrier_pending)
+                                        "unconfigured" -> context.getString(R.string.carrier_unconfigured)
+                                        else -> context.getString(R.string.carrier_sent)
                                     }
                                 } finally {
                                     saving = false
                                 }
                             }
                             error = null
-                        }.onFailure { error = it.message ?: "保存失败" }
+                        }.onFailure { error = it.message ?: context.getString(R.string.common_save_error) }
                     },
                     enabled = !saving,
                     modifier = Modifier.fillMaxWidth(),
-                ) { Text(if (saving) "正在应用…" else "保存并应用") }
+                ) { Text(if (saving) context.getString(R.string.common_applying) else context.getString(R.string.map_save_apply)) }
                 status.takeIf { it.isNotBlank() }?.let {
-                    Text(if (hasUnsavedChanges) "上次应用结果：$it" else it,
+                    Text(if (hasUnsavedChanges) context.getString(R.string.carrier_result, it) else it,
                         color = MaterialTheme.colorScheme.primary)
                 }
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error) }

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_rules_error">號碼規則載入失敗，請手動填寫</string>
+    <string name="phone_title">本機號碼</string>
+    <string name="phone_optional">模擬手機號碼（可選）</string>
+    <string name="phone_city">號段歸屬城市：%1$s</string>
+    <string name="phone_choose_city">選擇號段歸屬城市</string>
+    <string name="phone_preset">請先選擇中國電信業者預設；自定義電信業者可手動填寫號碼。</string>
+    <string name="phone_missing">離線資料暫無此電信業者的城市號段，請手動填寫號碼。</string>
+    <string name="phone_error">暫不能生成，請手動填寫</string>
+    <string name="phone_generate">隨機填入號碼</string>
+    <string name="phone_clear">清空號碼</string>
+    <string name="phone_cn_hint">按離線號段的原始城市與電信業者分配生成；攜號轉網後歸屬可能不同。生成後儲存，讀取時不再隨機。</string>
+    <string name="phone_world_hint">按國家/地區號碼規則生成並儲存；沒有移動號段規則時使用本地普通號碼規則。</string>
+    <string name="phone_notice">號碼僅用於模擬，不表示已開通或可接收簡訊；應用仍需號碼讀取權限。留空保留原介面行為。</string>
+    <string name="phone_search">搜尋省、市或地區</string>
+</resources>

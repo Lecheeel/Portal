@@ -1,5 +1,9 @@
 package com.system.location.service.ui.settings
 
+import androidx.compose.ui.res.stringResource
+import java.util.Locale
+import androidx.compose.ui.platform.LocalContext
+import com.system.location.service.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -39,11 +43,12 @@ internal fun CarrierTargetPicker(target: CarrierTarget, onTarget: (CarrierTarget
     }
 }
 
+@Composable
 private fun targetLabel(target: CarrierTarget): String = when (target) {
-    CarrierTarget.INHERIT -> "对应卡槽配置"
+    CarrierTarget.INHERIT -> stringResource(R.string.carrier_match)
     CarrierTarget.SIM1 -> "SIM1"
     CarrierTarget.SIM2 -> "SIM2"
-    CarrierTarget.REAL -> "真实值"
+    CarrierTarget.REAL -> stringResource(R.string.carrier_real)
 }
 
 @Composable
@@ -52,18 +57,24 @@ internal fun CountryPickerDialog(
     onDismiss: () -> Unit,
     onSelect: (CarrierCountry) -> Unit,
 ) {
+    val context = LocalContext.current
+    val locale = context.resources.configuration.locales[0]
     var query by remember { mutableStateOf("") }
-    val countries = remember(query) {
-        CarrierCountries.all.filter {
+    val localized = remember(locale) {
+        CarrierCountries.all.map { it.copy(displayName = it.localizedName(locale)) }
+            .sortedBy { it.displayName.lowercase(locale) }
+    }
+    val countries = remember(query, localized) {
+        localized.filter {
             it.displayName.contains(query, true) || it.iso.contains(query, true)
         }
     }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("选择国家/地区") },
+        title = { Text(context.getString(R.string.carrier_choose_country)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(query, { query = it }, label = { Text("搜索国家/地区") }, singleLine = true)
+                OutlinedTextField(query, { query = it }, label = { Text(context.getString(R.string.carrier_search_country)) }, singleLine = true)
                 LazyColumn(Modifier.height(420.dp)) {
                     items(countries, key = { it.iso }) { country ->
                         TextButton(
@@ -72,7 +83,7 @@ internal fun CountryPickerDialog(
                         ) {
                             Text(
                                 "${country.displayName} (${country.iso})" +
-                                    if (country.iso == selected) " · 当前" else "",
+                                    if (country.iso == selected) " · " + context.getString(R.string.carrier_current) else "",
                                 Modifier.fillMaxWidth(),
                             )
                         }
@@ -80,7 +91,7 @@ internal fun CountryPickerDialog(
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("关闭") } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_close)) } },
     )
 }
 
@@ -93,11 +104,11 @@ internal fun CarrierPresetDialog(
     val presets = remember(countryIso) { CarrierPresetCatalog.forCountry(countryIso) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("运营商预设") },
+        title = { Text(stringResource(R.string.carrier_presets)) },
         text = {
             LazyColumn(Modifier.height(360.dp)) {
                 if (presets.isEmpty()) {
-                    item { Text("该国家/地区暂无预设，请手动填写 MCC/MNC。") }
+                    item { Text(stringResource(R.string.carrier_no_presets)) }
                 }
                 items(presets) { preset ->
                     TextButton(onClick = { onSelect(preset) }, modifier = Modifier.fillMaxWidth()) {
@@ -106,6 +117,11 @@ internal fun CarrierPresetDialog(
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("关闭") } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_close)) } },
     )
+}
+
+internal fun CarrierCountry.localizedName(locale: Locale): String {
+    val display = if (locale.language in setOf("zh", "ja", "en")) locale else Locale.ENGLISH
+    return Locale.Builder().setRegion(iso).build().getDisplayCountry(display).ifBlank { iso }
 }

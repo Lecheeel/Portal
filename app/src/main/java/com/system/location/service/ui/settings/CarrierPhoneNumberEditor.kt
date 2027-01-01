@@ -1,5 +1,7 @@
 package com.system.location.service.ui.settings
 
+import androidx.compose.ui.platform.LocalContext
+import com.system.location.service.R
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -17,6 +19,7 @@ import kotlinx.coroutines.withContext
 @Composable
 internal fun CarrierPhoneNumberEditor(countryIso: String, mcc: String, mnc: String,
     number: String, city: String, onChange: (String, String) -> Unit) {
+    val context = LocalContext.current
     val operator = CarrierPhoneNumbers.chinaOperator(mcc.toIntOrNull() ?: 0, mnc.toIntOrNull() ?: -1, mnc.length)
     var cities by remember { mutableStateOf<List<String>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
@@ -32,42 +35,42 @@ internal fun CarrierPhoneNumberEditor(countryIso: String, mcc: String, mnc: Stri
                 if (countryIso == "CN" && operator != null)
                     CarrierPhoneNumbers.cities(operator).map { it.name }.distinct() else emptyList()
             }
-        } catch (_: Exception) { error = "号码规则加载失败，请手动填写" }
+        } catch (_: Exception) { error = context.getString(R.string.phone_rules_error) }
         loading = false
     }
-    Text("本机号码", style = MaterialTheme.typography.labelLarge)
+    Text(context.getString(R.string.phone_title), style = MaterialTheme.typography.labelLarge)
     OutlinedTextField(value = number, onValueChange = { value ->
         if (value.length <= 40) onChange(value, "")
-    }, label = { Text("模拟手机号码（可选）") }, singleLine = true,
+    }, label = { Text(context.getString(R.string.phone_optional)) }, singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone), modifier = Modifier.fillMaxWidth())
     if (countryIso == "CN") {
         TextButton(enabled = !loading && cities.isNotEmpty(), onClick = { choosing = true }) {
-            Text(if (city in cities) "号段归属城市：$city" else "选择号段归属城市")
+            Text(if (city in cities) context.getString(R.string.phone_city, city) else context.getString(R.string.phone_choose_city))
         }
-        if (operator == null) Text("请先选择中国运营商预设；自定义运营商可手动填写号码。",
+        if (operator == null) Text(context.getString(R.string.phone_preset),
             style = MaterialTheme.typography.bodySmall)
-        else if (!loading && cities.isEmpty()) Text("离线数据暂无此运营商的城市号段，请手动填写号码。",
+        else if (!loading && cities.isEmpty()) Text(context.getString(R.string.phone_missing),
             style = MaterialTheme.typography.bodySmall)
     }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Button(enabled = !loading && (countryIso != "CN" || city in cities), onClick = {
             runCatching { CarrierPhoneNumbers.generate(countryIso, city, operator) }
                 .onSuccess { onChange(it, city); error = null }
-                .onFailure { error = it.message ?: "暂不能生成，请手动填写" }
-        }) { Text("随机填充号码") }
+                .onFailure { error = it.message ?: context.getString(R.string.phone_error) }
+        }) { Text(context.getString(R.string.phone_generate)) }
         TextButton(enabled = number.isNotEmpty() || city.isNotEmpty(), onClick = { onChange("", ""); error = null }) {
-            Text("清空号码")
+            Text(context.getString(R.string.phone_clear))
         }
     }
     error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
-    Text(if (countryIso == "CN") "按离线号段的原始城市与运营商分配生成；携号转网后归属可能不同。生成后保存，读取时不再随机。"
-        else "按国家/地区号码规则生成并保存；没有移动号段规则时使用本地普通号码规则。",
+    Text(if (countryIso == "CN") context.getString(R.string.phone_cn_hint)
+        else context.getString(R.string.phone_world_hint),
         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    Text("号码仅用于模拟，不表示已开通或可接收短信；应用仍需号码读取权限。留空保留原接口行为。",
+    Text(context.getString(R.string.phone_notice),
         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    if (choosing) AlertDialog(onDismissRequest = { choosing = false }, title = { Text("选择号段归属城市") }, text = {
+    if (choosing) AlertDialog(onDismissRequest = { choosing = false }, title = { Text(context.getString(R.string.phone_choose_city)) }, text = {
         Column {
-            OutlinedTextField(value = query, onValueChange = { query = it }, label = { Text("搜索省、市或地区") }, singleLine = true)
+            OutlinedTextField(value = query, onValueChange = { query = it }, label = { Text(context.getString(R.string.phone_search)) }, singleLine = true)
             LazyColumn(Modifier.height(360.dp)) {
                 items(cities.filter { it.contains(query.trim(), true) }, key = { it }) { name ->
                     TextButton(onClick = { onChange("", name); choosing = false }, modifier = Modifier.fillMaxWidth()) {
@@ -76,5 +79,5 @@ internal fun CarrierPhoneNumberEditor(countryIso: String, mcc: String, mnc: Stri
                 }
             }
         }
-    }, confirmButton = { TextButton(onClick = { choosing = false }) { Text("关闭") } })
+    }, confirmButton = { TextButton(onClick = { choosing = false }) { Text(context.getString(R.string.common_close)) } })
 }

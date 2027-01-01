@@ -74,7 +74,7 @@ class CarrierIdentityComposeFragment : Fragment() {
                     onAddApps = { selected ->
                         findNavController().navigate(R.id.nav_app_selection, Bundle().apply {
                             putString("purpose", "carrier")
-                            putString("title", "选择运营商身份覆盖应用")
+                            putString("title", context.getString(R.string.carrier_select_apps))
                             putStringArrayList("selected", ArrayList(selected.sorted()))
                         })
                     },

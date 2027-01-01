@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="appearance_language">アプリの言語</string>
+    <string name="appearance_system">システム設定に従う</string>
+    <string name="appearance_preview">配色プレビュー</string>
+    <string name="appearance_primary">メイン</string>
+    <string name="appearance_accent">強調</string>
+    <string name="appearance_title">外観</string>
+    <string name="appearance_light">ライト</string>
+    <string name="appearance_dark">ダーク</string>
+    <string name="appearance_scheme">配色</string>
+    <string name="appearance_green">標準のグリーン</string>
+    <string name="appearance_blue">クラシックブルー</string>
+    <string name="appearance_dynamic">ダイナミックカラー</string>
+    <string name="appearance_custom">カスタム</string>
+    <string name="appearance_dynamic_hint">端末の現在の配色を使用します</string>
+    <string name="appearance_version">Android 12 以降が必要です</string>
+    <string name="appearance_theme_color">テーマカラー</string>
+    <string name="appearance_accent_color">アクセントカラー</string>
+    <string name="appearance_hint">選んだ色からライトとダークの配色を作成し、文字が読みやすいように明るさを調整します。</string>
+    <string name="appearance_reset">標準テーマに戻す</string>
+    <string name="appearance_pick">%1$sを選択</string>
+    <string name="appearance_hex">16 進数の色コード</string>
+    <string name="appearance_hex_hint">6 桁の値（例：4267B2）</string>
+    <string name="action_apply_color">適用</string>
+    <string name="action_cancel_color">キャンセル</string>
+</resources>

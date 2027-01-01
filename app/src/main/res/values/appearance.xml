@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="appearance_language">App language</string>
+    <string name="appearance_system">System default</string>
+    <string name="appearance_preview">Color preview</string>
+    <string name="appearance_primary">Main</string>
+    <string name="appearance_accent">Accent</string>
+    <string name="appearance_title">Appearance</string>
+    <string name="appearance_light">Light</string>
+    <string name="appearance_dark">Dark</string>
+    <string name="appearance_scheme">Color scheme</string>
+    <string name="appearance_green">Default green</string>
+    <string name="appearance_blue">Classic blue</string>
+    <string name="appearance_dynamic">Dynamic colors</string>
+    <string name="appearance_custom">Custom</string>
+    <string name="appearance_dynamic_hint">Use your system colors</string>
+    <string name="appearance_version">Requires Android 12 or later</string>
+    <string name="appearance_theme_color">Theme color</string>
+    <string name="appearance_accent_color">Accent color</string>
+    <string name="appearance_hint">Light and dark themes use your colors and adjust brightness for readability.</string>
+    <string name="appearance_reset">Reset theme</string>
+    <string name="appearance_pick">Choose: %1$s</string>
+    <string name="appearance_hex">Hex color</string>
+    <string name="appearance_hex_hint">6 hex digits, e.g. 4267B2</string>
+    <string name="action_apply_color">Apply</string>
+    <string name="action_cancel_color">Cancel</string>
+</resources>

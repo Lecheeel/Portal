@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="appearance_language">应用语言</string>
+    <string name="appearance_system">跟随系统</string>
+    <string name="appearance_preview">配色预览</string>
+    <string name="appearance_primary">主色</string>
+    <string name="appearance_accent">强调</string>
+    <string name="appearance_title">外观</string>
+    <string name="appearance_light">浅色</string>
+    <string name="appearance_dark">深色</string>
+    <string name="appearance_scheme">配色方案</string>
+    <string name="appearance_green">默认绿</string>
+    <string name="appearance_blue">经典蓝</string>
+    <string name="appearance_dynamic">动态取色</string>
+    <string name="appearance_custom">自定义</string>
+    <string name="appearance_dynamic_hint">使用手机当前的系统配色</string>
+    <string name="appearance_version">需 Android 12 或更高版本</string>
+    <string name="appearance_theme_color">主题色</string>
+    <string name="appearance_accent_color">强调色</string>
+    <string name="appearance_hint">根据所选颜色生成浅色与深色配色，自动调整明度以保证文字清晰。</string>
+    <string name="appearance_reset">恢复默认主题</string>
+    <string name="appearance_pick">选择%1$s</string>
+    <string name="appearance_hex">十六进制颜色</string>
+    <string name="appearance_hex_hint">6 位色值，例如 4267B2</string>
+    <string name="action_apply_color">应用</string>
+    <string name="action_cancel_color">取消</string>
+</resources>

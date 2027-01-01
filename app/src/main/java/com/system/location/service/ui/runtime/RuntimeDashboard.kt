@@ -32,6 +32,9 @@ import com.system.location.service.ui.advanceHeading
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.structuralEqualityPolicy
+import androidx.compose.ui.unit.Constraints
+import kotlinx.coroutines.flow.conflate
 import androidx.compose.ui.text.TextStyle
 import java.util.Locale
 import kotlinx.coroutines.flow.map
@@ -61,6 +64,7 @@ import com.system.location.service.core.location.LocationSample
 import com.system.location.service.core.runtime.RuntimePhase
 import com.system.location.service.core.runtime.RuntimeState
 import com.system.location.service.ui.displayLabel
+import com.system.location.service.ui.displayStates
 
 internal enum class Signal { ACTIVE, WAITING, FAILED, IDLE }
 
@@ -112,9 +116,9 @@ internal fun StatusDot(signal: Signal) {
 }
 
 @Composable
-internal fun MotionDashboard(state: RuntimeState, display: State<RuntimeState>, onPauseResume: () -> Unit, onStop: () -> Unit) {
+internal fun MotionDashboard(state: RuntimeState, onPauseResume: () -> Unit, onStop: () -> Unit) {
     val colors = MaterialTheme.colorScheme
-    val readings = rememberReadings(display, state)
+    val readings = rememberReadings(state)
     val paused = state.phase == RuntimePhase.PAUSED
     Column(Modifier.fillMaxWidth().testTag("dashboard-motion")) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -147,7 +151,7 @@ internal fun MotionDashboard(state: RuntimeState, display: State<RuntimeState>, 
                 }
             }
             if (stack) metrics() else Row(verticalAlignment = Alignment.CenterVertically) {
-                HeadingDial(display, state.startedAt)
+                HeadingDial(readings.bearing, state.startedAt)
                 Spacer(Modifier.width(16.dp))
                 metrics()
             }
@@ -207,37 +211,57 @@ private class Readings {
 }
 
 @Composable
-private fun rememberReadings(display: State<RuntimeState>, controls: RuntimeState): Readings {
+private fun rememberReadings(controls: RuntimeState): Readings {
     val locale = LocalConfiguration.current.locales[0]
-    val readings = remember(controls.startedAt, controls.isActive) { Readings() }
-    if (controls.isActive) LaunchedEffect(display, readings, locale) {
-        snapshotFlow { display.value.sample }.map { it?.formatReadings(locale) }.flowOn(Dispatchers.Default).collect { values ->
-            readings.bearing.value = values?.bearing
-            readings.speed.value = values?.speed
-            readings.altitude.value = values?.altitude
-            readings.accuracy.value = values?.accuracy
-            readings.coordinates.value = values?.coordinates
+    val readings = remember(controls.scenarioId, controls.startedAt, controls.isActive) { Readings() }
+    val owner = LocalLifecycleOwner.current
+    if (controls.isActive) LaunchedEffect(owner, readings, locale) {
+        owner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            ScenarioRuntime.state.displayStates()
+                .map { it.sample?.formatReadings(locale) }
+                .flowOn(Dispatchers.Default)
+                .collect { values ->
+                    readings.bearing.value = values?.bearing
+                    readings.speed.value = values?.speed
+                    readings.altitude.value = values?.altitude
+                    readings.accuracy.value = values?.accuracy
+                    readings.coordinates.value = values?.coordinates
+                }
         }
     }
     return readings
 }
 
-// Read the changing number during measurement, so a new fix doesn't recompose the card.
-// Reuse the measured layout for drawing and accessibility, including wrapped coordinates.
+// Measure the first value and constraint changes synchronously. Subsequent values use a
+// separate measurer off main; only a height change (e.g. wrapping) needs another layout.
 @Composable
 private fun Reading(value: State<String?>, style: TextStyle, empty: String = "—") {
     val measurer = rememberTextMeasurer(cacheSize = 1)
+    val worker = rememberTextMeasurer(cacheSize = 0)
     val color = LocalContentColor.current
-    val measured = remember { mutableStateOf<TextLayoutResult?>(null) }
+    val bounds = remember(measurer, style) { mutableStateOf<Constraints?>(null) }
+    val measured = remember(bounds, value, empty) { mutableStateOf<TextLayoutResult?>(null) }
+    val size by remember(measured) { derivedStateOf(structuralEqualityPolicy()) { measured.value?.size } }
+    LaunchedEffect(measured, worker) {
+        snapshotFlow { bounds.value to (value.value ?: empty) }.conflate().map { (constraints, text) ->
+            constraints?.let { worker.measure(text, style, constraints = it) }
+        }.flowOn(Dispatchers.Default).collect { result ->
+            if (result != null && result.layoutInput.constraints == bounds.value &&
+                result.layoutInput.text.text == (value.value ?: empty)) measured.value = result
+        }
+    }
     Layout(content = {}, modifier = Modifier.fillMaxWidth().graphicsLayer().semantics {
-        text = AnnotatedString(value.value ?: empty)
+        text = measured.value?.layoutInput?.text ?: AnnotatedString(empty)
         getTextLayoutResult { results -> measured.value?.let { results.add(it) } ?: false }
     }.drawBehind {
         measured.value?.let { drawText(it, color) }
     }) { _, constraints ->
-        val result = measurer.measure(value.value ?: empty, style, constraints = constraints)
-        measured.value = result
-        layout(result.size.width, result.size.height) {}
+        if (bounds.value != constraints || size == null) {
+            measured.value = measurer.measure(value.value ?: empty, style, constraints = constraints)
+            bounds.value = constraints
+        }
+        val current = checkNotNull(size)
+        layout(current.width, current.height) {}
     }
 }
 
@@ -255,11 +279,11 @@ private fun dialTarget(state: RuntimeState, input: MotionQueue.Input?): Float? =
     else state.sample?.bearing
 
 @Composable
-private fun HeadingDial(display: State<RuntimeState>, startedAt: Long?) {
+private fun HeadingDial(bearing: State<String?>, startedAt: Long?) {
     val colors = MaterialTheme.colorScheme
     val owner = LocalLifecycleOwner.current
-    val available by remember(display) { derivedStateOf { display.value.run { isActive && sample != null } } }
-    val angle = remember(startedAt, available) { mutableFloatStateOf(display.value.sample?.bearing ?: 0f) }
+    val available by remember(bearing) { derivedStateOf(structuralEqualityPolicy()) { bearing.value != null } }
+    val angle = remember(startedAt, available) { mutableFloatStateOf(ScenarioRuntime.state.value.sample?.bearing ?: 0f) }
     if (available) LaunchedEffect(owner, angle) {
         val runtime = ScenarioRuntime
         val targets = combine(runtime.state, runtime.motionPreview, ::dialTarget)

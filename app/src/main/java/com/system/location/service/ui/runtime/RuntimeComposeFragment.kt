@@ -41,6 +41,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.system.location.service.R
 import com.system.location.service.core.backend.BackendType
 import com.system.location.service.core.runtime.RuntimePhase
+import com.system.location.service.core.runtime.RuntimeState
 import com.system.location.service.core.runtime.SubmissionHealth
 import com.system.location.service.designsystem.theme.PortalTheme
 import com.system.location.service.runtime.BackgroundGuidance
@@ -48,6 +49,8 @@ import com.system.location.service.runtime.ScenarioRuntime
 import com.system.location.service.ui.displayStates
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.distinctUntilChanged
 
 open class RuntimeComposeFragment : Fragment() {
     private val sky by viewModels<GnssSkyPreviewViewModel>()
@@ -66,14 +69,14 @@ open class RuntimeComposeFragment : Fragment() {
     }
 }
 
+// Filter position-only changes before they reach Compose. Route progress still updates at 5 Hz.
+private fun RuntimeState.controlsOnly() = copy(sample = null, lastUpdateAt = null, submissionHealth = SubmissionHealth())
+
 @Composable
 private fun RuntimeScreen(sky: @Composable (Boolean, Boolean) -> Unit) {
-    val display = remember { ScenarioRuntime.state.displayStates() }
-        .collectAsStateWithLifecycle(initialValue = remember { ScenarioRuntime.state.value })
-    // The controls and route progress are independent of point samples and submission timing.
-    val controls by remember(display) { derivedStateOf {
-        display.value.copy(sample = null, lastUpdateAt = null, submissionHealth = SubmissionHealth())
-    } }
+    val controls by remember {
+        ScenarioRuntime.state.displayStates().map { it.controlsOnly() }.distinctUntilChanged()
+    }.collectAsStateWithLifecycle(initialValue = remember { ScenarioRuntime.state.value.controlsOnly() })
     val backend by remember { derivedStateOf { controls.backend } }
     val suggestion by remember { derivedStateOf { controls.error?.suggestion } }
     val active by remember { derivedStateOf { controls.isActive } }
@@ -127,7 +130,6 @@ private fun RuntimeScreen(sky: @Composable (Boolean, Boolean) -> Unit) {
             item {
                 MotionDashboard(
                     state = controls,
-                    display = display,
                     onPauseResume = {
                         if (controls.phase == RuntimePhase.PAUSED) ScenarioRuntime.resume()
                         else ScenarioRuntime.pause()

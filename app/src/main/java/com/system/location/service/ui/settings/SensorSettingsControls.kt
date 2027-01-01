@@ -14,11 +14,11 @@ fun SensorSettingsControls(targets: Set<String>, onPick: () -> Unit, onEdit: () 
     Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
         Text(stringResource(R.string.step_targets_details),
             style = androidx.compose.material3.MaterialTheme.typography.bodySmall)
-        PortalSettingGroup("应用传感器（实验）", 2) { index, rowModifier ->
+        PortalSettingGroup(stringResource(R.string.sensor_targets), 2) { index, rowModifier ->
             when (index) {
-                0 -> PortalActionRow("选择应用", if (targets.isEmpty()) "未启用" else "已选择 ${targets.size} 个应用",
-                    onPick, modifier = rowModifier, enabled = enabled, status = "需重启目标应用")
-                1 -> PortalActionRow("编辑包名", "支持无启动图标的应用；清空可关闭", onEdit, modifier = rowModifier, enabled = enabled, status = "需重启目标应用")
+                0 -> PortalActionRow(stringResource(R.string.nav_choose_app), if (targets.isEmpty()) stringResource(R.string.sensor_off) else stringResource(R.string.sensor_selected, targets.size),
+                    onPick, modifier = rowModifier, enabled = enabled, status = stringResource(R.string.pref_restart_target))
+                1 -> PortalActionRow(stringResource(R.string.sensor_edit), stringResource(R.string.sensor_edit_hint), onEdit, modifier = rowModifier, enabled = enabled, status = stringResource(R.string.pref_restart_target))
             }
         }
     }

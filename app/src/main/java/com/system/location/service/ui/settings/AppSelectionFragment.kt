@@ -60,12 +60,12 @@ class AppSelectionFragment : Fragment() {
                                     .map { SelectableApp(it.packageName, pm.getApplicationLabel(it).toString()) }
                                 val visible = installed.map { it.packageName }.toSet()
                                 (installed + initial.filterNot { it in visible }.map {
-                                    SelectableApp(it, "已保存的包名")
+                                    SelectableApp(it, context.getString(R.string.app_list_saved))
                                 }).sortedBy { it.label.lowercase() }
                             }
                         }.onSuccess { apps = it }.onFailure { failure ->
                             if (failure is kotlinx.coroutines.CancellationException) throw failure
-                            error = "无法加载应用列表，请重试"
+                            error = context.getString(R.string.app_list_error)
                         }
                         loading = false
                     }
@@ -76,23 +76,23 @@ class AppSelectionFragment : Fragment() {
                         }
                     }
                     Column(Modifier.fillMaxSize().padding(horizontal = 20.dp)) {
-                        OutlinedTextField(query, { query = it }, label = { Text("搜索应用名称或包名") },
+                        OutlinedTextField(query, { query = it }, label = { Text(context.getString(R.string.app_list_search)) },
                             singleLine = true, modifier = Modifier.fillMaxWidth())
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             FilterChip(selectedOnly, { selectedOnly = !selectedOnly },
-                                label = { Text("仅已选 · ${selected.size}") })
-                            TextButton(onClick = { selected = arrayListOf() }) { Text("清空选择") }
+                                label = { Text(context.getString(R.string.app_list_selected, selected.size)) })
+                            TextButton(onClick = { selected = arrayListOf() }) { Text(context.getString(R.string.app_list_clear)) }
                         }
-                        Text("未保存的修改在返回时放弃", style = MaterialTheme.typography.bodySmall,
+                        Text(context.getString(R.string.app_list_discard), style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                         LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(vertical = 12.dp)) {
                             when {
                                 loading -> item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
                                 error != null -> item {
                                     Text(error!!, color = MaterialTheme.colorScheme.error)
-                                    TextButton(onClick = { generation++ }) { Text("重新加载") }
+                                    TextButton(onClick = { generation++ }) { Text(context.getString(R.string.common_reload)) }
                                 }
-                                visible.isEmpty() -> item { Text("没有符合条件的应用") }
+                                visible.isEmpty() -> item { Text(context.getString(R.string.app_list_no_matches)) }
                                 else -> items(visible, key = { it.packageName }) { app ->
                                     val checked = app.packageName in selected
                                     ListItem(
@@ -115,7 +115,7 @@ class AppSelectionFragment : Fragment() {
                             else -> Int.MAX_VALUE
                         }
                         val overLimit = selected.size > limit
-                        if (overLimit) Text("最多选择 $limit 个应用", color = MaterialTheme.colorScheme.error)
+                        if (overLimit) Text(context.getString(R.string.app_list_limit, limit), color = MaterialTheme.colorScheme.error)
                         Button(onClick = {
                             parentFragmentManager.setFragmentResult(RESULT, Bundle(arguments).apply {
                                 putStringArrayList("selected", selected)
@@ -126,7 +126,7 @@ class AppSelectionFragment : Fragment() {
                             } else nav.popBackStack()
                         }, enabled = !loading && error == null && !overLimit,
                             modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp)) {
-                            Text("保存选择（${selected.size}）")
+                            Text(context.getString(R.string.app_list_save, selected.size))
                         }
                     }
                 }

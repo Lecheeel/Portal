@@ -1,5 +1,6 @@
 package com.system.location.service.ui.settings
 
+import com.system.location.service.R
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -33,15 +34,15 @@ class PackageEditorFragment : Fragment() {
                     Column(Modifier.fillMaxSize().padding(horizontal = 20.dp)) {
                         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),
                             verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Text("每行填写一个完整包名，支持没有启动图标的应用。清空后保存可关闭传感器模拟。",
+                            Text(context.getString(R.string.package_editor_hint),
                                 style = MaterialTheme.typography.bodyMedium)
-                            Text("需 Xposed：同时在框架中勾选目标应用，并重启目标应用后生效。",
+                            Text(context.getString(R.string.package_editor_scope),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                             OutlinedTextField(text, { text = it; error = null },
                                 modifier = Modifier.fillMaxWidth(), minLines = 8,
-                                label = { Text("每行一个完整包名") }, isError = error != null,
-                                supportingText = { Text(error ?: "最多 128 个应用；返回将放弃未保存的修改") })
+                                label = { Text(context.getString(R.string.package_editor_label)) }, isError = error != null,
+                                supportingText = { Text(error ?: context.getString(R.string.package_editor_limit)) })
                         }
                         Button(onClick = {
                             runCatching { SensorTargets.parse(text) }
@@ -52,8 +53,8 @@ class PackageEditorFragment : Fragment() {
                                     })
                                     findNavController().popBackStack()
                                 }
-                                .onFailure { error = "请填写完整包名，最多 128 个" }
-                        }, modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp)) { Text("保存包名") }
+                                .onFailure { error = context.getString(R.string.package_editor_invalid) }
+                        }, modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp)) { Text(context.getString(R.string.package_editor_save)) }
                     }
                 }
             }

@@ -1,5 +1,7 @@
 package com.system.location.service.ui.settings
 
+import androidx.compose.ui.platform.LocalContext
+import com.system.location.service.R
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
@@ -16,22 +18,23 @@ import com.system.location.service.designsystem.components.PortalActionRow
 import com.system.location.service.designsystem.components.PortalCard
 import com.system.location.service.designsystem.components.PortalSectionTitle
 
-private val RouteContent.label get() = when (this) {
-    RouteContent.LOCATION -> "定位"
-    RouteContent.CELLS -> "环境 · 基站"
-    RouteContent.WIFI -> "环境 · Wi-Fi"
-    RouteContent.BLE -> "环境 · 蓝牙与信标"
-    RouteContent.GNSS -> "卫星"
-    RouteContent.SENSORS -> "传感器"
-    RouteContent.CARRIER -> "运营商"
+private val RouteContent.labelRes get() = when (this) {
+    RouteContent.LOCATION -> R.string.nav_location
+    RouteContent.CELLS -> R.string.policy_cells
+    RouteContent.WIFI -> R.string.policy_wifi
+    RouteContent.BLE -> R.string.policy_ble
+    RouteContent.GNSS -> R.string.simulation_satellite_tab
+    RouteContent.SENSORS -> R.string.policy_sensors
+    RouteContent.CARRIER -> R.string.policy_carrier
 }
 
 @Composable
 internal fun RoutingPolicies(raw: String, enabled: Boolean,
     onSelect: (Set<RouteContent>, Boolean, Set<String>) -> Unit) {
+    val context = LocalContext.current
     val config = remember(raw) { runCatching { readRoutingSettings(raw) }.getOrNull() }
     if (config == null) {
-        Text("无法读取原有规则，已暂停编辑。", color = MaterialTheme.colorScheme.error)
+        Text(context.getString(R.string.policy_failed), color = MaterialTheme.colorScheme.error)
         return
     }
     var editing by rememberSaveable { mutableStateOf(false) }
@@ -40,58 +43,59 @@ internal fun RoutingPolicies(raw: String, enabled: Boolean,
     var source by rememberSaveable { mutableStateOf<RouteContent?>(null) }
     var apps by rememberSaveable { mutableStateOf(false) }
     PortalCard {
-        PortalSectionTitle("名单策略", if (!enabled) "需要 System 模式" else "每项内容可设置一份名单。全局排除优先，修改后下次启动生效。")
+        PortalSectionTitle(context.getString(R.string.policy_title), if (!enabled) context.getString(R.string.step_supported_modes) else context.getString(R.string.policy_detail))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(!apps, { apps = false }, label = { Text("按规则") })
-            FilterChip(apps, { apps = true }, label = { Text("按应用") })
+            FilterChip(!apps, { apps = false }, label = { Text(context.getString(R.string.policy_by_rule)) })
+            FilterChip(apps, { apps = true }, label = { Text(context.getString(R.string.policy_by_app)) })
         }
         if (apps) {
             val packages = remember(config) { (config.policies.values.flatMap { it.packages } + config.deniedPackages).distinct().sorted() }
             var query by rememberSaveable { mutableStateOf("") }
-            OutlinedTextField(query, { query = it }, singleLine = true, label = { Text("搜索名单中的包名") })
+            OutlinedTextField(query, { query = it }, singleLine = true, label = { Text(context.getString(R.string.policy_search)) })
             Column(Modifier.heightIn(max = 260.dp).verticalScroll(rememberScrollState())) {
                 packages.filter { it.contains(query, ignoreCase = true) }.forEach { pkg ->
                     Text(pkg, style = MaterialTheme.typography.titleSmall)
-                    Text(if (pkg in config.deniedPackages) "全局排除" else config.policies.entries
-                        .filter { pkg in it.value.packages }.joinToString { "${it.key.label} · ${if (it.value.allowOnly) "白名单" else "黑名单"}" },
+                    Text(if (pkg in config.deniedPackages) context.getString(R.string.pref_exclusions) else config.policies.entries
+                        .filter { pkg in it.value.packages }.joinToString { "${context.getString(it.key.labelRes)} · ${if (it.value.allowOnly) context.getString(R.string.policy_allow) else context.getString(R.string.policy_deny)}" },
                         style = MaterialTheme.typography.bodySmall)
                 }
-                if (packages.isEmpty()) Text("尚未配置名单")
+                if (packages.isEmpty()) Text(context.getString(R.string.policy_empty))
             }
         } else {
             config.policies.entries.groupBy({ it.value }, { it.key }).forEach { (policy, contents) ->
-                PortalActionRow(contents.joinToString { it.label },
-                    "${if (policy.allowOnly) "白名单" else "黑名单"} · ${policy.packages.size} 个应用", enabled = enabled,
+                PortalActionRow(contents.joinToString { context.getString(it.labelRes) },
+                    context.getString(R.string.policy_count, if (policy.allowOnly) context.getString(R.string.policy_allow) else context.getString(R.string.policy_deny), policy.packages.size), enabled = enabled,
                     onClick = {
                         source = contents.first(); allow = policy.allowOnly
                         types = ArrayList(contents); editing = true
                     })
             }
         }
-        Button(onClick = { source = null; types = arrayListOf(); allow = true; editing = true }, enabled = enabled) { Text("配置规则") }
+        Button(onClick = { source = null; types = arrayListOf(); allow = true; editing = true }, enabled = enabled) { Text(context.getString(R.string.policy_configure)) }
     }
-    if (editing && enabled) AlertDialog(onDismissRequest = { editing = false }, title = { Text("路由内容") }, text = {
+    if (editing && enabled) AlertDialog(onDismissRequest = { editing = false }, title = { Text(context.getString(R.string.policy_types)) }, text = {
         Column(Modifier.verticalScroll(rememberScrollState())) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(allow, { allow = true }, label = { Text("白名单") })
-                FilterChip(!allow, { allow = false }, label = { Text("黑名单") })
+                FilterChip(allow, { allow = true }, label = { Text(context.getString(R.string.policy_allow)) })
+                FilterChip(!allow, { allow = false }, label = { Text(context.getString(R.string.policy_deny)) })
             }
-            Text(if (allow) "只有名单内的应用参与所选模拟。" else "名单内的应用不参与所选模拟。")
+            Text(if (allow) context.getString(R.string.policy_allow_hint) else context.getString(R.string.policy_deny_hint))
             RouteContent.entries.forEach { type ->
                 Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(type in types, role = Role.Checkbox) {
                     types = ArrayList(types).apply { if (it) add(type) else remove(type) }
                 }, verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(type in types, null)
                     Spacer(Modifier.width(8.dp))
-                    Text(type.label + if (type in config.policies) " · 已配置" else "")
+                    val label = context.getString(type.labelRes)
+                    Text(if (type in config.policies) context.getString(R.string.policy_configured, label) else label)
                 }
             }
-            Text("保存会替换勾选项的名单。未勾选项保持原样。清空应用后保存可移除所选规则。", style = MaterialTheme.typography.bodySmall)
+            Text(context.getString(R.string.policy_save_hint), style = MaterialTheme.typography.bodySmall)
         }
     }, confirmButton = {
         TextButton(enabled = types.isNotEmpty(), onClick = {
             editing = false
             onSelect(types.toSet(), allow, source?.let { config.policies[it]?.packages }.orEmpty())
-        }) { Text("选择应用") }
-    }, dismissButton = { TextButton(onClick = { editing = false }) { Text("取消") } })
+        }) { Text(context.getString(R.string.nav_choose_app)) }
+    }, dismissButton = { TextButton(onClick = { editing = false }) { Text(context.getString(R.string.common_cancel)) } })
 }

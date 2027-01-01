@@ -53,7 +53,7 @@ class PointSelectionFragment : Fragment() {
                         }.onSuccess { (points, rules) -> locations = points; routing = rules }
                             .onFailure {
                                 if (it is CancellationException) throw it
-                                error = "无法读取保存地点或应用规则，原有配置未修改"
+                                error = context.getString(R.string.point_read_error)
                             }
                         loading = false
                     }
@@ -62,9 +62,9 @@ class PointSelectionFragment : Fragment() {
                     }
                     Column(Modifier.fillMaxSize().padding(horizontal = 20.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text("先选择保存地点，再选择使用该位置的应用。保存应用选择后才会更新规则。",
+                        Text(context.getString(R.string.point_hint),
                             style = MaterialTheme.typography.bodyMedium)
-                        OutlinedTextField(query, { query = it }, label = { Text("搜索地点名称或地址") },
+                        OutlinedTextField(query, { query = it }, label = { Text(context.getString(R.string.point_search)) },
                             modifier = Modifier.fillMaxWidth(), singleLine = true)
                         LazyColumn(Modifier.weight(1f).fillMaxWidth(),
                             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -73,24 +73,24 @@ class PointSelectionFragment : Fragment() {
                                 loading -> item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
                                 error != null -> item {
                                     Text(error!!, color = MaterialTheme.colorScheme.error)
-                                    TextButton(onClick = { generation++ }) { Text("重新加载") }
+                                    TextButton(onClick = { generation++ }) { Text(context.getString(R.string.common_reload)) }
                                 }
                                 locations.isEmpty() -> item {
-                                    Text("还没有保存地点")
-                                    Text("请先在地图中保存一个地点，再来分配应用。",
+                                    Text(context.getString(R.string.point_empty))
+                                    Text(context.getString(R.string.point_empty_hint),
                                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
-                                visible.isEmpty() -> item { Text("没有符合条件的地点") }
+                                visible.isEmpty() -> item { Text(context.getString(R.string.point_no_matches)) }
                                 else -> items(visible, key = { it.id }) { point ->
                                     val assigned = routing.routes.count { it.point == point.coordinate }
                                     PortalActionRow(point.name, buildString {
                                         if (point.address.isNotBlank()) append(point.address).append('\n')
                                         append(point.coordinate.latitude).append(", ").append(point.coordinate.longitude)
-                                        append(" · 已分配 ").append(assigned).append(" 个应用")
+                                        append(" · ").append(context.getString(R.string.point_assigned, assigned))
                                     }, onClick = {
                                         findNavController().navigate(R.id.nav_app_selection, Bundle().apply {
                                             putString("purpose", "point")
-                                            putString("title", "固定位置 · ${point.name}")
+                                            putString("title", context.getString(R.string.point_fixed, point.name))
                                             putDouble("latitude", point.coordinate.latitude)
                                             putDouble("longitude", point.coordinate.longitude)
                                             putStringArrayList("selected", ArrayList(routing.routes

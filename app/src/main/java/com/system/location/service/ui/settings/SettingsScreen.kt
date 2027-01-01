@@ -486,7 +486,7 @@ internal fun SettingsScreen(
                                     )
                                 },
                             )
-                            PortalSettingGroup(category.title, controls.size) { index, rowModifier ->
+                            PortalSettingGroup(stringResource(category.title), controls.size) { index, rowModifier ->
                                 controls[index](rowModifier)
                             }
                         }
@@ -575,7 +575,7 @@ internal fun SettingsScreen(
                                     )
                                 },
                             )
-                            PortalSettingGroup(category.title, controls.size) { index, rowModifier ->
+                            PortalSettingGroup(stringResource(category.title), controls.size) { index, rowModifier ->
                                 controls[index](rowModifier)
                             }
                         }

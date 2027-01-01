@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:title="定位">
+    <item android:title="@string/nav_location">
         <menu><group android:checkableBehavior="single">
             <item android:id="@+id/nav_home" android:icon="@drawable/ic_portal_map" android:title="@string/menu_home" />
         </group></menu>
@@ -11,12 +11,12 @@
             <item android:id="@+id/nav_route_gallery" android:icon="@drawable/ic_portal_route" android:title="@string/menu_route_mock" />
         </group></menu>
     </item>
-    <item android:title="运行">
+    <item android:title="@string/nav_running">
         <menu><group android:checkableBehavior="single">
             <item android:id="@+id/nav_runtime" android:icon="@drawable/ic_portal_run" android:title="@string/ui_runtime_title" />
         </group></menu>
     </item>
-    <item android:title="其他">
+    <item android:title="@string/nav_other">
         <menu><group android:checkableBehavior="single">
             <item android:id="@+id/nav_settings" android:icon="@drawable/ic_portal_settings" android:title="@string/menu_setting" />
         </group></menu>

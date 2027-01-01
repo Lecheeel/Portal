@@ -9,6 +9,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -20,14 +21,14 @@ import com.system.location.service.ui.displayLabel
 import com.system.location.service.ui.runtime.MockWirelessReminderDialog
 import kotlinx.coroutines.launch
 
-internal data class PortalDestination(val id: Int, val label: String, val icon: Int, val section: String)
+internal data class PortalDestination(val id: Int, val label: Int, val icon: Int, val section: Int)
 
 internal val portalDestinations = listOf(
-    PortalDestination(R.id.nav_home, "地图", R.drawable.ic_portal_map, "模拟"),
-    PortalDestination(R.id.nav_runtime, "概览", R.drawable.ic_portal_run, "模拟"),
-    PortalDestination(R.id.nav_route_gallery, "资料库", R.drawable.ic_portal_route, "模拟"),
-    PortalDestination(R.id.nav_settings_apps, "路由规则", R.drawable.ic_portal_apps, "管理"),
-    PortalDestination(R.id.nav_settings, "设置", R.drawable.ic_portal_settings, "管理"),
+    PortalDestination(R.id.nav_home, R.string.menu_home, R.drawable.ic_portal_map, R.string.nav_sim),
+    PortalDestination(R.id.nav_runtime, R.string.ui_runtime_title, R.drawable.ic_portal_run, R.string.nav_sim),
+    PortalDestination(R.id.nav_route_gallery, R.string.menu_route_mock, R.drawable.ic_portal_route, R.string.nav_sim),
+    PortalDestination(R.id.nav_settings_apps, R.string.nav_rules, R.drawable.ic_portal_apps, R.string.nav_manage),
+    PortalDestination(R.id.nav_settings, R.string.menu_setting, R.drawable.ic_portal_settings, R.string.nav_manage),
 )
 
 /** Compose owns the entire application chrome; only the SDK-compatible navigation host is a View. */
@@ -58,10 +59,10 @@ internal fun PortalAppShell(drawer: DrawerState, selectedSection: Int,
                     style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                 portalDestinations.groupBy { it.section }.forEach { (section, destinations) ->
                     Spacer(Modifier.height(8.dp))
-                    Text(section, Modifier.padding(horizontal = 12.dp, vertical = 4.dp).semantics { heading() },
+                    Text(stringResource(section), Modifier.padding(horizontal = 12.dp, vertical = 4.dp).semantics { heading() },
                         style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     destinations.forEach { target ->
-                        NavigationDrawerItem(label = { Text(target.label) },
+                        NavigationDrawerItem(label = { Text(stringResource(target.label)) },
                             icon = { Icon(painterResource(target.icon), null) },
                             selected = selectedSection == target.id,
                             onClick = {

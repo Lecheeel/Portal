@@ -21,7 +21,8 @@ class NavigationCompatibilityUiTest {
         acceptSelectedMapForUiTest()
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             scenario.onActivity { activity ->
-                assertEquals(listOf("地图", "概览", "资料库", "路由规则", "设置"),
+                assertEquals(listOf(R.string.menu_home, R.string.ui_runtime_title, R.string.menu_route_mock,
+                    R.string.nav_rules, R.string.menu_setting),
                     com.system.location.service.ui.navigation.portalDestinations.map { it.label })
             }
         }

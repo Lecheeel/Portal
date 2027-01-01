@@ -18,26 +18,28 @@ class HomeSearchUiTest {
         grantUiPermissions()
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             compose.onNodeWithTag("home-search-input").assertDoesNotExist()
-            val menu = compose.onNodeWithContentDescription("打开菜单").assertIsDisplayed()
+            val menu = compose.onNodeWithContentDescription(uiText(R.string.home_menu)).assertIsDisplayed()
                 .fetchSemanticsNode().boundsInRoot
-            val search = compose.onNodeWithContentDescription("搜索地点").assertIsDisplayed()
+            val search = compose.onNodeWithContentDescription(uiText(R.string.home_search)).assertIsDisplayed()
                 .fetchSemanticsNode().boundsInRoot
             org.junit.Assert.assertTrue(menu.right < search.left)
-            compose.onNodeWithContentDescription("搜索地点").performClick()
+            compose.onNodeWithContentDescription(uiText(R.string.home_search)).performClick()
             compose.onNodeWithTag("home-search-input").assertIsDisplayed().performTextInput("上海人民广场")
-            assertEquals(menu, compose.onNodeWithContentDescription("打开菜单").fetchSemanticsNode().boundsInRoot)
-            assertEquals(search, compose.onNodeWithContentDescription("搜索地点").fetchSemanticsNode().boundsInRoot)
+            compose.onNodeWithContentDescription(uiText(R.string.home_search)).assert(SemanticsMatcher.expectValue(
+                androidx.compose.ui.semantics.SemanticsProperties.StateDescription, uiText(R.string.common_expanded)))
+            assertEquals(menu, compose.onNodeWithContentDescription(uiText(R.string.home_menu)).fetchSemanticsNode().boundsInRoot)
+            assertEquals(search, compose.onNodeWithContentDescription(uiText(R.string.home_search)).fetchSemanticsNode().boundsInRoot)
             scenario.recreate()
             compose.onNodeWithTag("home-search-input").assertTextContains("上海人民广场")
-            compose.onNodeWithContentDescription("收起搜索").performClick()
+            compose.onNodeWithContentDescription(uiText(R.string.home_collapse)).performClick()
             compose.waitUntil(5_000) { compose.onAllNodesWithTag("home-search-input").fetchSemanticsNodes().isEmpty() }
-            compose.onNodeWithContentDescription("搜索地点").performClick()
+            compose.onNodeWithContentDescription(uiText(R.string.home_search)).performClick()
             compose.onNodeWithTag("home-search-input").assertTextContains("上海人民广场")
             scenario.onActivity { it.systemBackForUiTest() }
             compose.waitUntil(5_000) { compose.onAllNodesWithTag("home-search-input").fetchSemanticsNodes().isEmpty() }
             scenario.onActivity { assertEquals(R.id.nav_home, it.currentDestinationId) }
-            compose.onNodeWithContentDescription("搜索地点").performClick()
-            compose.onNodeWithContentDescription("打开菜单").performClick()
+            compose.onNodeWithContentDescription(uiText(R.string.home_search)).performClick()
+            compose.onNodeWithContentDescription(uiText(R.string.home_menu)).performClick()
             compose.onNodeWithTag("home-search-input").assertDoesNotExist()
             compose.onNodeWithTag("portal_drawer").assertIsDisplayed()
         }

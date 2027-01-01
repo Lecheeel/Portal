@@ -28,7 +28,7 @@ import com.system.location.service.R
 @Composable
 internal fun HomeSearchBar(expanded: Boolean, query: String, onQuery: (String) -> Unit,
     onExpand: () -> Unit, onCollapse: () -> Unit, onSubmit: () -> Unit, onMenu: () -> Unit) {
-    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("home-search-controls"), verticalAlignment = Alignment.CenterVertically,
+    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("home-search-controls"), verticalAlignment = Alignment.Top,
         horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         HomeHeaderButton(R.drawable.ic_home_menu, stringResource(R.string.home_menu), onClick = onMenu)
         Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
@@ -62,9 +62,9 @@ internal fun HomeSearchBar(expanded: Boolean, query: String, onQuery: (String) -
 
 @Composable
 private fun HomeHeaderButton(icon: Int, description: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    Surface(modifier, shape = CircleShape, color = MaterialTheme.colorScheme.surface,
+    Surface(Modifier.padding(top = 4.dp), shape = CircleShape, color = MaterialTheme.colorScheme.surface,
         tonalElevation = 2.dp, shadowElevation = 2.dp) {
-        IconButton(onClick, Modifier.size(48.dp)) {
+        IconButton(onClick, modifier.size(48.dp)) {
             Icon(painterResource(icon), description, tint = MaterialTheme.colorScheme.onSurface)
         }
     }

@@ -62,7 +62,7 @@ class AppearanceUiTest {
                 captureUi("theme-custom")
                 compose.scrollToText("恢复默认主题").performClick()
                 compose.scrollToText("默认绿").assertIsSelected()
-                compose.scrollToText("跟随系统").assertIsSelected()
+                compose.scrollTo(hasText("跟随系统") and !hasTestTag("language-system")).assertIsSelected()
             }
         } finally {
             prefs.edit().clear().apply {

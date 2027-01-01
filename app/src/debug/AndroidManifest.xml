@@ -14,5 +14,6 @@
         tools:replace="android:name">
         <activity android:name=".debug.CarrierEditorTestActivity"
             android:exported="false" android:theme="@style/AppTheme" />
+        <activity android:name=".debug.LanguageTestActivity" android:exported="false" />
     </application>
 </manifest>

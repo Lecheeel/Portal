@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.appcompat.app.AppCompatDelegate
@@ -35,7 +36,8 @@ private fun String.rgb() = if (matches(Regex("[0-9a-fA-F]{6}"))) toInt(16) or 0x
 
 @Composable
 private fun LanguagePicker() {
-    val current = AppCompatDelegate.getApplicationLocales().toLanguageTags()
+    // Selecting the system's current language may not trigger an Activity recreation.
+    var current by remember { mutableStateOf(AppCompatDelegate.getApplicationLocales().toLanguageTags()) }
     Text(stringResource(R.string.appearance_language), style = MaterialTheme.typography.titleMedium)
     FlowRow(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         listOf(
@@ -45,9 +47,11 @@ private fun LanguagePicker() {
             "ja" to "日本語",
             "en" to "English",
         ).forEach { (tag, label) ->
-            FilterChip(selected = current == tag, label = { Text(label) }, onClick = {
+            FilterChip(modifier = Modifier.testTag("language-${tag.ifEmpty { "system" }}"),
+                selected = current == tag, label = { Text(label) }, onClick = {
                 if (tag != current) {
                     AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
+                    current = AppCompatDelegate.getApplicationLocales().toLanguageTags()
                 }
             })
         }

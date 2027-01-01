@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="env_search">保存した環境を検索</string>
+    <string name="env_loading">環境リストを読み込み中…</string>
+    <string name="env_error">リストを読み込めません</string>
+    <string name="env_count">環境 %1$d 件 · 選択して再生、書き出し、名前の変更、削除ができます。</string>
+    <string name="env_reload">再読み込み</string>
+    <string name="env_empty">保存した環境がありません</string>
+    <string name="env_hint">現在の環境を記録するか、ファイルを読み込んでください。</string>
+    <string name="env_no_matches">一致する環境がありません</string>
+    <string name="env_actions">環境の操作</string>
+    <string name="env_replay">再生する環境に設定</string>
+    <string name="env_system">System モードが必要です</string>
+    <string name="env_export">環境を JSON に書き出す</string>
+    <string name="env_edit">環境を編集</string>
+    <string name="env_delete">環境を削除しますか？</string>
+    <string name="env_delete_hint">「%1$s」を削除すると元に戻せません。再生設定は保持されます。</string>
+    <string name="env_confirm_delete">削除する</string>
+    <string name="env_rename">環境の名前を変更</string>
+    <string name="env_name">環境名</string>
+    <string name="env_chars">英数字と . _ - を最大 64 文字使用できます。他の文字はアンダースコアに置き換えます。</string>
+    <string name="env_capture">環境を記録</string>
+    <string name="env_types">基地局 · Wi-Fi · Bluetooth · ビーコン · 衛星</string>
+    <string name="env_busy">記録中…</string>
+    <string name="env_current">現在の環境を記録</string>
+    <string name="env_new">手動で作成</string>
+    <string name="env_import">環境 JSON を読み込む</string>
+    <string name="env_cancel">記録をキャンセル</string>
+    <string name="env_keep">位置情報と選択した無線機能をオンにしてください。衛星の観測には約 60 秒かかります。</string>
+    <string name="env_choose">記録するデータを選択</string>
+    <string name="env_all">すべて選択</string>
+    <string name="env_separate">無線データは 1 件の環境として保存します。衛星データは別に保存し、成功すると前回の観測を更新します。</string>
+    <string name="env_stop">実データを記録する前にシミュレーションを停止してください。</string>
+    <string name="env_begin">記録を開始</string>
+    <string name="env_cells">基地局</string>
+    <string name="env_wifi">Wi-Fi</string>
+    <string name="env_bluetooth">Bluetooth デバイス（BLE 広告）</string>
+    <string name="env_beacons">ビーコン（iBeacon / Eddystone）</string>
+    <string name="env_sat">衛星（GPS / GNSS、60 秒）</string>
+</resources>

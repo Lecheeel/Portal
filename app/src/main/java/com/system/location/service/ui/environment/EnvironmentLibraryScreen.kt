@@ -1,5 +1,6 @@
 package com.system.location.service.ui.environment
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -48,12 +49,12 @@ internal fun EnvironmentLibraryScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
             EnvironmentCreationActions(onCreate, onCapture, onImport, capture, onCancelCapture)
             replayStatus?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary) }
-            OutlinedTextField(query, { query = it }, label = { Text("搜索已保存环境") },
+            OutlinedTextField(query, { query = it }, label = { Text(stringResource(R.string.env_search)) },
                 singleLine = true, modifier = Modifier.fillMaxWidth())
             Text(when {
-                state.loading -> "正在读取环境列表"
-                state.error != null -> "列表读取失败"
-                else -> "${state.names.size} 个环境 · 选择后可回放、导出、重命名或删除"
+                state.loading -> stringResource(R.string.env_loading)
+                state.error != null -> stringResource(R.string.env_error)
+                else -> stringResource(R.string.env_count, state.names.size)
             },
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(bottom = 24.dp),
@@ -62,18 +63,18 @@ internal fun EnvironmentLibraryScreen(
                     state.loading -> item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
                     state.error != null -> item {
                         Text(state.error, color = MaterialTheme.colorScheme.error)
-                        TextButton(onRetry) { Text("重新加载") }
+                        TextButton(onRetry) { Text(stringResource(R.string.env_reload)) }
                     }
                     state.names.isEmpty() -> item {
                         Icon(painterResource(R.drawable.ic_portal_info), contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(24.dp))
-                        Text("还没有保存环境")
-                        Text("采集当前环境，或从文件导入。", style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(R.string.env_empty))
+                        Text(stringResource(R.string.env_hint), style = MaterialTheme.typography.bodyMedium)
                     }
                     visible.isEmpty() -> item {
                         Icon(painterResource(R.drawable.ic_portal_info), contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(24.dp))
-                        Text("没有符合条件的环境")
+                        Text(stringResource(R.string.env_no_matches))
                     }
                     else -> items(visible, key = { it }) { name ->
                         PortalActionRow(name, onClick = { action = name })
@@ -86,34 +87,34 @@ internal fun EnvironmentLibraryScreen(
         com.system.location.service.core.backend.BackendType.MOCK_PROVIDER
     action?.let { name ->
         AlertDialog(onDismissRequest = { action = null }, title = { Text(name) }, text = {
-            PortalSettingGroup("环境操作", 5) { index, modifier ->
+            PortalSettingGroup(stringResource(R.string.env_actions), 5) { index, modifier ->
                 when (index) {
-                    0 -> PortalActionRow("设置为回放环境", enabled = full, status = if (full) null else "需要 System", onClick = { action = null; onReplay(name) }, modifier = modifier)
-                    1 -> PortalActionRow("导出环境 JSON", onClick = { action = null; onExport(name) }, modifier = modifier)
-                    2 -> PortalActionRow("编辑环境", onClick = { action = null; onEditProfile(name) }, modifier = modifier)
-                    3 -> PortalActionRow("重命名", onClick = { action = null; renaming = name; nameInput = name }, modifier = modifier)
-                    4 -> PortalActionRow("删除", onClick = { action = null; deleting = name }, modifier = modifier,
+                    0 -> PortalActionRow(stringResource(R.string.env_replay), enabled = full, status = if (full) null else stringResource(R.string.env_system), onClick = { action = null; onReplay(name) }, modifier = modifier)
+                    1 -> PortalActionRow(stringResource(R.string.env_export), onClick = { action = null; onExport(name) }, modifier = modifier)
+                    2 -> PortalActionRow(stringResource(R.string.env_edit), onClick = { action = null; onEditProfile(name) }, modifier = modifier)
+                    3 -> PortalActionRow(stringResource(R.string.library_rename), onClick = { action = null; renaming = name; nameInput = name }, modifier = modifier)
+                    4 -> PortalActionRow(stringResource(R.string.library_delete), onClick = { action = null; deleting = name }, modifier = modifier,
                         leadingContent = {
                             Icon(painterResource(R.drawable.ic_portal_delete), contentDescription = null,
                                 tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(24.dp))
                         })
                 }
             }
-        }, confirmButton = { TextButton({ action = null }) { Text("取消") } })
+        }, confirmButton = { TextButton({ action = null }) { Text(stringResource(R.string.common_cancel)) } })
     }
     deleting?.let { name ->
-        AlertDialog(onDismissRequest = { deleting = null }, title = { Text("删除环境？") },
-            text = { Text("将删除“$name”，此操作无法撤销。已设置的回放配置会保留。") },
+        AlertDialog(onDismissRequest = { deleting = null }, title = { Text(stringResource(R.string.env_delete)) },
+            text = { Text(stringResource(R.string.env_delete_hint, name)) },
             confirmButton = { TextButton({ deleting = null; onDelete(name) },
-                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text("确认删除") } },
-            dismissButton = { TextButton({ deleting = null }) { Text("取消") } })
+                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text(stringResource(R.string.env_confirm_delete)) } },
+            dismissButton = { TextButton({ deleting = null }) { Text(stringResource(R.string.common_cancel)) } })
     }
     renaming?.let { name ->
-        AlertDialog(onDismissRequest = { renaming = null }, title = { Text("重命名环境") }, text = {
-            OutlinedTextField(nameInput, { nameInput = it }, singleLine = true, label = { Text("环境名称") },
-                supportingText = { Text("最多 64 个字母、数字或 . _ -；其他字符将替换为下划线") })
+        AlertDialog(onDismissRequest = { renaming = null }, title = { Text(stringResource(R.string.env_rename)) }, text = {
+            OutlinedTextField(nameInput, { nameInput = it }, singleLine = true, label = { Text(stringResource(R.string.env_name)) },
+                supportingText = { Text(stringResource(R.string.env_chars)) })
         }, confirmButton = { TextButton({ renaming = null; onRename(name, nameInput.trim()) },
-            enabled = nameInput.isNotBlank() && nameInput.trim() != name) { Text("保存") } },
-            dismissButton = { TextButton({ renaming = null }) { Text("取消") } })
+            enabled = nameInput.isNotBlank() && nameInput.trim() != name) { Text(stringResource(R.string.common_save)) } },
+            dismissButton = { TextButton({ renaming = null }) { Text(stringResource(R.string.common_cancel)) } })
     }
 }

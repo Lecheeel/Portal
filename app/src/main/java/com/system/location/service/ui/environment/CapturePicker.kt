@@ -1,5 +1,7 @@
 package com.system.location.service.ui.environment
 
+import androidx.compose.ui.res.stringResource
+import com.system.location.service.R
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
@@ -17,7 +19,7 @@ import com.system.location.service.environment.CaptureData
 internal fun CapturePicker(initial: Set<CaptureData>, active: Boolean, loading: Boolean,
     onDismiss: () -> Unit, onStart: (Set<CaptureData>) -> Unit) {
     var selection by rememberSaveable { mutableStateOf(ArrayList(initial)) }
-    AlertDialog(onDismissRequest = onDismiss, title = { Text("选择采集内容") }, text = {
+    AlertDialog(onDismissRequest = onDismiss, title = { Text(stringResource(R.string.env_choose)) }, text = {
         Column(Modifier.verticalScroll(rememberScrollState())) {
             CaptureData.entries.forEach { type ->
                 val checked = type in selection
@@ -26,17 +28,17 @@ internal fun CapturePicker(initial: Set<CaptureData>, active: Boolean, loading: 
                 }, verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(checked, onCheckedChange = null)
                     Spacer(Modifier.width(12.dp))
-                    Text(type.label)
+                    Text(stringResource(type.labelRes))
                 }
             }
             TextButton(onClick = {
                 selection = if (selection.size == CaptureData.entries.size) arrayListOf() else ArrayList(CaptureData.entries)
-            }) { Text(if (selection.size == CaptureData.entries.size) "清空" else "全选") }
-            Text("无线数据保存为一条环境记录。卫星单独保存，成功后更新上次观测。")
-            if (active) Text("请先停止模拟再采集真实数据。", color = MaterialTheme.colorScheme.error)
+            }) { Text(if (selection.size == CaptureData.entries.size) stringResource(R.string.editor_clear) else stringResource(R.string.env_all)) }
+            Text(stringResource(R.string.env_separate))
+            if (active) Text(stringResource(R.string.env_stop), color = MaterialTheme.colorScheme.error)
         }
     }, confirmButton = {
         TextButton(onClick = { onStart(selection.toSet()) },
-            enabled = !active && selection.isNotEmpty() && !(loading && CaptureData.GNSS in selection)) { Text("开始采集") }
-    }, dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } })
+            enabled = !active && selection.isNotEmpty() && !(loading && CaptureData.GNSS in selection)) { Text(stringResource(R.string.env_begin)) }
+    }, dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) } })
 }

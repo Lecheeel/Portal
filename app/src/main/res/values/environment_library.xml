@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="env_search">Search saved environments</string>
+    <string name="env_loading">Loading environments…</string>
+    <string name="env_error">Could not load list</string>
+    <string name="env_count">Environments: %1$d · Select one to replay, export, rename or delete.</string>
+    <string name="env_reload">Reload</string>
+    <string name="env_empty">No saved environments</string>
+    <string name="env_hint">Capture the current environment or import a file.</string>
+    <string name="env_no_matches">No matching environments</string>
+    <string name="env_actions">Environment actions</string>
+    <string name="env_replay">Use for replay</string>
+    <string name="env_system">Requires System mode</string>
+    <string name="env_export">Export environment as JSON</string>
+    <string name="env_edit">Edit environment</string>
+    <string name="env_delete">Delete environment?</string>
+    <string name="env_delete_hint">Deleting “%1$s” cannot be undone. Your replay settings will be kept.</string>
+    <string name="env_confirm_delete">Confirm deletion</string>
+    <string name="env_rename">Rename environment</string>
+    <string name="env_name">Environment name</string>
+    <string name="env_chars">Up to 64 letters, digits or . _ - characters. Other characters become underscores.</string>
+    <string name="env_capture">Capture environment</string>
+    <string name="env_types">Cell towers · Wi-Fi · Bluetooth · Beacons · Satellites</string>
+    <string name="env_busy">Capturing…</string>
+    <string name="env_current">Capture current environment</string>
+    <string name="env_new">Create manually</string>
+    <string name="env_import">Import environment JSON</string>
+    <string name="env_cancel">Cancel capture</string>
+    <string name="env_keep">Keep location and the selected radios on. Satellite observation takes about 60 seconds.</string>
+    <string name="env_choose">Choose data to capture</string>
+    <string name="env_all">Select all</string>
+    <string name="env_separate">Wireless data is saved as one environment. Satellite data is saved separately and replaces the last observation on success.</string>
+    <string name="env_stop">Stop simulation before capturing real data.</string>
+    <string name="env_begin">Start capture</string>
+    <string name="env_cells">Cell towers</string>
+    <string name="env_wifi">Wi-Fi</string>
+    <string name="env_bluetooth">Bluetooth devices (BLE advertisements)</string>
+    <string name="env_beacons">Beacons (iBeacon / Eddystone)</string>
+    <string name="env_sat">Satellites (GPS / GNSS, 60 seconds)</string>
+</resources>

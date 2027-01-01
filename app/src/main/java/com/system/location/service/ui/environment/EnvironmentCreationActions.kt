@@ -1,5 +1,6 @@
 package com.system.location.service.ui.environment
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.*
@@ -34,18 +35,18 @@ internal fun EnvironmentCreationActions(
                     tint = MaterialTheme.colorScheme.onPrimaryContainer)
             }
             Column {
-                Text("采集环境", style = MaterialTheme.typography.titleLarge)
-                Text("基站 · Wi-Fi · 蓝牙 · 信标 · 卫星", style = MaterialTheme.typography.bodySmall,
+                Text(stringResource(R.string.env_capture), style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(R.string.env_types), style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         Spacer(Modifier.height(8.dp))
         Button(onCapture, enabled = !capture.busy, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-            Text(if (capture.busy) "正在采集" else "采集当前环境")
+            Text(if (capture.busy) stringResource(R.string.env_busy) else stringResource(R.string.env_current))
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TextButton(onCreate, enabled = !capture.busy) { Text("手动新建") }
-            TextButton(onImport, enabled = !capture.busy) { Text("导入环境 JSON") }
+            TextButton(onCreate, enabled = !capture.busy) { Text(stringResource(R.string.env_new)) }
+            TextButton(onImport, enabled = !capture.busy) { Text(stringResource(R.string.env_import)) }
         }
         AnimatedVisibility(capture.message != null) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -53,9 +54,9 @@ internal fun EnvironmentCreationActions(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(capture.message.orEmpty(), Modifier.weight(1f), style = MaterialTheme.typography.bodySmall,
                         color = if (capture.failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
-                    if (capture.busy) TextButton(onCancelCapture) { Text("取消采集") }
+                    if (capture.busy) TextButton(onCancelCapture) { Text(stringResource(R.string.env_cancel)) }
                 }
-                if (capture.busy) Text("请保持定位及所选无线功能开启。卫星观测约需 60 秒。",
+                if (capture.busy) Text(stringResource(R.string.env_keep),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }

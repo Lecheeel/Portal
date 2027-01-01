@@ -1,8 +1,10 @@
 package com.system.location.service.environment
 
-internal enum class CaptureData(val label: String) {
-    CELLS("基站"), WIFI("Wi-Fi"), BLUETOOTH("蓝牙设备（BLE 广播）"),
-    BEACONS("信标（iBeacon / Eddystone）"), GNSS("卫星（GPS / GNSS，60 秒）");
+import com.system.location.service.R
+
+internal enum class CaptureData(@androidx.annotation.StringRes val labelRes: Int) {
+    CELLS(R.string.env_cells), WIFI(R.string.env_wifi), BLUETOOTH(R.string.env_bluetooth),
+    BEACONS(R.string.env_beacons), GNSS(R.string.env_sat);
 
     companion object {
         val wireless = entries.filterNot { it == GNSS }.toSet()

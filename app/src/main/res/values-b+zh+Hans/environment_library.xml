@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="env_search">搜索已保存环境</string>
+    <string name="env_loading">正在读取环境列表</string>
+    <string name="env_error">列表读取失败</string>
+    <string name="env_count">%1$d 个环境 · 选择后可回放、导出、重命名或删除</string>
+    <string name="env_reload">重新加载</string>
+    <string name="env_empty">还没有保存环境</string>
+    <string name="env_hint">采集当前环境，或从文件导入。</string>
+    <string name="env_no_matches">没有符合条件的环境</string>
+    <string name="env_actions">环境操作</string>
+    <string name="env_replay">设置为回放环境</string>
+    <string name="env_system">需要 System</string>
+    <string name="env_export">导出环境 JSON</string>
+    <string name="env_edit">编辑环境</string>
+    <string name="env_delete">删除环境？</string>
+    <string name="env_delete_hint">将删除“%1$s”，此操作无法撤销。已设置的回放配置会保留。</string>
+    <string name="env_confirm_delete">确认删除</string>
+    <string name="env_rename">重命名环境</string>
+    <string name="env_name">环境名称</string>
+    <string name="env_chars">最多 64 个字母、数字或 . _ -；其他字符将替换为下划线</string>
+    <string name="env_capture">采集环境</string>
+    <string name="env_types">基站 · Wi-Fi · 蓝牙 · 信标 · 卫星</string>
+    <string name="env_busy">正在采集</string>
+    <string name="env_current">采集当前环境</string>
+    <string name="env_new">手动新建</string>
+    <string name="env_import">导入环境 JSON</string>
+    <string name="env_cancel">取消采集</string>
+    <string name="env_keep">请保持定位及所选无线功能开启。卫星观测约需 60 秒。</string>
+    <string name="env_choose">选择采集内容</string>
+    <string name="env_all">全选</string>
+    <string name="env_separate">无线数据保存为一条环境记录。卫星单独保存，成功后更新上次观测。</string>
+    <string name="env_stop">请先停止模拟再采集真实数据。</string>
+    <string name="env_begin">开始采集</string>
+    <string name="env_cells">基站</string>
+    <string name="env_wifi">Wi-Fi</string>
+    <string name="env_bluetooth">蓝牙设备（BLE 广播）</string>
+    <string name="env_beacons">信标（iBeacon / Eddystone）</string>
+    <string name="env_sat">卫星（GPS / GNSS，60 秒）</string>
+</resources>

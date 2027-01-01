@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="consent_save_failed">隐私选择保存失败，请重试</string>
+    <string name="consent_identifier">崩溃上报标识保存失败</string>
+    <string name="consent_reporting">崩溃上报服务初始化失败</string>
+    <string name="consent_maps_first">请先确认地图隐私说明</string>
+    <string name="consent_manager">Xposed 管理器服务未连接</string>
+</resources>

@@ -1,5 +1,7 @@
 package com.system.location.service.privacy
 
+import androidx.core.content.ContextCompat
+import com.system.location.service.R
 import android.content.Context
 import com.tencent.tencentmap.mapsdk.maps.TencentMapInitializer
 
@@ -19,7 +21,7 @@ object TencentPrivacy {
         val prefs = context.getSharedPreferences("sdk_privacy", 0)
         if (!prefs.edit().putBoolean("tencent_maps_v1", true).commit()) {
             prefs.edit().remove("tencent_maps_v1").commit()
-            error("隐私选择保存失败，请重试")
+            error(ContextCompat.getContextForLanguage(context).getString(R.string.consent_save_failed))
         }
         check(ready(context))
     }

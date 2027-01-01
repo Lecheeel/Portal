@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="consent_save_failed">Could not save your privacy choices. Try again.</string>
+    <string name="consent_identifier">Could not save the crash reporting ID</string>
+    <string name="consent_reporting">Could not initialize crash reporting</string>
+    <string name="consent_maps_first">Review the map privacy notice first.</string>
+    <string name="consent_manager">Xposed manager service disconnected</string>
+</resources>

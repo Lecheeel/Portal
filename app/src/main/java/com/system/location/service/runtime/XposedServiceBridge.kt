@@ -1,5 +1,7 @@
 package com.system.location.service.runtime
 
+import androidx.core.content.ContextCompat
+import com.system.location.service.R
 import android.util.Log
 import io.github.libxposed.service.HookedTarget
 import io.github.libxposed.service.HotReloadResult
@@ -50,7 +52,7 @@ object XposedServiceBridge : XposedServiceHelper.OnServiceListener {
 
     /** Requests module scope only for user-selected application packages. */
     suspend fun requestAppScope(packages: Set<String>): Set<String> {
-        val current = service ?: error("Xposed 管理器服务未连接")
+        val current = service ?: error(ContextCompat.getContextForLanguage(com.system.location.service.LocationServiceApp.appContext).getString(R.string.consent_manager))
         val requested = packages.toList().distinct().sorted()
         val alreadyApproved = current.scope.toSet().intersect(requested.toSet())
         val missing = requested.filterNot(alreadyApproved::contains)

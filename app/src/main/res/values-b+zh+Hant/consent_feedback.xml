@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="consent_save_failed">隱私選擇儲存失敗，請重試</string>
+    <string name="consent_identifier">崩潰上報標識儲存失敗</string>
+    <string name="consent_reporting">崩潰上報服務初始化失敗</string>
+    <string name="consent_maps_first">請先確認地圖隱私說明</string>
+    <string name="consent_manager">Xposed 管理器服務未連線</string>
+</resources>

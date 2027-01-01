@@ -1,5 +1,7 @@
 package com.system.location.service.privacy
 
+import androidx.core.content.ContextCompat
+import com.system.location.service.R
 import android.content.Context
 import com.amap.api.location.AMapLocationClient
 import com.amap.api.maps.MapsInitializer
@@ -19,7 +21,7 @@ object SdkPrivacy {
             )
             override fun write(value: SdkConsent) {
                 check(preferences.edit().putBoolean("maps_accepted", value.mapsAccepted)
-                    .putBoolean("crash_reporting", value.crashReporting).commit()) { "隐私选择保存失败，请重试" }
+                    .putBoolean("crash_reporting", value.crashReporting).commit()) { ContextCompat.getContextForLanguage(application).getString(R.string.consent_save_failed) }
             }
         }, object : ConsentSdk {
             override fun initializeMaps() {
@@ -38,13 +40,13 @@ object SdkPrivacy {
                         installationId = UUID.randomUUID().toString()
                         if (!preferences.edit().putString("crash_installation_id", installationId).commit()) {
                             preferences.edit().remove("crash_installation_id").commit()
-                            error("崩溃上报标识保存失败")
+                            error(ContextCompat.getContextForLanguage(application).getString(R.string.consent_identifier))
                         }
                     }
                     CrashReport.setDeviceId(application, installationId)
                     CrashReport.initCrashReport(application)
                     // Bugly can silently skip initialization (for example without an app id).
-                    check(com.tencent.bugly.CrashModule.getInstance().hasInitialized()) { "崩溃上报服务初始化失败" }
+                    check(com.tencent.bugly.CrashModule.getInstance().hasInitialized()) { ContextCompat.getContextForLanguage(application).getString(R.string.consent_reporting) }
                 } else {
                     // closeBugly unregisters user-info callbacks and shuts down the shared
                     // executor too. It must run BEFORE enableBugly(false), which gates it.
@@ -55,7 +57,7 @@ object SdkPrivacy {
                     finally { CrashReport.enableBugly(false) }
                 }
             }
-        })
+        }, mapsRequired = { ContextCompat.getString(application, R.string.consent_maps_first) })
     }
     val mapsAccepted get() = controller.mapsAccepted
     val mapsReady get() = controller.mapsReady

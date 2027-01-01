@@ -9,7 +9,11 @@ internal interface ConsentSdk {
     fun initializeMaps()
     fun setCrashReporting(enabled: Boolean)
 }
-internal class SdkConsentController(private val store: SdkConsentStore, private val sdk: ConsentSdk) {
+internal class SdkConsentController(
+    private val store: SdkConsentStore,
+    private val sdk: ConsentSdk,
+    private val mapsRequired: () -> String = { "Map consent required" },
+) {
     private var mapsInitialized = false
     private var crashEnabled = false
     private var crashClosed = false
@@ -50,7 +54,7 @@ internal class SdkConsentController(private val store: SdkConsentStore, private 
     @Synchronized fun setCrashReporting(enabled: Boolean) {
         load()
         val current = confirmed
-        check(!enabled || current.mapsAccepted) { "请先确认地图隐私说明" }
+        check(!enabled || current.mapsAccepted) { mapsRequired() }
         val next = current.copy(crashReporting = enabled)
         if (!enabled) {
             val wasRunning = crashEnabled || stopPending

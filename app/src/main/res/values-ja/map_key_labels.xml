@@ -38,4 +38,7 @@
     <string name="map_steps">入力手順</string>
     <string name="map_amap_steps">1. Amap コンソールでアプリを作成します。\n2. Android キーを追加し、上記のパッケージ名と SHA1 を入力します。\n3. 生成されたキーをここに貼り付けて保存します。\nDebug と Release の署名は通常異なるため、個別に申請してください。</string>
     <string name="map_tencent_steps">1. Tencent 位置情報サービスのコンソールでアプリとキーを作成します。\n2. 地図 SDK を選び、検索やルートには WebService API も選択します。パッケージ名は任意です。\n3. Android では SHA1 は不要です。キーをここに貼り付けて保存します。\n新しい MapView に反映されます。</string>
+    <string name="map_save_key_error">保存できません。キーを確認するか、後でもう一度お試しください。</string>
+    <string name="map_key_invalid">%1$s のキー形式が正しくありません</string>
+    <string name="map_source_error">地図キーの取得元を保存できません</string>
 </resources>

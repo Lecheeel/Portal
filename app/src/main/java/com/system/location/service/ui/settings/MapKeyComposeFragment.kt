@@ -81,7 +81,6 @@ class MapKeyComposeFragment : Fragment() {
                 MapKeyScreen(
                     packageName = context.packageName,
                     sha1 = applicationSha1.getOrNull(),
-                    sha1Error = applicationSha1.exceptionOrNull()?.message,
                     loadCustomKey = { provider ->
                         runCatching {
                             when (provider) {
@@ -161,7 +160,6 @@ private fun MapKeyScreen(
     onUseBuiltIn: (MapProvider) -> Unit,
     packageName: String,
     sha1: String?,
-    sha1Error: String?,
     loadCustomKey: (MapProvider) -> String?,
     effectiveKey: (MapProvider) -> String,
     onSave: (MapProvider, String) -> Unit,
@@ -180,6 +178,7 @@ private fun MapKeyScreen(
 
     fun submit(value: String) {
         error = submitMapKeyChange(
+            fallback = context.getString(R.string.map_save_key_error),
             change = { onSave(provider, value) },
             onSuccess = { revision++ },
         )
@@ -202,7 +201,9 @@ private fun MapKeyScreen(
                 MapProvider.AMAP -> com.system.location.service.maps.AMapKeyPolicy.normalize(keyText)
                 MapProvider.TENCENT -> com.system.location.service.maps.TencentKeyPolicy.normalize(keyText)
             }
-        }.exceptionOrNull()?.message
+        }.exceptionOrNull()?.let {
+            context.getString(R.string.map_key_invalid, context.getString(provider.labelRes))
+        }
     }
     val consoleUrl = when (provider) {
         MapProvider.AMAP -> "https://console.amap.com/dev/key/app"
@@ -247,7 +248,8 @@ private fun MapKeyScreen(
                     if (!custom) {
                         if (status == R.string.map_custom) {
                             Button(onClick = {
-                                error = submitMapKeyChange({ onUseBuiltIn(provider) }, { revision++ })
+                                error = submitMapKeyChange(context.getString(R.string.map_save_key_error),
+                                    { onUseBuiltIn(provider) }, { revision++ })
                             }) { Text(context.getString(R.string.map_use_builtin)) }
                         } else if (status == R.string.map_unconfigured) Text(context.getString(R.string.map_no_builtin))
                         error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
@@ -322,7 +324,7 @@ private fun MapKeyScreen(
                     val sha1Value = sha1
                     if (sha1Value.isNullOrBlank()) {
                         Text(
-                            sha1Error ?: context.getString(R.string.map_signature_failed),
+                            context.getString(R.string.map_signature_failed),
                             color = MaterialTheme.colorScheme.error,
                             style = MaterialTheme.typography.bodySmall,
                         )

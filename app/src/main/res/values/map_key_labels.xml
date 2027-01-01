@@ -38,4 +38,7 @@
     <string name="map_steps">Instructions</string>
     <string name="map_amap_steps">1. Create an app in the Amap console.\n2. Add an Android key and enter the package name and SHA1 above.\n3. Paste the key here and save it.\nDebug and release signatures usually differ. Register each separately.</string>
     <string name="map_tencent_steps">1. Create an app and key in the Tencent Location Services console.\n2. Select Map SDK. For search or routes, also select WebService API. The package name is optional.\n3. SHA1 is not required for Android. Paste the key here and save it.\nNew MapView instances will read the saved key.</string>
+    <string name="map_save_key_error">Could not save. Check the key or try again later.</string>
+    <string name="map_key_invalid">Invalid %1$s key format</string>
+    <string name="map_source_error">Could not save the map key source</string>
 </resources>

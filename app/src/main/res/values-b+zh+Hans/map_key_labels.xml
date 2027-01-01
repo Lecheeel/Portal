@@ -38,4 +38,7 @@
     <string name="map_steps">填写步骤</string>
     <string name="map_amap_steps">1. 打开高德控制台并创建应用。\n2. 添加 Android Key，填写上方包名与 SHA1。\n3. 将生成的 Key 粘贴到本页并保存。\nDebug 与 Release 签名通常不同，请分别申请。</string>
     <string name="map_tencent_steps">1. 打开腾讯位置服务控制台并创建应用/Key。\n2. 勾选地图 SDK（如需搜索/路线，再勾选 WebService API），可选填上方包名。\n3. 腾讯 Android 申请不需要 SHA1；将生成的 Key 粘贴到本页并保存。\n保存后新建 MapView 会读取新 Key。</string>
+    <string name="map_save_key_error">保存失败，请检查 Key 或稍后重试</string>
+    <string name="map_key_invalid">%1$s Key 格式不合法</string>
+    <string name="map_source_error">无法保存地图 Key 来源</string>
 </resources>

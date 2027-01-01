@@ -8,6 +8,7 @@ class MapKeySubmissionTest {
     @Test fun successfulChangeReloadsOnceWithoutShowingAnError() {
         val events = mutableListOf<String>()
         val error = submitMapKeyChange(
+            fallback = "Save failed",
             change = { events += "save" },
             onSuccess = { events += "reload" },
         )
@@ -18,6 +19,7 @@ class MapKeySubmissionTest {
     @Test fun failedChangePreservesDraftAndShowsTheError() {
         var draft = "edited"
         val error = submitMapKeyChange(
+            fallback = "Save failed",
             change = { error("保存出错") },
             onSuccess = { draft = "stored" },
         )
@@ -28,10 +30,11 @@ class MapKeySubmissionTest {
     @Test fun missingOrBlankExceptionMessageUsesFallbackWithoutReloading() {
         for (message in listOf(null, "", "  ")) {
             val error = submitMapKeyChange(
+                fallback = "保存できません",
                 change = { throw IllegalStateException(message) },
                 onSuccess = { error("Unexpected reload") },
             )
-            assertEquals("保存失败，请检查 Key 或稍后重试", error)
+            assertEquals("保存できません", error)
         }
     }
 }

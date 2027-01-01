@@ -29,14 +29,14 @@ class EnvironmentPreferencesUiTest {
             context.environmentSourceMode = "AUTO"
             ActivityScenario.launch(MainActivity::class.java).use { scenario ->
                 compose.openPage(scenario, R.id.nav_environment)
-                compose.scrollToText(context.getString(R.string.environment_source_value, "自动选择")).performClick()
-                compose.onNodeWithText("按位置生成").performClick()
+                compose.scrollToText(uiText(R.string.environment_source_value, uiText(R.string.env_auto))).performClick()
+                compose.onNodeWithText(uiText(R.string.env_generate)).performClick()
                 assertEquals("PROCEDURAL", context.environmentSourceMode)
-                compose.scrollToText(context.getString(R.string.environment_source_value, "按位置生成")).performClick()
-                compose.onNodeWithText("按位置生成").assertIsSelected()
+                compose.scrollToText(uiText(R.string.environment_source_value, uiText(R.string.env_generate))).performClick()
+                compose.onNodeWithText(uiText(R.string.env_generate)).assertIsSelected()
                 scenario.recreate()
-                compose.onNodeWithText("按位置生成").assertIsSelected()
-                compose.onNodeWithText("自动选择").performClick()
+                compose.onNodeWithText(uiText(R.string.env_generate)).assertIsSelected()
+                compose.onNodeWithText(uiText(R.string.env_auto)).performClick()
                 assertEquals("AUTO", context.environmentSourceMode)
             }
         } finally { context.environmentSourceMode = original }
@@ -50,12 +50,12 @@ class EnvironmentPreferencesUiTest {
             compose.openPage(scenario, R.id.nav_settings_system)
             compose.onNodeWithText("环境工具").assertDoesNotExist()
             compose.openPage(scenario, R.id.nav_mock)
-            compose.scrollToText(context.getString(R.string.environment_capture_action)).assertIsDisplayed()
+            compose.scrollToText(uiText(R.string.env_current)).assertIsDisplayed()
             compose.scrollToText(context.getString(R.string.wifi_fingerprint_enable)).assertIsDisplayed()
             captureUi("settings-environment-groups")
             scenario.recreate()
-            compose.scrollToText(context.getString(R.string.environment_capture_action)).assertIsDisplayed()
-            compose.onNodeWithText("环境").assertIsSelected()
+            compose.scrollToText(uiText(R.string.env_current)).assertIsDisplayed()
+            compose.onNodeWithText(uiText(R.string.environment_tools_title)).assertIsSelected()
         }
     }
 
@@ -76,15 +76,15 @@ class EnvironmentPreferencesUiTest {
             context.environmentSourceMode = "PROCEDURAL"
             ActivityScenario.launch(MainActivity::class.java).use { scenario ->
                 compose.openPage(scenario, R.id.nav_mock)
-                compose.onNodeWithText("环境").assertIsSelected()
-                compose.scrollToText(context.getString(R.string.environment_source_value, "按位置生成")).assertIsDisplayed()
+                compose.onNodeWithText(uiText(R.string.environment_tools_title)).assertIsSelected()
+                compose.scrollToText(uiText(R.string.environment_source_value, uiText(R.string.env_generate))).assertIsDisplayed()
                 compose.scrollToText(context.getString(R.string.environment_list_action)).performClick()
                 compose.waitForPage(scenario, R.id.nav_environment_library)
-                compose.onNodeWithText(context.getString(R.string.environment_capture_action)).assertIsDisplayed()
+                compose.onNodeWithText(uiText(R.string.env_current)).assertIsDisplayed()
                 compose.scrollToText(name).assertIsDisplayed()
                 compose.onNodeWithText("卫星采集").assertDoesNotExist()
                 compose.onNodeWithText(name).performClick()
-                compose.onNodeWithText("设置为回放环境").performClick()
+                compose.onNodeWithText(uiText(R.string.env_replay)).performClick()
                 compose.waitUntil(5_000) { context.environmentSourceMode == "REPLAY" }
                 compose.waitForPage(scenario, R.id.nav_mock)
                 val settings = hasTestTag("environment-settings")
@@ -93,7 +93,7 @@ class EnvironmentPreferencesUiTest {
                     compose.onNode(settings).performScrollToNode(item)
                     compose.onNode(item).assertIsDisplayed()
                 }
-                assertSettingDisplayed(context.getString(R.string.environment_source_value, "已保存环境回放"))
+                assertSettingDisplayed(uiText(R.string.environment_source_value, uiText(R.string.env_saved_replay)))
                 assertEquals(profile, EnvironmentProfileCodec.decode(context.environmentReplayJson))
                 scenario.onActivity { it.environmentApCount = 7 }
                 assertSettingDisplayed(context.getString(R.string.environment_ap_value, 7))

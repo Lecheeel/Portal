@@ -80,12 +80,12 @@ class MapUiTest {
             draft.delete()
             ActivityScenario.launch(MainActivity::class.java).use { scenario ->
                 compose.openPage(scenario, R.id.nav_route_edit)
-                compose.onNodeWithText("画线").performClick().assertIsSelected()
-                compose.onNodeWithText("单指画线", substring = true).assertIsDisplayed()
-                compose.onNodeWithText("保存路线").assertIsNotEnabled()
-                compose.onNodeWithText("撤销").assertIsNotEnabled()
-                compose.onNodeWithText("加点").performClick().assertIsSelected()
-                compose.onNodeWithText("依次点击地图加点", substring = true).assertIsDisplayed()
+                compose.onNodeWithText(uiText(R.string.editor_freehand)).performClick().assertIsSelected()
+                compose.onNodeWithText(uiText(R.string.editor_draw_hint), substring = true).assertIsDisplayed()
+                compose.onNodeWithText(uiText(R.string.editor_save)).assertIsNotEnabled()
+                compose.onNodeWithText(uiText(R.string.editor_undo)).assertIsNotEnabled()
+                compose.onNodeWithText(uiText(R.string.editor_add)).performClick().assertIsSelected()
+                compose.onNodeWithText(uiText(R.string.editor_points_hint), substring = true).assertIsDisplayed()
                 captureUi("route-points")
             }
         } finally {
@@ -106,7 +106,7 @@ class MapUiTest {
                 scenario.onActivity {
                     it.findNavController(R.id.nav_host_fragment_content_main).navigate(R.id.nav_route_edit)
                 }
-                compose.onNodeWithText("搜索地点").assertIsDisplayed()
+                compose.onNodeWithText(uiText(R.string.home_search)).assertIsDisplayed()
                 lateinit var originalMap: com.system.location.service.maps.PortalMapView
                 scenario.onActivity {
                     originalMap = it.window.decorView.descendantsOfType<com.system.location.service.maps.PortalMapView>()
@@ -118,8 +118,8 @@ class MapUiTest {
                     scenario.onActivity { ready = it.resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE }
                     ready
                 }
-                compose.onNodeWithText("搜索地点").assertIsDisplayed()
-                compose.onNodeWithText("保存路线").performScrollTo().assertIsDisplayed()
+                compose.onNodeWithText(uiText(R.string.home_search)).assertIsDisplayed()
+                compose.onNodeWithText(uiText(R.string.editor_save)).performScrollTo().assertIsDisplayed()
                 scenario.onActivity { activity ->
                     val map = activity.window.decorView.descendantsOfType<com.system.location.service.maps.PortalMapView>()
                         .single { it.isAttachedToWindow }
@@ -136,8 +136,8 @@ class MapUiTest {
                     scenario.onActivity { ready = it.resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_PORTRAIT }
                     ready
                 }
-                compose.onNodeWithText("保存路线").assertIsDisplayed()
-                compose.onNodeWithText("搜索地点").assertIsDisplayed()
+                compose.onNodeWithText(uiText(R.string.editor_save)).assertIsDisplayed()
+                compose.onNodeWithText(uiText(R.string.home_search)).assertIsDisplayed()
                 scenario.onActivity {
                     assertSame(originalMap, it.window.decorView.descendantsOfType<com.system.location.service.maps.PortalMapView>()
                         .single { map -> map.isAttachedToWindow })

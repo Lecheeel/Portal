@@ -25,14 +25,14 @@ class CompactLayoutUiTest {
         grantUiPermissions()
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             compose.openPage(scenario, R.id.nav_settings)
-            compose.scrollToText("关于与更新").assertIsDisplayed()
-            compose.scrollToText("地图与定位").performClick()
-            compose.scrollToText("定位精度").performClick()
-            compose.onNodeWithText("设置精度").assertIsDisplayed()
-            compose.onNodeWithText("保存").assertIsDisplayed()
-            compose.onNodeWithText("取消").performClick()
+            compose.scrollToText(uiText(R.string.category_updates)).assertIsDisplayed()
+            compose.scrollToText(uiText(R.string.category_location)).performClick()
+            compose.scrollToText(uiText(R.string.accuracy)).performClick()
+            compose.onNodeWithText(uiText(R.string.number_accuracy)).assertIsDisplayed()
+            compose.onNodeWithText(uiText(R.string.common_save)).assertIsDisplayed()
+            compose.onNodeWithText(uiText(R.string.common_cancel)).performClick()
             compose.openPage(scenario, R.id.nav_route_edit)
-            val save = compose.onNodeWithText("保存路线")
+            val save = compose.onNodeWithText(uiText(R.string.editor_save))
             // A normal layout may already fit; compact panels can scroll to the same action.
             runCatching { save.performScrollTo() }
             save.assertIsDisplayed()

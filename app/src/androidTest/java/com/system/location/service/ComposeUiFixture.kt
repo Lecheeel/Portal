@@ -23,6 +23,12 @@ import com.system.location.service.privacy.TencentPrivacy
 import com.system.location.service.runtime.ScenarioRuntime
 import kotlinx.coroutines.runBlocking
 
+internal fun uiText(@androidx.annotation.StringRes id: Int, vararg args: Any): String {
+    val app = InstrumentationRegistry.getInstrumentation().targetContext
+    val context = androidx.core.content.ContextCompat.getContextForLanguage(app)
+    return if (args.isEmpty()) context.getString(id) else context.getString(id, *args)
+}
+
 /** Activity 1.13 routes system Back through NavigationEvent, including Compose drawer handlers. */
 internal fun MainActivity.systemBackForUiTest() {
     val input = androidx.navigationevent.DirectNavigationEventInput()

@@ -44,9 +44,9 @@ class UiDesignTest {
                     ready
                 }
                 compose.onNodeWithTag("home-search-controls").assertIsDisplayed()
-                compose.onNodeWithText("开始模拟").assertIsDisplayed()
+                compose.onNodeWithText(uiText(R.string.home_start)).assertIsDisplayed()
                 val search = compose.onNodeWithTag("home-search-controls").fetchSemanticsNode().boundsInRoot
-                val bottom = compose.onNodeWithText("开始模拟").fetchSemanticsNode().boundsInRoot
+                val bottom = compose.onNodeWithText(uiText(R.string.home_start)).fetchSemanticsNode().boundsInRoot
                 var geometry = emptyList<Int>()
                 scenario.onActivity { activity ->
                     val map = activity.window.decorView.descendantsOfType<PortalMapView>().filter { it.isAttachedToWindow }.single()
@@ -96,7 +96,7 @@ class UiDesignTest {
                     activity.navigateFromDrawer(R.id.nav_mock)
                 }
                 compose.waitForPage(scenario, R.id.nav_mock)
-                compose.scrollToText("手动新建").assertIsDisplayed()
+                compose.scrollToText(uiText(R.string.env_new)).assertIsDisplayed()
                 scenario.onActivity {
                     assertEquals(R.id.nav_mock, it.findNavController(R.id.nav_host_fragment_content_main).currentDestination?.id)
                 }
@@ -105,14 +105,14 @@ class UiDesignTest {
             repeat(2) {
                 scenario.onActivity { it.navigateFromDrawer(R.id.nav_route_gallery) }
                 compose.waitForPage(scenario, R.id.nav_route_gallery)
-                compose.scrollToText("搜索资料").assertIsDisplayed()
+                compose.scrollToText(uiText(R.string.library_search)).assertIsDisplayed()
                 if (it == 0) scenario.recreate()
                 openMock()
             }
             scenario.onActivity { it.navigateFromDrawer(R.id.nav_route_gallery) }
             compose.waitForPage(scenario, R.id.nav_route_gallery)
             scenario.onActivity { it.systemBackForUiTest() }
-            compose.onNodeWithText("开始模拟").assertIsDisplayed()
+            compose.onNodeWithText(uiText(R.string.home_start)).assertIsDisplayed()
             scenario.onActivity { assertEquals(R.id.nav_home, it.currentDestinationId) }
         }
     }
@@ -130,7 +130,7 @@ class UiDesignTest {
             }
             applyInsets()
             val search = compose.onNodeWithTag("home-search-controls").fetchSemanticsNode().boundsInRoot
-            val start = compose.onNodeWithText("开始模拟").fetchSemanticsNode().boundsInRoot
+            val start = compose.onNodeWithText(uiText(R.string.home_start)).fetchSemanticsNode().boundsInRoot
             var mapWidth = 0
             var mapHeight = 0
             scenario.onActivity { activity ->
@@ -150,7 +150,7 @@ class UiDesignTest {
             assertTrue("Search must avoid the status bar", search.top >= 48f)
             assertTrue("Search must avoid side insets", search.left >= 12f && search.right <= mapWidth - 16f)
             assertTrue("Start action must avoid navigation bar", start.bottom <= mapHeight - 32f)
-            for (description in listOf("切换地图图层", "选择模拟目标", "输入坐标", "定位到真实位置")) {
+            for (description in listOf(uiText(R.string.home_layers), uiText(R.string.home_target), uiText(R.string.home_coordinates), uiText(R.string.home_center_real))) {
                 val button = compose.onNodeWithContentDescription(description).assertIsDisplayed().fetchSemanticsNode().boundsInRoot
                 assertTrue("$description must avoid side insets", button.left >= 12f && button.right <= mapWidth - 16f)
                 assertTrue("$description must stay inside safe vertical bounds", button.top >= 48f && button.bottom <= mapHeight - 32f)
@@ -158,13 +158,13 @@ class UiDesignTest {
             }
             applyInsets()
             assertEquals(search, compose.onNodeWithTag("home-search-controls").fetchSemanticsNode().boundsInRoot)
-            assertEquals(start, compose.onNodeWithText("开始模拟").fetchSemanticsNode().boundsInRoot)
+            assertEquals(start, compose.onNodeWithText(uiText(R.string.home_start)).fetchSemanticsNode().boundsInRoot)
             compose.openPage(scenario, R.id.nav_mock)
             applyInsets()
             compose.onNodeWithTag("portal_toolbar").assertIsDisplayed()
             val toolbar = compose.onNodeWithTag("portal_toolbar").fetchSemanticsNode().boundsInRoot
             assertTrue("Toolbar background must extend into the status bar", toolbar.top <= 1f)
-            val pageTitle = compose.onNode(hasText("环境/卫星") and hasAnyAncestor(hasTestTag("portal_toolbar")))
+            val pageTitle = compose.onNode(hasText(uiText(R.string.simulation_title)) and hasAnyAncestor(hasTestTag("portal_toolbar")))
                 .fetchSemanticsNode().boundsInRoot
             assertTrue("Toolbar title must avoid the status bar", pageTitle.top >= 48f)
         }
@@ -197,30 +197,33 @@ class UiDesignTest {
         val scenario = phase("launch") { ActivityScenario.launch(MainActivity::class.java) }
         try {
             phase("open library") { compose.openPage(scenario, R.id.nav_route_gallery) }
-            phase("search unmatched record") { compose.scrollToText("搜索资料").performTextReplacement("不会匹配的记录") }
+            phase("search unmatched record") { compose.scrollToText(uiText(R.string.library_search)).performTextReplacement("不会匹配的记录") }
             // Finish text entry before scrolling another lazy item into view: while the IME is
             // open, focused-field bring-into-view can compete with the list's test scroll.
             phase("dismiss search keyboard") {
-                InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
+                scenario.onActivity { activity ->
+                    androidx.core.view.WindowCompat.getInsetsController(activity.window, activity.window.decorView)
+                        .hide(androidx.core.view.WindowInsetsCompat.Type.ime())
+                }
             }
-            phase("assert empty search") { compose.scrollToText("没有匹配的资料").assertIsDisplayed() }
-            phase("clear search") { compose.scrollToText("搜索资料").performTextReplacement("") }
-            phase("select locations") { compose.onNode(hasText("位置") and hasClickAction()).performClick() }
+            phase("assert empty search") { compose.scrollToText(uiText(R.string.library_no_matches)).assertIsDisplayed() }
+            phase("clear search") { compose.scrollToText(uiText(R.string.library_search)).performTextReplacement("") }
+            phase("select locations") { compose.onNode(hasText(uiText(R.string.library_place)) and hasClickAction()).performClick() }
             phase("await selected category") {
-                compose.waitUntil(5_000) { compose.onAllNodes(hasText("位置") and isSelected()).fetchSemanticsNodes().isNotEmpty() }
+                compose.waitUntil(5_000) { compose.onAllNodes(hasText(uiText(R.string.library_place)) and isSelected()).fetchSemanticsNodes().isNotEmpty() }
             }
-            phase("assert selected category") { compose.onNode(hasText("位置") and hasClickAction()).assertIsSelected() }
-            val more = phase("reveal transfer actions") { compose.scrollToText("更多") }
+            phase("assert selected category") { compose.onNode(hasText(uiText(R.string.library_place)) and hasClickAction()).assertIsSelected() }
+            val more = phase("reveal transfer actions") { compose.scrollToText(uiText(R.string.library_more)) }
             phase("await transfer readiness") {
-                compose.waitUntil(5_000) { compose.onAllNodes(hasText("更多") and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
+                compose.waitUntil(5_000) { compose.onAllNodes(hasText(uiText(R.string.library_more)) and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
             }
             phase("open transfer dialog") { more.assertIsEnabled().performClick() }
             phase("assert location transfer formats") {
-                compose.onNodeWithText("导入 JSON").assertIsDisplayed()
-                compose.onNodeWithText("导出 JSON").assertIsDisplayed()
-                compose.onNodeWithText("导入 GPX").assertIsDisplayed()
+                compose.onNodeWithText(uiText(R.string.library_json_in)).assertIsDisplayed()
+                compose.onNodeWithText(uiText(R.string.library_json_out)).assertIsDisplayed()
+                compose.onNodeWithText(uiText(R.string.library_gpx_in)).assertIsDisplayed()
             }
-            phase("dismiss transfer dialog") { compose.onNodeWithText("取消").performClick() }
+            phase("dismiss transfer dialog") { compose.onNodeWithText(uiText(R.string.common_cancel)).performClick() }
             phase("capture") { capture("library-empty") }
         } finally {
             phase("close activity") { scenario.close() }
@@ -246,12 +249,12 @@ class UiDesignTest {
                 assertLazyRows()
                 compose.scrollToText("UI route 0000").performClick()
                 compose.onNode(hasText("UI route 0000") and hasAnyAncestor(isDialog())).assertIsDisplayed()
-                compose.onNodeWithText("取消").performClick()
+                compose.onNodeWithText(uiText(R.string.common_cancel)).performClick()
                 compose.scrollToText("UI route 0999").performClick()
                 compose.onNode(hasText("UI route 0999") and hasAnyAncestor(isDialog())).assertIsDisplayed()
-                compose.onNodeWithText("重命名").performClick()
-                compose.onNodeWithText("名称").performTextReplacement("UI renamed last")
-                compose.onNodeWithText("保存").performClick()
+                compose.onNodeWithText(uiText(R.string.library_rename)).performClick()
+                compose.onNodeWithText(uiText(R.string.name)).performTextReplacement("UI renamed last")
+                compose.onNodeWithText(uiText(R.string.common_save)).performClick()
                 compose.waitUntil(5_000) { LibraryRepositories.routes.get("ui-999")?.route?.name == "UI renamed last" }
                 assertEquals("UI route 0000", LibraryRepositories.routes.get("ui-0")?.route?.name)
                 assertEquals(1000, LibraryRepositories.routes.list().size)
@@ -291,7 +294,7 @@ class UiDesignTest {
                 instrumentation.runOnMainSync { AppCompatDelegate.setDefaultNightMode(mode) }
                 val scenario = ActivityScenario.launch(MainActivity::class.java)
                 try {
-                    compose.onNodeWithText("开始模拟").assertIsDisplayed()
+                    compose.onNodeWithText(uiText(R.string.home_start)).assertIsDisplayed()
                     capture("home-$suffix")
                     scenario.onActivity { it.openDrawer() }
                     compose.waitForIdle()
@@ -312,18 +315,18 @@ class UiDesignTest {
                         assertEquals(mode == AppCompatDelegate.MODE_NIGHT_NO, controller.isAppearanceLightNavigationBars)
                     }
                     for ((destination, name, marker) in listOf(
-                        Triple(R.id.nav_mock, "point", "手动新建"),
-                        Triple(R.id.nav_settings, "settings", "地图与定位"),
-                        Triple(R.id.nav_runtime, "runtime", "设备与授权"),
-                        Triple(R.id.nav_route_gallery, "library", "搜索资料"),
-                        Triple(R.id.nav_gnss_mock, "satellites", "星图信息"))) {
+                        Triple(R.id.nav_mock, "point", uiText(R.string.env_new)),
+                        Triple(R.id.nav_settings, "settings", uiText(R.string.category_location)),
+                        Triple(R.id.nav_runtime, "runtime", uiText(R.string.radio_device)),
+                        Triple(R.id.nav_route_gallery, "library", uiText(R.string.library_search)),
+                        Triple(R.id.nav_gnss_mock, "satellites", uiText(R.string.sat_chart)))) {
                         compose.openPage(scenario, destination)
                         compose.scrollToText(marker).assertIsDisplayed()
                         capture("$name-$suffix")
                     }
                     compose.openPage(scenario, R.id.nav_settings_location)
-                    compose.scrollToText("地图提供方").performClick()
-                    compose.onNode(hasText("地图服务") and SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsProperties.Heading))
+                    compose.scrollToText(uiText(R.string.pref_map_provider)).performClick()
+                    compose.onNode(hasText(uiText(R.string.setup_maps)) and SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsProperties.Heading))
                         .assertIsDisplayed()
                     // The dialog window enter animation is independent of Compose idleness.
                     android.os.SystemClock.sleep(350)
@@ -358,13 +361,13 @@ class UiDesignTest {
                     scenario.onActivity { landscape = it.resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE }
                     landscape
                 }
-                compose.onNodeWithText("开始模拟").assertIsDisplayed()
-                compose.onNodeWithContentDescription("选择模拟目标").assertIsDisplayed()
+                compose.onNodeWithText(uiText(R.string.home_start)).assertIsDisplayed()
+                compose.onNodeWithContentDescription(uiText(R.string.home_target)).assertIsDisplayed()
                 val search = compose.onNodeWithTag("home-search-controls").fetchSemanticsNode().boundsInRoot
                 val panel = compose.onNodeWithTag("home-runtime-panel").fetchSemanticsNode().boundsInRoot
                 val root = compose.onNode(isRoot() and hasAnyDescendant(hasTestTag("home-runtime-panel")))
                     .fetchSemanticsNode().boundsInRoot
-                val tools = listOf("切换地图图层", "选择模拟目标", "输入坐标", "定位到真实位置").map {
+                val tools = listOf(uiText(R.string.home_layers), uiText(R.string.home_target), uiText(R.string.home_coordinates), uiText(R.string.home_center_real)).map {
                     compose.onNodeWithContentDescription(it).assertIsDisplayed().fetchSemanticsNode().boundsInRoot
                 }
                 assertTrue("Search must stay above runtime controls", search.bottom <= panel.top)
@@ -388,10 +391,10 @@ class UiDesignTest {
             fontScale(1.3f)
             ActivityScenario.launch(MainActivity::class.java).use { scenario ->
                 compose.openPage(scenario, R.id.nav_settings_location)
-                compose.scrollToText("定位精度").assertIsDisplayed()
+                compose.scrollToText(uiText(R.string.accuracy)).assertIsDisplayed()
                 capture("settings-large-text")
                 compose.openPage(scenario, R.id.nav_route_gallery)
-                compose.scrollToText("更多").assertIsDisplayed()
+                compose.scrollToText(uiText(R.string.library_more)).assertIsDisplayed()
                 capture("library-large-text")
                 scenario.onActivity { it.requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE }
                 await {
@@ -399,13 +402,13 @@ class UiDesignTest {
                     scenario.onActivity { landscape = it.resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE }
                     landscape
                 }
-                compose.scrollToText("搜索资料").assertIsDisplayed()
+                compose.scrollToText(uiText(R.string.library_search)).assertIsDisplayed()
                 // Compose uses scrolling rather than the removed XML heading/artwork layout.
                 // The search and transfer actions must remain reachable in landscape.
-                compose.scrollToText("新建路线").assertIsDisplayed()
-                compose.scrollToText("更多").performClick()
-                compose.onNodeWithText("导入 JSON").assertIsDisplayed()
-                compose.onNodeWithText("取消").performClick()
+                compose.scrollToText(uiText(R.string.library_create)).assertIsDisplayed()
+                compose.scrollToText(uiText(R.string.library_more)).performClick()
+                compose.onNodeWithText(uiText(R.string.library_json_in)).assertIsDisplayed()
+                compose.onNodeWithText(uiText(R.string.common_cancel)).performClick()
                 capture("library-landscape")
                 scenario.onActivity { it.requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT }
                 await {
@@ -413,8 +416,8 @@ class UiDesignTest {
                     scenario.onActivity { portrait = it.resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_PORTRAIT }
                     portrait
                 }
-                compose.scrollToText("搜索资料").assertIsDisplayed()
-                compose.scrollToText("更多").assertIsDisplayed()
+                compose.scrollToText(uiText(R.string.library_search)).assertIsDisplayed()
+                compose.scrollToText(uiText(R.string.library_more)).assertIsDisplayed()
             }
         } finally { fontScale(oldScale) }
     }

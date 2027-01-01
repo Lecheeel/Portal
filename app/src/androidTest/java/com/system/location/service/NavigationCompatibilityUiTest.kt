@@ -54,8 +54,8 @@ class NavigationCompatibilityUiTest {
                 assertTrue(tabs.fragments.any { it.javaClass.name.endsWith(".MockComposeFragment") })
             }
             scenario.recreate()
-            compose.onNodeWithText("环境").assertIsSelected()
-            compose.onNodeWithText("手动新建").assertIsDisplayed()
+            compose.onNodeWithText(uiText(R.string.environment_tools_title)).assertIsSelected()
+            compose.onNodeWithText(uiText(R.string.env_new)).assertIsDisplayed()
             scenario.onActivity { activity ->
                 val host = activity.supportFragmentManager.findFragmentById(R.id.nav_host_fragment_content_main)!!
                 val tabs = host.childFragmentManager.primaryNavigationFragment!!.childFragmentManager
@@ -69,9 +69,9 @@ class NavigationCompatibilityUiTest {
         grantUiPermissions()
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val cases = listOf(
-            Triple(R.id.nav_gnss_mock, "星图信息", R.id.nav_settings),
-            Triple(R.id.nav_settings_system, "SIM 就绪", R.id.nav_settings),
-            Triple(R.id.nav_route_edit, "保存路线", R.id.nav_route_gallery),
+            Triple(R.id.nav_gnss_mock, uiText(R.string.sat_chart), R.id.nav_settings),
+            Triple(R.id.nav_settings_system, uiText(R.string.pref_sim_ready), R.id.nav_settings),
+            Triple(R.id.nav_route_edit, uiText(R.string.editor_save), R.id.nav_route_gallery),
         )
         for ((destination, marker, drawerItem) in cases) {
             val intent = NavDeepLinkBuilder(context)
@@ -88,7 +88,7 @@ class NavigationCompatibilityUiTest {
                     assertEquals(destination, it.findNavController(R.id.nav_host_fragment_content_main).currentDestination?.id)
                     assertTrue("Explicit link must select its drawer section", (it.selectedDrawerId == drawerItem))
                 }
-                if (destination == R.id.nav_gnss_mock) compose.onNodeWithText("卫星").assertIsSelected()
+                if (destination == R.id.nav_gnss_mock) compose.onNodeWithText(uiText(R.string.simulation_satellite_tab)).assertIsSelected()
             }
         }
     }
@@ -102,7 +102,7 @@ class NavigationCompatibilityUiTest {
                 scenario.onActivity {
                     it.findNavController(R.id.nav_host_fragment_content_main).navigate(destination, Bundle().apply {
                         putString("purpose", "excluded")
-                        putString("title", "选择应用")
+                        putString("title", uiText(R.string.nav_choose_app))
                         putStringArrayList("selected", arrayListOf())
                     })
                 }
@@ -112,7 +112,7 @@ class NavigationCompatibilityUiTest {
                     assertEquals(R.id.nav_settings_apps, it.selectedDrawerId)
                     it.onSupportNavigateUp()
                 }
-                compose.scrollToText("全局排除").assertIsDisplayed()
+                compose.scrollToText(uiText(R.string.pref_exclusions)).assertIsDisplayed()
             }
         }
     }

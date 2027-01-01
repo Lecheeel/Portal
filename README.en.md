@@ -1,10 +1,19 @@
-<div align="center">
-
 [简体中文](README.md) · **English**
+
+<div align="center">
 
 # Portal
 
 Android mock location / GPS track playback and radio environment simulation
+
+[![Ask DeepWiki](https://raw.githubusercontent.com/Lecheeel/Portal/main/docs/badge.svg)](https://deepwiki.com/Lecheeel/Portal)
+[![Release](https://img.shields.io/badge/Release-brightgreen)](https://github.com/Lecheeel/Portal/releases)
+[![Android](https://img.shields.io/badge/Android-10%20--%2017-blue.svg?style=flat)](https://github.com/Lecheeel/Portal/releases)
+[![PR](https://img.shields.io/badge/PRs-Wellcome-brightgreen.svg?style=flat)](https://github.com/Lecheeel/Portal/pulls)
+[![libxposed](https://img.shields.io/badge/libxposed%20API-102-blue.svg?style=flat)](https://github.com/Lecheeel/Portal/releases)
+[![Xposed](https://img.shields.io/badge/Lsposed%2FVector-Supported-brightgreen)](https://github.com/Lecheeel/Portal/releases)
+[![](https://img.shields.io/badge/The%20King%20of-Shit-yellow)](https://github.com/Lecheeel/Portal/releases)
+<!--[![LICENSE](https://img.shields.io/badge/license-Apache%20License-brightgreen.svg?style=flat)](https://github.com/Lecheeel/Portal/blob/main/LICENSE)-->
 
 [Download APK](https://github.com/Lecheeel/Portal/releases) · [Getting started](#installation-and-operating-modes) · [FAQ](#help) · [Feedback](https://github.com/Lecheeel/Portal/issues)
 

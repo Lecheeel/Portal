@@ -1,5 +1,6 @@
 package com.system.location.service.ui.home
 
+import androidx.compose.ui.res.stringResource
 import android.content.Context
 import android.graphics.Color
 import android.view.View
@@ -72,11 +73,11 @@ import com.system.location.service.ui.viewmodel.MockServiceViewModel
 import java.util.Locale
 import kotlinx.coroutines.launch
 
-internal enum class HomeLocationIssue(val message: String, val action: String) {
-    PERMISSION("允许访问位置后，可将地图定位到你附近。也可直接搜索或选择坐标。", "授权位置"),
-    DISABLED("系统定位已关闭，可开启定位或直接选择目标位置。", "开启定位"),
-    TIMEOUT("暂时未获取到真实位置，请检查定位和网络，或移至开阔处重试。", "重新定位"),
-    UNAVAILABLE("定位暂不可用，可重试或直接选择目标位置。", "重试"),
+internal enum class HomeLocationIssue(val message: Int, val action: Int) {
+    PERMISSION(R.string.home_permission, R.string.home_allow),
+    DISABLED(R.string.home_disabled, R.string.home_enable),
+    TIMEOUT(R.string.home_timeout, R.string.home_relocate),
+    UNAVAILABLE(R.string.home_unavailable, R.string.common_retry),
 }
 
 internal data class HomeLocationState(
@@ -181,7 +182,7 @@ internal fun HomeScreen(
             request = { text, reply -> requestSearch(text, reply) },
             render = { result ->
                 suggestions = result
-                if (result.isEmpty()) Toast.makeText(context, "未找到地点，请修改搜索词后重试", Toast.LENGTH_SHORT).show()
+                if (result.isEmpty()) Toast.makeText(context, context.getString(R.string.home_no_result), Toast.LENGTH_SHORT).show()
             },
         )
     }
@@ -217,7 +218,7 @@ internal fun HomeScreen(
     if (suggestions.isNotEmpty()) {
         AlertDialog(
             onDismissRequest = ::dismissSearch,
-            title = { Text("选择地点") },
+            title = { Text(context.getString(R.string.home_pick)) },
             text = {
                 LazyColumn(Modifier.height(300.dp)) {
                     items(suggestions) { suggestion ->
@@ -230,7 +231,7 @@ internal fun HomeScreen(
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = ::dismissSearch) { Text("取消") } },
+            confirmButton = { TextButton(onClick = ::dismissSearch) { Text(context.getString(R.string.common_cancel)) } },
         )
     }
 
@@ -240,41 +241,41 @@ internal fun HomeScreen(
         var editedName by remember(point.coordinate, point.savedId) { mutableStateOf<String?>(null) }
         var editedAddress by remember(point.coordinate, point.savedId) { mutableStateOf<String?>(null) }
         val coordinates = String.format(Locale.ROOT, "%.6f, %.6f", point.coordinate.latitude, point.coordinate.longitude)
-        val saveName = editedName ?: point.name.orEmpty().ifBlank { point.address.ifBlank { "位置 $coordinates" } }
+        val saveName = editedName ?: point.name.orEmpty().ifBlank { point.address.ifBlank { context.getString(R.string.home_point_name, coordinates) } }
         val saveAddress = editedAddress ?: point.address.ifBlank { coordinates }
         AlertDialog(
             onDismissRequest = { saveDialog = false },
-            title = { Text("保存至位置库") },
+            title = { Text(context.getString(R.string.home_save_title)) },
             text = {
                 Column {
-                    OutlinedTextField(saveName, { editedName = it }, label = { Text("名称") }, singleLine = true)
+                    OutlinedTextField(saveName, { editedName = it }, label = { Text(context.getString(R.string.name)) }, singleLine = true)
                     Spacer(Modifier.height(8.dp))
-                    OutlinedTextField(saveAddress, { editedAddress = it }, label = { Text("地址") }, singleLine = true)
+                    OutlinedTextField(saveAddress, { editedAddress = it }, label = { Text(context.getString(R.string.address)) }, singleLine = true)
                 }
             },
             confirmButton = {
                 TextButton(onClick = {
                     if (saveName.isBlank()) {
-                        Toast.makeText(context, "请填写名称并选择位置", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, context.getString(R.string.home_missing), Toast.LENGTH_SHORT).show()
                     } else {
                         onSaveLocation(saveName, saveAddress.ifBlank { saveName }, point.coordinate.latitude, point.coordinate.longitude)
                         saveDialog = false
                     }
-                }) { Text("保存") }
+                }) { Text(context.getString(R.string.common_save)) }
             },
-            dismissButton = { TextButton(onClick = { saveDialog = false }) { Text("取消") } },
+            dismissButton = { TextButton(onClick = { saveDialog = false }) { Text(context.getString(R.string.common_cancel)) } },
         )
     }
 
     if (coordinateDialog) {
         AlertDialog(
             onDismissRequest = { coordinateDialog = false },
-            title = { Text("跳转位置") },
+            title = { Text(context.getString(R.string.goto_location)) },
             text = {
                 Column {
-                    OutlinedTextField(latInput, { latInput = it }, label = { Text("纬度") }, singleLine = true)
+                    OutlinedTextField(latInput, { latInput = it }, label = { Text(context.getString(R.string.common_latitude)) }, singleLine = true)
                     Spacer(Modifier.height(8.dp))
-                    OutlinedTextField(lonInput, { lonInput = it }, label = { Text("经度") }, singleLine = true)
+                    OutlinedTextField(lonInput, { lonInput = it }, label = { Text(context.getString(R.string.common_longitude)) }, singleLine = true)
                 }
             },
             confirmButton = {
@@ -282,14 +283,14 @@ internal fun HomeScreen(
                     val lat = latInput.toDoubleOrNull()
                     val lon = lonInput.toDoubleOrNull()
                     if (lat == null || lon == null || lat !in -90.0..90.0 || lon !in -180.0..180.0) {
-                        Toast.makeText(context, "坐标格式错误", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, context.getString(R.string.home_bad_coord), Toast.LENGTH_SHORT).show()
                     } else {
                         onTarget(lat to lon, null, "")
                         coordinateDialog = false
                     }
-                }) { Text("确定") }
+                }) { Text(context.getString(R.string.common_ok)) }
             },
-            dismissButton = { TextButton(onClick = { coordinateDialog = false }) { Text("取消") } },
+            dismissButton = { TextButton(onClick = { coordinateDialog = false }) { Text(context.getString(R.string.common_cancel)) } },
         )
     }
 
@@ -327,26 +328,26 @@ internal fun HomeScreen(
                 Card(modifier = Modifier.padding(end = if (compact) 64.dp else 0.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                     if (compact) Row(Modifier.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(if (location.loading) "正在获取真实位置" else location.issue?.message ?: "可直接浏览地图",
+                        Text(if (location.loading) context.getString(R.string.home_locating) else location.issue?.let { stringResource(it.message) } ?: context.getString(R.string.home_browse_hint),
                             modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall,
                             maxLines = 2, overflow = TextOverflow.Ellipsis)
-                        location.issue?.let { issue -> TextButton(onClick = onLocationRecovery) { Text(issue.action) } }
-                        if (!location.mapVisible) TextButton(onClick = onBrowse) { Text("先浏览地图") }
+                        location.issue?.let { issue -> TextButton(onClick = onLocationRecovery) { Text(stringResource(issue.action)) } }
+                        if (!location.mapVisible) TextButton(onClick = onBrowse) { Text(context.getString(R.string.home_browse)) }
                     } else Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (location.loading) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                 androidx.compose.material3.CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
-                                Text("正在获取真实位置", style = MaterialTheme.typography.titleSmall)
+                                Text(context.getString(R.string.home_locating), style = MaterialTheme.typography.titleSmall)
                             }
-                            Text("仅用于显示当前位置，不会修改模拟目标。", style = MaterialTheme.typography.bodySmall)
+                            Text(context.getString(R.string.home_display_only), style = MaterialTheme.typography.bodySmall)
                         } else {
-                            Text(location.issue?.message ?: "可搜索地点或直接浏览地图", style = MaterialTheme.typography.bodyMedium)
+                            Text(location.issue?.let { stringResource(it.message) } ?: context.getString(R.string.home_browse_search), style = MaterialTheme.typography.bodyMedium)
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             location.issue?.let { issue ->
-                                TextButton(onClick = onLocationRecovery) { Text(issue.action) }
+                                TextButton(onClick = onLocationRecovery) { Text(stringResource(issue.action)) }
                             }
-                            if (!location.mapVisible) TextButton(onClick = onBrowse) { Text("先浏览地图") }
+                            if (!location.mapVisible) TextButton(onClick = onBrowse) { Text(context.getString(R.string.home_browse)) }
                         }
                     }
                 }
@@ -361,25 +362,25 @@ internal fun HomeScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(
-                            target.name ?: "目标位置",
+                            target.name ?: context.getString(R.string.target_location),
                             style = MaterialTheme.typography.titleMedium,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
                         Text(
-                            (target.selection as? HomeSelection.Route)?.saved?.let { "${it.route.points.size} 个点 · ${it.mode.homeLabel()}" }
+                            (target.selection as? HomeSelection.Route)?.saved?.let { stringResource(R.string.home_route_summary, it.route.points.size, it.mode.homeLabel()) }
                                 ?: target.point?.let { (lat, lon) -> String.format(Locale.ROOT, "%.6f, %.6f", lat, lon) }
-                                ?: "点击地图选择位置",
+                                ?: context.getString(R.string.home_pick_map),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                     IconButton(onClick = { saveDialog = true }, enabled = target.point != null) {
-                        Icon(painterResource(R.drawable.ic_home_save), contentDescription = "保存位置")
+                        Icon(painterResource(R.drawable.ic_home_save), contentDescription = context.getString(R.string.save_location))
                     }
                     IconButton(onClick = onRocker) {
                         Icon(painterResource(R.drawable.ic_home_rocker),
-                            contentDescription = if (RockerOverlay.isVisible) "关闭悬浮窗" else "打开悬浮窗")
+                            contentDescription = if (RockerOverlay.isVisible) context.getString(R.string.home_hide_overlay) else context.getString(R.string.home_show_overlay))
                     }
                 }
                 target.message?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
@@ -403,14 +404,14 @@ internal fun HomeScreen(
             horizontalAlignment = Alignment.End,
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            HomeMapButton(R.drawable.ic_home_layers, "切换地图图层") { onMapType() }
-            HomeMapButton(R.drawable.ic_home_route, "选择模拟目标") {
+            HomeMapButton(R.drawable.ic_home_layers, context.getString(R.string.home_layers)) { onMapType() }
+            HomeMapButton(R.drawable.ic_home_route, context.getString(R.string.home_target)) {
                 targetPicker = true
                 onOpenTargets()
             }
-            HomeMapButton(R.drawable.baseline_satellite_alt_24, "环境 / 卫星快捷回放") { replayPicker = true }
-            HomeMapButton(R.drawable.ic_home_coordinates, "输入坐标") { coordinateDialog = true }
-            HomeMapButton(R.drawable.ic_home_locate, if (runtime.isActive) "定位到模拟位置" else "定位到真实位置", onLocate)
+            HomeMapButton(R.drawable.baseline_satellite_alt_24, context.getString(R.string.home_replay)) { replayPicker = true }
+            HomeMapButton(R.drawable.ic_home_coordinates, context.getString(R.string.home_coordinates)) { coordinateDialog = true }
+            HomeMapButton(R.drawable.ic_home_locate, if (runtime.isActive) context.getString(R.string.home_center_mock) else context.getString(R.string.home_center_real), onLocate)
         }
 
     }

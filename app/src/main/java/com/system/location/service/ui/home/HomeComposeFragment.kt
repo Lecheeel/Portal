@@ -98,10 +98,10 @@ open class HomeComposeFragment : Fragment() {
     private val overlayPermission = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         if (com.system.location.service.android.window.OverlayUtils.hasOverlayPermissions(requireContext())) {
             if (!RockerOverlay.setEnabled(true)) {
-                Toast.makeText(requireContext(), "悬浮窗显示失败", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), getString(R.string.home_overlay_error), Toast.LENGTH_SHORT).show()
             }
         } else {
-            Toast.makeText(requireContext(), "未授予悬浮窗权限，可再次点击摇杆授权", Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), getString(R.string.home_overlay_denied), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -266,8 +266,8 @@ open class HomeComposeFragment : Fragment() {
         locationState.value = locationState.value.copy(mapVisible = true)
         val map = map ?: return
         val gcj = CoordinateTransform.toGcj02(point)
-        targetMarker = map.marker(gcj, targetState.value.name ?: "待确认位置",
-            label = MapLocationBadge(map.context, false, "模拟目标"), anchorY = 44f / 64f)
+        targetMarker = map.marker(gcj, targetState.value.name ?: getString(R.string.home_pending),
+            label = MapLocationBadge(map.context, false, getString(R.string.home_marker)), anchorY = 44f / 64f)
         if (selected is HomeSelection.Route) {
             val geometry = selected.saved.route.points.map(CoordinateTransform::toGcj02)
             routeLine = map.line(geometry, Color.argb(200, 59, 130, 246), 12f)
@@ -302,14 +302,14 @@ open class HomeComposeFragment : Fragment() {
                     val missing = selected == null && (old != null || restoredId != null)
                     restoredKind = null
                     restoredId = null
-                    targetState.value = HomeTarget(selected, busy = startInFlight, message = if (missing) "已选目标已被删除，请重新选择" else null)
+                    targetState.value = HomeTarget(selected, busy = startInFlight, message = if (missing) getString(R.string.home_deleted) else null)
                     renderSelection(moveCamera = old != selected)
                 }
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
-                libraryState.value = libraryState.value.copy(busy = false, error = "资料库加载失败，请重试")
-                if (selectionRevision == revision) targetState.value = targetState.value.copy(busy = startInFlight, message = "资料库加载失败，请重新选择或重试")
+                libraryState.value = libraryState.value.copy(busy = false, error = getString(R.string.home_library_error))
+                if (selectionRevision == revision) targetState.value = targetState.value.copy(busy = startInFlight, message = getString(R.string.home_reselect))
             } finally {
                 if (libraryRequest == request && selectionRevision == revision) targetState.value = targetState.value.copy(busy = startInFlight)
             }
@@ -335,7 +335,7 @@ open class HomeComposeFragment : Fragment() {
                 }
                 if (revision != selectionRevision) return@launch
                 targetState.value = HomeTarget(current, busy = true,
-                    message = if (current == null) "已选目标已被删除，请重新选择" else null)
+                    message = if (current == null) getString(R.string.home_deleted) else null)
                 renderSelection()
                 current?.let {
                     val suggestion = StartCells(when (it) {
@@ -353,7 +353,7 @@ open class HomeComposeFragment : Fragment() {
                         }
                     }
                     val started = it.start(
-                        point = { point -> mockModel.startPoint(point.coordinate.latitude to point.coordinate.longitude, point.name ?: "目标位置") },
+                        point = { point -> mockModel.startPoint(point.coordinate.latitude to point.coordinate.longitude, point.name ?: getString(R.string.target_location)) },
                         route = { route -> mockModel.startRoute(route.toHistorical()) },
                     )
                     if (!started) Toast.makeText(requireContext(), mockModel.failureMessage(), Toast.LENGTH_LONG).show()
@@ -361,7 +361,7 @@ open class HomeComposeFragment : Fragment() {
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
-                if (revision == selectionRevision) targetState.value = targetState.value.copy(message = "启动失败，请重试")
+                if (revision == selectionRevision) targetState.value = targetState.value.copy(message = getString(R.string.home_start_error))
             } finally {
                 startInFlight = false
                 targetState.value = targetState.value.copy(busy = libraryState.value.busy)
@@ -388,7 +388,7 @@ open class HomeComposeFragment : Fragment() {
             val result = mockModel.saveLocation(name, address, lat, lon).await()
             Toast.makeText(
                 requireContext(),
-                if (result.isSuccess) "已加入位置库" else "保存失败：${result.exceptionOrNull()?.message}",
+                if (result.isSuccess) getString(R.string.home_saved_point) else getString(R.string.home_save_error, result.exceptionOrNull()?.message),
                 Toast.LENGTH_LONG,
             ).show()
         }
@@ -396,17 +396,17 @@ open class HomeComposeFragment : Fragment() {
 
     private fun toggleRocker() {
         if (!com.system.location.service.android.window.OverlayUtils.hasOverlayPermissions(requireContext())) {
-            Toast.makeText(requireContext(), "请先授权悬浮窗权限", Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), getString(R.string.home_overlay_permission), Toast.LENGTH_SHORT).show()
             runCatching {
                 overlayPermission.launch(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
                     android.net.Uri.parse("package:${requireContext().packageName}")))
             }.onFailure {
-                Toast.makeText(requireContext(), "无法打开设置，请在系统设置中允许 Portal 显示悬浮窗", Toast.LENGTH_LONG).show()
+                Toast.makeText(requireContext(), getString(R.string.home_overlay_settings), Toast.LENGTH_LONG).show()
             }
         } else if (RockerOverlay.isVisible) {
             RockerOverlay.setEnabled(false)
         } else if (!RockerOverlay.setEnabled(true)) {
-            Toast.makeText(requireContext(), "悬浮窗显示失败", Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), getString(R.string.home_overlay_error), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -546,7 +546,7 @@ open class HomeComposeFragment : Fragment() {
                 cameraPolicy.userMovedCamera()
                 map?.currentPosition(CoordinateTransform.toGcj02(point), simulated = true)
                 moveCamera(HomeCameraPolicy.Move(HomeCameraPolicy.Position(point.latitude, point.longitude)))
-            } ?: Toast.makeText(requireContext(), "正在等待模拟位置", Toast.LENGTH_SHORT).show()
+            } ?: Toast.makeText(requireContext(), getString(R.string.home_waiting), Toast.LENGTH_SHORT).show()
             return
         }
         if (!hasLocationPermission()) { stopRealLocation(); showLocationIssue(HomeLocationIssue.PERMISSION); return }

@@ -1,5 +1,6 @@
 package com.system.location.service.ui.home
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -29,7 +30,7 @@ internal fun HomeSearchBar(expanded: Boolean, query: String, onQuery: (String) -
     onExpand: () -> Unit, onCollapse: () -> Unit, onSubmit: () -> Unit, onMenu: () -> Unit) {
     Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag("home-search-controls"), verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        HomeHeaderButton(R.drawable.ic_home_menu, "打开菜单", onClick = onMenu)
+        HomeHeaderButton(R.drawable.ic_home_menu, stringResource(R.string.home_menu), onClick = onMenu)
         Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
             androidx.compose.animation.AnimatedVisibility(expanded,
                 enter = expandHorizontally(expandFrom = Alignment.End) + fadeIn(),
@@ -37,7 +38,7 @@ internal fun HomeSearchBar(expanded: Boolean, query: String, onQuery: (String) -
                 val focus = remember { FocusRequester() }
                 LaunchedEffect(Unit) { focus.requestFocus() }
                 OutlinedTextField(query, onQuery,
-                    placeholder = { Text("搜索地点") }, singleLine = true,
+                    placeholder = { Text(stringResource(R.string.home_search)) }, singleLine = true,
                     shape = RoundedCornerShape(22.dp),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedContainerColor = MaterialTheme.colorScheme.surface,
@@ -46,14 +47,15 @@ internal fun HomeSearchBar(expanded: Boolean, query: String, onQuery: (String) -
                     keyboardActions = KeyboardActions(onSearch = { onSubmit() }),
                     trailingIcon = {
                         IconButton(onClick = onCollapse) {
-                            Icon(painterResource(R.drawable.baseline_close_24), "收起搜索")
+                            Icon(painterResource(R.drawable.baseline_close_24), stringResource(R.string.home_collapse))
                         }
                     },
                     modifier = Modifier.fillMaxWidth().focusRequester(focus).testTag("home-search-input"))
             }
         }
-        HomeHeaderButton(R.drawable.ic_home_search, "搜索地点",
-            modifier = Modifier.semantics { stateDescription = if (expanded) "已展开" else "已收起" },
+        val searchState = if (expanded) stringResource(R.string.common_expanded) else stringResource(R.string.common_collapsed)
+        HomeHeaderButton(R.drawable.ic_home_search, stringResource(R.string.home_search),
+            modifier = Modifier.semantics { stateDescription = searchState },
             onClick = { if (expanded) onSubmit() else onExpand() })
     }
 }

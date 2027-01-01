@@ -1,5 +1,7 @@
 package com.system.location.service.ui.home
 
+import com.system.location.service.R
+import androidx.compose.ui.res.stringResource
 import android.content.Context
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.*
@@ -54,17 +56,17 @@ internal fun StartCellDialog(request: StartCells) {
         }
     }
     AlertDialog(onDismissRequest = { request.answer.complete(StartCells.Action.CANCEL) },
-        title = { Text("目标地点附近的基站") },
+        title = { Text(stringResource(R.string.home_cell_title)) },
         text = {
             Column {
                 when {
-                    !consent -> Text("允许在开始模拟时向 OpenCelliD 查询目标区域？有结果时会先询问是否使用。可在设置中关闭。")
-                    !ready -> Text("正在查询…可直接跳过，继续启动模拟。")
+                    !consent -> Text(stringResource(R.string.home_cell_consent))
+                    !ready -> Text(stringResource(R.string.home_cell_query))
                     else -> {
                         val generated = state.choices.count { it.modeled }
-                        Text("查询到 ${state.choices.size - generated} 个小区" + if (state.cached) "（缓存）" else "")
-                        if (generated > 0) Text("另有 $generated 个生成的小区，非实测数据。")
-                        Text("开启自动选择后，后续模拟也会使用附近基站。可在设置 → 系统与环境模拟 → 环境与回放中关闭。")
+                        Text(stringResource(R.string.home_cell_count, state.choices.size - generated) + if (state.cached) stringResource(R.string.home_cached) else "")
+                        if (generated > 0) Text(stringResource(R.string.home_generated, generated))
+                        Text(stringResource(R.string.home_cell_auto))
                     }
                 }
             }
@@ -72,14 +74,14 @@ internal fun StartCellDialog(request: StartCells) {
             if (!consent) TextButton(onClick = {
                 prefs.edit().putBoolean(CELL_SUGGESTIONS, true).apply()
                 consent = true
-            }) { Text("允许查询") }
+            }) { Text(stringResource(R.string.home_allow_query)) }
             else if (ready && state.choices.isNotEmpty()) TextButton(onClick = {
                 request.answer.complete(StartCells.Action.ENABLE)
-            }) { Text("开启自动选择并启动") }
+            }) { Text(stringResource(R.string.home_auto_start)) }
         }, dismissButton = {
             TextButton(onClick = {
                 if (!consent) prefs.edit().putBoolean(CELL_SUGGESTIONS, false).apply()
                 request.answer.complete(StartCells.Action.SKIP)
-            }) { Text(if (consent) "跳过并启动" else "不查询，直接启动") }
+            }) { Text(if (consent) stringResource(R.string.home_skip) else stringResource(R.string.home_no_query)) }
         })
 }

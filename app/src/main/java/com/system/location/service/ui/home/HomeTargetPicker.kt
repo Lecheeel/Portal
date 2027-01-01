@@ -1,5 +1,7 @@
 package com.system.location.service.ui.home
 
+import com.system.location.service.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -20,10 +22,11 @@ internal data class HomeLibraryState(
     val error: String? = null,
 )
 
+@Composable
 internal fun RouteMode.homeLabel() = when (this) {
-    RouteMode.ONCE -> "单次"
-    RouteMode.LOOP -> "循环"
-    RouteMode.PING_PONG -> "往返"
+    RouteMode.ONCE -> stringResource(R.string.route_once)
+    RouteMode.LOOP -> stringResource(R.string.route_loop)
+    RouteMode.PING_PONG -> stringResource(R.string.route_return)
 }
 
 @Composable
@@ -38,35 +41,35 @@ internal fun HomeTargetPicker(
     var routes by rememberSaveable { mutableStateOf(false) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("已保存地点与路线") },
+        title = { Text(stringResource(R.string.home_saved)) },
         text = {
             Column(modifier.fillMaxWidth().testTag("home-target-picker")) {
                 PrimaryTabRow(selectedTabIndex = if (routes) 1 else 0) {
-                    Tab(selected = !routes, onClick = { routes = false }, text = { Text("地点") })
-                    Tab(selected = routes, onClick = { routes = true }, text = { Text("路线") })
+                    Tab(selected = !routes, onClick = { routes = false }, text = { Text(stringResource(R.string.home_places)) })
+                    Tab(selected = routes, onClick = { routes = true }, text = { Text(stringResource(R.string.home_routes)) })
                 }
                 if (library.busy) {
                     Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         CircularProgressIndicator(Modifier.size(24.dp))
-                        Text("正在加载资料库")
+                        Text(stringResource(R.string.home_loading))
                     }
                 } else if (library.error != null) {
                     Text(library.error, Modifier.padding(vertical = 16.dp))
-                    TextButton(onClick = onRetry) { Text("重试") }
+                    TextButton(onClick = onRetry) { Text(stringResource(R.string.common_retry)) }
                 } else {
                     LazyColumn(Modifier.fillMaxWidth().heightIn(max = 320.dp)) {
                         if (routes) {
-                            if (library.routes.isEmpty()) item { Text("暂无已保存路线，可创建路线或在资料库导入。", Modifier.padding(16.dp)) }
+                            if (library.routes.isEmpty()) item { Text(stringResource(R.string.home_empty_routes), Modifier.padding(16.dp)) }
                             items(library.routes, key = { it.route.id }) { saved ->
                                 TextButton(onClick = { onSelect(HomeSelection.Route(saved)) }, modifier = Modifier.fillMaxWidth()) {
                                     Column(Modifier.fillMaxWidth()) {
                                         Text(saved.route.name, style = MaterialTheme.typography.titleSmall)
-                                        Text("${saved.route.points.size} 个点 · ${saved.mode.homeLabel()}", style = MaterialTheme.typography.bodySmall)
+                                        Text(stringResource(R.string.home_route_summary, saved.route.points.size, saved.mode.homeLabel()), style = MaterialTheme.typography.bodySmall)
                                     }
                                 }
                             }
                         } else {
-                            if (library.locations.isEmpty()) item { Text("暂无已保存地点，可点击地图或搜索后保存。", Modifier.padding(16.dp)) }
+                            if (library.locations.isEmpty()) item { Text(stringResource(R.string.home_empty_places), Modifier.padding(16.dp)) }
                             items(library.locations, key = { it.id }) { saved ->
                                 TextButton(onClick = { onSelect(HomeSelection.Point(saved.coordinate, saved.name, saved.id, saved.address)) }, modifier = Modifier.fillMaxWidth()) {
                                     Column(Modifier.fillMaxWidth()) {
@@ -79,10 +82,10 @@ internal fun HomeTargetPicker(
                     }
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    TextButton(onClick = onCreateRoute) { Text("创建路线") }
+                    TextButton(onClick = onCreateRoute) { Text(stringResource(R.string.add_route)) }
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("关闭") } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_close)) } },
     )
 }

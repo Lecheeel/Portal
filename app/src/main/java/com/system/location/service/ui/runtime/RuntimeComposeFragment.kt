@@ -41,6 +41,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.system.location.service.R
 import com.system.location.service.core.backend.BackendType
 import com.system.location.service.core.runtime.RuntimePhase
+import com.system.location.service.core.runtime.SubmissionHealth
 import com.system.location.service.designsystem.theme.PortalTheme
 import com.system.location.service.runtime.BackgroundGuidance
 import com.system.location.service.runtime.ScenarioRuntime
@@ -67,12 +68,15 @@ open class RuntimeComposeFragment : Fragment() {
 
 @Composable
 private fun RuntimeScreen(sky: @Composable (Boolean, Boolean) -> Unit) {
-    val state by remember { ScenarioRuntime.state.displayStates() }
+    val display = remember { ScenarioRuntime.state.displayStates() }
         .collectAsStateWithLifecycle(initialValue = remember { ScenarioRuntime.state.value })
-    // Sample updates belong to the motion item, not the list structure or device cards.
-    val backend by remember { derivedStateOf { state.backend } }
-    val suggestion by remember { derivedStateOf { state.error?.suggestion } }
-    val active by remember { derivedStateOf { state.isActive } }
+    // The controls and route progress are independent of point samples and submission timing.
+    val controls by remember(display) { derivedStateOf {
+        display.value.copy(sample = null, lastUpdateAt = null, submissionHealth = SubmissionHealth())
+    } }
+    val backend by remember { derivedStateOf { controls.backend } }
+    val suggestion by remember { derivedStateOf { controls.error?.suggestion } }
+    val active by remember { derivedStateOf { controls.isActive } }
     val context = LocalContext.current
     val strings = LocalResources.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -122,9 +126,10 @@ private fun RuntimeScreen(sky: @Composable (Boolean, Boolean) -> Unit) {
             }
             item {
                 MotionDashboard(
-                    state = state,
+                    state = controls,
+                    display = display,
                     onPauseResume = {
-                        if (state.phase == RuntimePhase.PAUSED) ScenarioRuntime.resume()
+                        if (controls.phase == RuntimePhase.PAUSED) ScenarioRuntime.resume()
                         else ScenarioRuntime.pause()
                     },
                     onStop = { ScenarioRuntime.stop() },

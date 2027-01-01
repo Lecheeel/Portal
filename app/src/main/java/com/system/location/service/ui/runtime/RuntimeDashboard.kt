@@ -2,12 +2,24 @@ package com.system.location.service.ui.runtime
 
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.Canvas
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.semantics.getTextLayoutResult
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameNanos
@@ -19,6 +31,12 @@ import com.system.location.service.runtime.ScenarioRuntime
 import com.system.location.service.ui.advanceHeading
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.ui.text.TextStyle
+import java.util.Locale
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.flowOn
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -27,6 +45,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.semantics
@@ -93,9 +112,9 @@ internal fun StatusDot(signal: Signal) {
 }
 
 @Composable
-internal fun MotionDashboard(state: RuntimeState, onPauseResume: () -> Unit, onStop: () -> Unit) {
+internal fun MotionDashboard(state: RuntimeState, display: State<RuntimeState>, onPauseResume: () -> Unit, onStop: () -> Unit) {
     val colors = MaterialTheme.colorScheme
-    val sample = state.sample.takeIf { state.isActive }
+    val readings = rememberReadings(display, state)
     val paused = state.phase == RuntimePhase.PAUSED
     Column(Modifier.fillMaxWidth().testTag("dashboard-motion")) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -118,17 +137,17 @@ internal fun MotionDashboard(state: RuntimeState, onPauseResume: () -> Unit, onS
             val metrics: @Composable () -> Unit = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row {
-                        Metric(stringResource(R.string.metric_speed), sample?.let { "%.1f km/h".format(it.speed * 3.6) })
-                        Metric(stringResource(R.string.metric_bearing), sample?.let { "%.1f°".format(it.bearing) })
+                        Metric(stringResource(R.string.metric_speed), readings.speed)
+                        Metric(stringResource(R.string.metric_bearing), readings.bearing)
                     }
                     Row {
-                        Metric(stringResource(R.string.metric_altitude), sample?.let { "%.1f m".format(it.altitude) })
-                        Metric(stringResource(R.string.metric_accuracy), sample?.let { "±%.1f m".format(it.accuracy) })
+                        Metric(stringResource(R.string.metric_altitude), readings.altitude)
+                        Metric(stringResource(R.string.metric_accuracy), readings.accuracy)
                     }
                 }
             }
             if (stack) metrics() else Row(verticalAlignment = Alignment.CenterVertically) {
-                HeadingDial(sample?.bearing, state.startedAt)
+                HeadingDial(display, state.startedAt)
                 Spacer(Modifier.width(16.dp))
                 metrics()
             }
@@ -136,7 +155,7 @@ internal fun MotionDashboard(state: RuntimeState, onPauseResume: () -> Unit, onS
         Row(Modifier.fillMaxWidth().padding(vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Icon(painterResource(R.drawable.ic_home_coordinates), stringResource(R.string.dashboard_mock), Modifier.size(18.dp), tint = colors.onSurfaceVariant)
-            Text(sample?.coordinates() ?: stringResource(R.string.dashboard_wait), style = MaterialTheme.typography.bodyMedium)
+            Reading(readings.coordinates, MaterialTheme.typography.bodyMedium, stringResource(R.string.dashboard_wait))
         }
         if (state.routeId != null && state.isActive) {
             val progress = state.progress.toFloat().coerceIn(0f, 1f)
@@ -171,13 +190,62 @@ internal fun MotionDashboard(state: RuntimeState, onPauseResume: () -> Unit, onS
     }
 }
 
-private fun LocationSample.coordinates() = "%.6f, %.6f".format(java.util.Locale.ROOT, latitude, longitude)
+private data class ReadingText(val speed: String, val bearing: String, val altitude: String, val accuracy: String, val coordinates: String)
+
+private fun LocationSample.formatReadings(locale: Locale) = ReadingText(
+    "%.1f km/h".format(locale, speed * 3.6), "%.1f°".format(locale, bearing),
+    "%.1f m".format(locale, altitude), "±%.1f m".format(locale, accuracy),
+    "%.6f, %.6f".format(Locale.ROOT, latitude, longitude),
+)
+
+private class Readings {
+    val speed = mutableStateOf<String?>(null)
+    val bearing = mutableStateOf<String?>(null)
+    val altitude = mutableStateOf<String?>(null)
+    val accuracy = mutableStateOf<String?>(null)
+    val coordinates = mutableStateOf<String?>(null)
+}
 
 @Composable
-private fun RowScope.Metric(label: String, value: String?) {
+private fun rememberReadings(display: State<RuntimeState>, controls: RuntimeState): Readings {
+    val locale = LocalConfiguration.current.locales[0]
+    val readings = remember(controls.startedAt, controls.isActive) { Readings() }
+    if (controls.isActive) LaunchedEffect(display, readings, locale) {
+        snapshotFlow { display.value.sample }.map { it?.formatReadings(locale) }.flowOn(Dispatchers.Default).collect { values ->
+            readings.bearing.value = values?.bearing
+            readings.speed.value = values?.speed
+            readings.altitude.value = values?.altitude
+            readings.accuracy.value = values?.accuracy
+            readings.coordinates.value = values?.coordinates
+        }
+    }
+    return readings
+}
+
+// Read the changing number during measurement, so a new fix doesn't recompose the card.
+// Reuse the measured layout for drawing and accessibility, including wrapped coordinates.
+@Composable
+private fun Reading(value: State<String?>, style: TextStyle, empty: String = "—") {
+    val measurer = rememberTextMeasurer(cacheSize = 1)
+    val color = LocalContentColor.current
+    val measured = remember { mutableStateOf<TextLayoutResult?>(null) }
+    Layout(content = {}, modifier = Modifier.fillMaxWidth().graphicsLayer().semantics {
+        text = AnnotatedString(value.value ?: empty)
+        getTextLayoutResult { results -> measured.value?.let { results.add(it) } ?: false }
+    }.drawBehind {
+        measured.value?.let { drawText(it, color) }
+    }) { _, constraints ->
+        val result = measurer.measure(value.value ?: empty, style, constraints = constraints)
+        measured.value = result
+        layout(result.size.width, result.size.height) {}
+    }
+}
+
+@Composable
+private fun RowScope.Metric(label: String, value: State<String?>) {
     Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
         Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(value ?: "—", style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"))
+        Reading(value, MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"))
     }
 }
 
@@ -187,11 +255,11 @@ private fun dialTarget(state: RuntimeState, input: MotionQueue.Input?): Float? =
     else state.sample?.bearing
 
 @Composable
-private fun HeadingDial(bearing: Float?, startedAt: Long?) {
+private fun HeadingDial(display: State<RuntimeState>, startedAt: Long?) {
     val colors = MaterialTheme.colorScheme
     val owner = LocalLifecycleOwner.current
-    val available = bearing != null
-    val angle = remember(startedAt, available) { mutableFloatStateOf(bearing ?: 0f) }
+    val available by remember(display) { derivedStateOf { display.value.run { isActive && sample != null } } }
+    val angle = remember(startedAt, available) { mutableFloatStateOf(display.value.sample?.bearing ?: 0f) }
     if (available) LaunchedEffect(owner, angle) {
         val runtime = ScenarioRuntime
         val targets = combine(runtime.state, runtime.motionPreview, ::dialTarget)

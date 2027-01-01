@@ -24,6 +24,7 @@ import kotlin.math.atan2
 import android.animation.ValueAnimator
 import android.view.HapticFeedbackConstants
 import com.system.location.service.core.playback.JoystickInput
+import com.system.location.service.ui.headingDelta
 import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
@@ -44,6 +45,7 @@ class RockerView(context: Context, attributeSet: AttributeSet? = null): View(con
     private val lockBitmap: Bitmap
     private var handler = Handler(Looper.getMainLooper())
     private var lockRunnable: Runnable? = null
+    private var lockBearing = 0.0
     private var returnAnimator: ValueAnimator? = null
 
     private var mAreaRadius = 0.0f
@@ -245,8 +247,12 @@ class RockerView(context: Context, attributeSet: AttributeSet? = null): View(con
                     this.mRockerPosition = mRockerPosition
                     moveRocker(mRockerPosition.x, mRockerPosition.y)
 
-                    // 自动时不锁定
+                    // Only a steady push locks. Circling the outer rim is still manual steering.
+                    if (!w.first || kotlin.math.abs(headingDelta(lockBearing, w.second)) > 12.0) {
+                        cancelPendingLock()
+                    }
                     if (w.first && lockRunnable == null && !isAuto.get()) {
+                        lockBearing = w.second
                         lockRunnable = Runnable {
                             isLocked.set(true)
                             listener?.onLockChanged(true)
@@ -258,10 +264,6 @@ class RockerView(context: Context, attributeSet: AttributeSet? = null): View(con
                         handler.postDelayed(lockRunnable!!, 3000)
                     }
 
-                    if (!w.first && lockRunnable != null) {
-                        handler.removeCallbacks(lockRunnable!!)
-                        lockRunnable = null
-                    }
                 }
             }
 
@@ -372,6 +374,7 @@ class RockerView(context: Context, attributeSet: AttributeSet? = null): View(con
     }
 
     fun auto(enable: Boolean) {
+        if (enable) cancelPendingLock()
         isAuto.set(enable)
         invalidate()
     }

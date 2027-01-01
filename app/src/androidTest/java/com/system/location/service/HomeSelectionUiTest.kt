@@ -65,6 +65,14 @@ class HomeSelectionUiTest {
                 compose.scrollToText(uiText(R.string.dashboard_pause)).assertHasClickAction().performClick()
                 compose.waitUntil(10_000) { ScenarioRuntime.state.value.phase == RuntimePhase.PAUSED }
                 compose.scrollTo(hasText(uiText(R.string.overlay_paused)) and hasAnyAncestor(hasTestTag("dashboard-motion"))).assertIsDisplayed()
+                val paused = requireNotNull(ScenarioRuntime.state.value.sample)
+                val coordinates = "%.6f, %.6f".format(java.util.Locale.ROOT, paused.latitude, paused.longitude)
+                compose.waitUntil(5000) { compose.onAllNodesWithText(coordinates).fetchSemanticsNodes().isNotEmpty() }
+                val layouts = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+                compose.scrollToText(coordinates).assertIsDisplayed()
+                    .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult) { it(layouts) }
+                assertEquals(coordinates, layouts.single().layoutInput.text.text)
+                assertFalse(layouts.single().didOverflowHeight)
                 captureUi("dashboard-paused")
                 compose.scrollToText(uiText(R.string.dashboard_resume)).assertHasClickAction().performClick()
                 compose.waitUntil(10_000) { ScenarioRuntime.state.value.phase == RuntimePhase.RUNNING }

@@ -38,31 +38,31 @@ class PointSelectionUiTest {
             context.routingJson = Json.encodeToString(RoutingConfig.serializer(), initial)
             ActivityScenario.launch(MainActivity::class.java).use { scenario ->
                 compose.openPage(scenario, R.id.nav_settings_apps)
-                val entry = compose.scrollToText("分应用固定点")
+                val entry = compose.scrollToText(uiText(R.string.pref_fixed))
                 if (com.system.location.service.runtime.ScenarioRuntime.state.value.backend ==
                     com.system.location.service.core.backend.BackendType.MOCK_PROVIDER) {
                     entry.assertIsNotEnabled()
                     compose.openPage(scenario, R.id.nav_point_selection)
                 } else entry.performClick()
-                compose.onNodeWithText("搜索地点名称或地址").performTextInput("地址甲")
+                compose.onNodeWithText(uiText(R.string.point_search)).performTextInput("地址甲")
                 compose.waitUntil(10_000) { compose.onAllNodesWithText("相同地点").fetchSemanticsNodes().size == 1 }
                 scenario.recreate()
-                compose.onNodeWithText("搜索地点名称或地址").assertTextContains("地址甲")
+                compose.onNodeWithText(uiText(R.string.point_search)).assertTextContains("地址甲")
                 compose.waitUntil(10_000) { compose.onAllNodesWithText("相同地点").fetchSemanticsNodes().size == 1 }
                 compose.onNodeWithText("相同地点").performClick()
-                compose.onNodeWithText("清空选择").performClick()
+                compose.onNodeWithText(uiText(R.string.app_list_clear)).performClick()
                 scenario.onActivity { it.onSupportNavigateUp() }
-                compose.onNodeWithText("搜索地点名称或地址").assertTextContains("地址甲")
+                compose.onNodeWithText(uiText(R.string.point_search)).assertTextContains("地址甲")
                 assertEquals(initial, Json.decodeFromString(RoutingConfig.serializer(), context.routingJson))
                 compose.onNodeWithText("相同地点").performClick()
-                compose.onNodeWithText("清空选择").performClick()
+                compose.onNodeWithText(uiText(R.string.app_list_clear)).performClick()
                 compose.waitUntil(10_000) {
-                    runCatching { compose.onNodeWithText("保存选择（0）").assertIsEnabled(); true }.getOrDefault(false)
+                    runCatching { compose.onNodeWithText(uiText(R.string.app_list_save, 0)).assertIsEnabled(); true }.getOrDefault(false)
                 }
-                compose.onNodeWithText("保存选择（0）").performClick()
-                compose.scrollToText("分应用固定点").assertIsDisplayed()
+                compose.onNodeWithText(uiText(R.string.app_list_save, 0)).performClick()
+                compose.scrollToText(uiText(R.string.pref_fixed)).assertIsDisplayed()
                 compose.waitUntil(10_000) {
-                    compose.onAllNodesWithText("已固定 1 个应用", substring = true).fetchSemanticsNodes().isNotEmpty()
+                    compose.onAllNodesWithText(uiText(R.string.pref_fixed_count, 1), substring = true).fetchSemanticsNodes().isNotEmpty()
                 }
                 assertEquals(initial.withPointAssignments(point.coordinate, emptySet()),
                     Json.decodeFromString(RoutingConfig.serializer(), context.routingJson))
@@ -86,18 +86,18 @@ class PointSelectionUiTest {
             ActivityScenario.launch(MainActivity::class.java).use { scenario ->
                 compose.openPage(scenario, R.id.nav_point_selection)
                 compose.waitUntil(10_000) {
-                    compose.onAllNodesWithText("还没有保存地点").fetchSemanticsNodes().isNotEmpty()
+                    compose.onAllNodesWithText(uiText(R.string.point_empty)).fetchSemanticsNodes().isNotEmpty()
                 }
                 java.io.File(context.filesDir, "library/locations.json").writeText("invalid library")
                 scenario.recreate()
                 compose.waitUntil(10_000) {
-                    compose.onAllNodesWithText("重新加载").fetchSemanticsNodes().isNotEmpty()
+                    compose.onAllNodesWithText(uiText(R.string.common_reload)).fetchSemanticsNodes().isNotEmpty()
                 }
-                compose.onNodeWithText("还没有保存地点").assertDoesNotExist()
+                compose.onNodeWithText(uiText(R.string.point_empty)).assertDoesNotExist()
                 assertEquals("", context.routingJson)
                 LibraryRepositories.locations.replaceAll(listOf(
                     SavedLocation("ui-retry", "重试恢复地点", Wgs84(25.1, 119.1), "验证地址")))
-                compose.onNodeWithText("重新加载").performClick()
+                compose.onNodeWithText(uiText(R.string.common_reload)).performClick()
                 compose.waitUntil(10_000) {
                     compose.onAllNodesWithText("重试恢复地点").fetchSemanticsNodes().isNotEmpty()
                 }
@@ -106,7 +106,7 @@ class PointSelectionUiTest {
                 context.routingJson = "invalid rules"
                 scenario.recreate()
                 compose.waitUntil(10_000) {
-                    compose.onAllNodesWithText("重新加载").fetchSemanticsNodes().isNotEmpty()
+                    compose.onAllNodesWithText(uiText(R.string.common_reload)).fetchSemanticsNodes().isNotEmpty()
                 }
                 compose.onNodeWithText("重试恢复地点").assertDoesNotExist()
                 assertEquals("invalid rules", context.routingJson)

@@ -96,18 +96,18 @@ class SettingsSwitchUiTest {
                     node.assert(SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.ToggleableState,
                         if (before) androidx.compose.ui.state.ToggleableState.On else androidx.compose.ui.state.ToggleableState.Off))
                 }
-                checkSwitch("路线平滑运动") { context.smoothRouteMotion }
+                checkSwitch(uiText(R.string.smooth_route_motion)) { context.smoothRouteMotion }
                 if (com.system.location.service.runtime.ScenarioRuntime.state.value.backend ==
                     com.system.location.service.core.backend.BackendType.MOCK_PROVIDER) {
-                    compose.scrollToText("物理漂移噪声")
-                    compose.onNode(hasText("物理漂移噪声") and isToggleable()).assertIsNotEnabled()
-                } else checkSwitch("物理漂移噪声") { context.physicalNoise }
+                    compose.scrollToText(uiText(R.string.physical_noise))
+                    compose.onNode(hasText(uiText(R.string.physical_noise)) and isToggleable()).assertIsNotEnabled()
+                } else checkSwitch(uiText(R.string.physical_noise)) { context.physicalNoise }
                 compose.openPage(scenario, R.id.nav_settings_advanced)
-                checkSwitch("启动突发") { context.startupBurstEnabled }
+                checkSwitch(uiText(R.string.pref_burst)) { context.startupBurstEnabled }
                 scenario.recreate()
                 compose.openPage(scenario, R.id.nav_settings_motion)
-                compose.scrollToText("路线平滑运动")
-                compose.onNode(hasText("路线平滑运动") and isToggleable()).assert(SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.ToggleableState,
+                compose.scrollToText(uiText(R.string.smooth_route_motion))
+                compose.onNode(hasText(uiText(R.string.smooth_route_motion)) and isToggleable()).assert(SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.ToggleableState,
                     if (smooth) androidx.compose.ui.state.ToggleableState.On else androidx.compose.ui.state.ToggleableState.Off))
             }
         } finally {

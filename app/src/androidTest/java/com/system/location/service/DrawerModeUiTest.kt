@@ -19,7 +19,7 @@ class DrawerModeUiTest {
         val original = ScenarioRuntime.state.value.backend
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             compose.openPage(scenario, R.id.nav_settings)
-            compose.scrollToText("选择运行模式").performClick()
+            compose.scrollToText(uiText(R.string.setup_modes_title)).performClick()
             val app = compose.onNodeWithTag("setup-mode-APP").assertTextContains("APP")
             val system = compose.onNodeWithTag("setup-mode-SYSTEM").assertTextContains("System")
             if (original == BackendType.MOCK_PROVIDER) app.assertIsSelected() else system.assertIsSelected()

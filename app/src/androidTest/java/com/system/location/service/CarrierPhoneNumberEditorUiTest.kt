@@ -19,7 +19,7 @@ class CarrierPhoneNumberEditorUiTest {
             .performScrollToNode(hasText(value))
         return compose.onNodeWithText(value)
     }
-    private fun number() = compose.onNodeWithText("模拟手机号码（可选）").fetchSemanticsNode()
+    private fun number() = compose.onNodeWithText(uiText(R.string.phone_optional)).fetchSemanticsNode()
         .config[androidx.compose.ui.semantics.SemanticsProperties.EditableText].text
 
     @Test(timeout = 120_000) fun citySelectionRandomFillTwoSlotsAndRecreationPersistNumbers() {
@@ -32,40 +32,40 @@ class CarrierPhoneNumberEditorUiTest {
             check(prefs.edit().putBoolean("carrierIdentityEnabled", false)
                 .putString("carrierIdentityJson", CarrierIdentityCodec.encode(config)).commit())
             ActivityScenario.launch(CarrierEditorTestActivity::class.java).use { activity ->
-                text("选择号段归属城市")
+                text(uiText(R.string.phone_choose_city))
                 compose.waitUntil(10000) {
-                    !compose.onNodeWithText("选择号段归属城市").fetchSemanticsNode().config
+                    !compose.onNodeWithText(uiText(R.string.phone_choose_city)).fetchSemanticsNode().config
                         .contains(androidx.compose.ui.semantics.SemanticsProperties.Disabled)
                 }
-                compose.onNodeWithText("选择号段归属城市").performClick()
-                compose.onNodeWithText("搜索省、市或地区").performTextInput("北京")
+                compose.onNodeWithText(uiText(R.string.phone_choose_city)).performClick()
+                compose.onNodeWithText(uiText(R.string.phone_search)).performTextInput("北京")
                 compose.onNodeWithText("北京市").performClick()
-                text("随机填充号码").performClick()
+                text(uiText(R.string.phone_generate)).performClick()
                 var cn = number()
                 assertTrue(CarrierPhoneNumbers.belongsToCity(cn, CarrierPhoneCity("北京市", "CMCC")))
                 activity.recreate()
-                text("模拟手机号码（可选）")
+                text(uiText(R.string.phone_optional))
                 assertEquals(cn, number())
                 text("MNC").performTextReplacement("01")
-                text("模拟手机号码（可选）")
+                text(uiText(R.string.phone_optional))
                 assertEquals("", number())
-                text("选择号段归属城市").assertIsDisplayed()
+                text(uiText(R.string.phone_choose_city)).assertIsDisplayed()
                 text("MNC").performTextReplacement("00")
-                text("选择号段归属城市")
+                text(uiText(R.string.phone_choose_city))
                 compose.waitUntil(10000) {
-                    !compose.onNodeWithText("选择号段归属城市").fetchSemanticsNode().config
+                    !compose.onNodeWithText(uiText(R.string.phone_choose_city)).fetchSemanticsNode().config
                         .contains(androidx.compose.ui.semantics.SemanticsProperties.Disabled)
                 }
-                compose.onNodeWithText("选择号段归属城市").performClick()
+                compose.onNodeWithText(uiText(R.string.phone_choose_city)).performClick()
                 compose.onNodeWithText("北京市").performClick()
-                text("随机填充号码").performClick()
+                text(uiText(R.string.phone_generate)).performClick()
                 cn = number()
                 assertTrue(CarrierPhoneNumbers.belongsToCity(cn, CarrierPhoneCity("北京市", "CMCC")))
                 text("SIM 2").performClick()
-                text("随机填充号码").performClick()
+                text(uiText(R.string.phone_generate)).performClick()
                 val au = number()
                 assertTrue(CarrierPhoneNumbers.matchesRegion(au, "AU"))
-                text("保存并应用").performClick()
+                text(uiText(R.string.map_save_apply)).performClick()
                 compose.waitUntil(10000) {
                     CarrierIdentityCodec.decode(prefs.getString("carrierIdentityJson", "")!!).sims
                         .firstOrNull { it.slot == 2 }?.phoneNumber == au

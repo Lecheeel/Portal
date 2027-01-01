@@ -21,17 +21,17 @@ class SettingsNavigationUiTest {
         grantUiPermissions()
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             compose.openPage(scenario, R.id.nav_settings)
-            compose.onNodeWithText("定位海拔").assertDoesNotExist()
+            compose.onNodeWithText(uiText(R.string.altitude)).assertDoesNotExist()
             captureUi("settings-directory-green")
             val categories = listOf(
-                Triple("地图与定位", "定位海拔", R.id.nav_settings_location),
-                Triple("运动与摇杆", "路线平滑运动", R.id.nav_settings_motion),
-                Triple("卫星与 GNSS", "最少卫星数", R.id.nav_settings_gnss),
-                Triple("系统与环境模拟", "SIM 就绪", R.id.nav_settings_system),
-                Triple("高级与实验", "启动突发", R.id.nav_settings_advanced),
-                Triple("主题", "配色方案", R.id.nav_settings_theme),
-                Triple("后台与隐私", "后台运行", R.id.nav_settings_privacy),
-                Triple("关于与更新", "检查更新", R.id.nav_settings_updates),
+                Triple(uiText(R.string.category_location), uiText(R.string.altitude), R.id.nav_settings_location),
+                Triple(uiText(R.string.category_motion), uiText(R.string.smooth_route_motion), R.id.nav_settings_motion),
+                Triple(uiText(R.string.category_gnss), uiText(R.string.pref_min_satellites), R.id.nav_settings_gnss),
+                Triple(uiText(R.string.category_system), uiText(R.string.pref_sim_ready), R.id.nav_settings_system),
+                Triple(uiText(R.string.category_advanced), uiText(R.string.pref_burst), R.id.nav_settings_advanced),
+                Triple(uiText(R.string.category_theme), uiText(R.string.appearance_scheme), R.id.nav_settings_theme),
+                Triple(uiText(R.string.category_privacy), uiText(R.string.setup_background), R.id.nav_settings_privacy),
+                Triple(uiText(R.string.category_updates), uiText(R.string.pref_check_updates), R.id.nav_settings_updates),
             )
             categories.forEach { (title, marker, id) ->
                 compose.scrollToText(title).performClick()

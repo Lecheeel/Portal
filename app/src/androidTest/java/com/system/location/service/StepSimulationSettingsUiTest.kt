@@ -62,10 +62,10 @@ class StepSimulationSettingsUiTest {
                 compose.waitUntil(5_000) { !stepSettings().automatic }
                 compose.scrollToText(context.getString(R.string.step_fixed_cadence)).performClick()
                 compose.onNode(hasSetTextAction()).performTextReplacement("221")
-                compose.onNodeWithText("保存").performClick()
+                compose.onNodeWithText(uiText(R.string.common_save)).performClick()
                 compose.onNodeWithText(context.getString(R.string.step_fixed_cadence_range)).assertIsDisplayed()
                 compose.onNode(hasSetTextAction()).performTextReplacement("147")
-                compose.onNodeWithText("保存").performClick()
+                compose.onNodeWithText(uiText(R.string.common_save)).performClick()
                 compose.waitUntil(5_000) { stepSettings().manualStepsPerMinute == 147 }
                 compose.scrollToText(enabledLabel).assertIsOn()
                 compose.onNodeWithTag("rocker_expand").performClick()

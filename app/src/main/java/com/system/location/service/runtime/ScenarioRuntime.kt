@@ -144,7 +144,7 @@ object ScenarioRuntime {
         }
         val startNative = backend == BackendType.XPOSED && settings.usesNative && !status.getBoolean("native_enabled")
         if (startNative) {
-            val enabled = NativeSensorSession.enable(manager, motionSensors = false)
+            val enabled = NativeSensorSession.enable(context, manager, motionSensors = false)
             if (enabled is BackendResult.Failure) return enabled
         }
         if (!MockServiceHelper.putStepSimulation(manager, settings)) {

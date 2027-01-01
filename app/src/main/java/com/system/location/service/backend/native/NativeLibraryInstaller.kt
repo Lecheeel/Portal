@@ -1,5 +1,7 @@
 package com.system.location.service.backend.native
 
+import androidx.core.content.ContextCompat
+import com.system.location.service.R
 import android.content.Context
 import android.os.Build
 import com.system.location.service.core.backend.BackendResult
@@ -43,12 +45,12 @@ object NativeLibraryInstaller {
 
     fun install(context: Context): BackendResult {
         if (Build.SUPPORTED_ABIS.firstOrNull() != "arm64-v8a") return BackendResult.Failure("NATIVE_ABI",
-            "当前 Native 路径只评估 arm64 固定符号布局", "改用标准 Mock 或 Xposed 后端")
+            ContextCompat.getString(context, R.string.native_arm), ContextCompat.getString(context, R.string.native_alternative))
         val decoded = decodedAsset(context)
         val source = decoded ?: bundledLibrary(context)
         if (!source.isFile) {
             decoded?.delete()
-            return BackendResult.Failure("NATIVE_LIBRARY", "APK 中未找到 Native 库", "检查安装包 ABI")
+            return BackendResult.Failure("NATIVE_LIBRARY", ContextCompat.getString(context, R.string.native_missing), ContextCompat.getString(context, R.string.native_abi))
         }
         fun quote(path: String) = "'" + path.replace("'", "'\\''") + "'"
         // Stage the payload inside the root-owned directory and publish it after metadata is set.
@@ -80,12 +82,12 @@ object NativeLibraryInstaller {
             try {
                 if (!process.waitFor(20, TimeUnit.SECONDS)) {
                     process.destroyForcibly()
-                    BackendResult.Failure("NATIVE_ROOT", "Root 授权或复制超时", "授权后重试，或改用其他后端")
+                    BackendResult.Failure("NATIVE_ROOT", ContextCompat.getString(context, R.string.native_timeout), ContextCompat.getString(context, R.string.native_retry))
                 } else if (process.exitValue() == 0) BackendResult.Success
                 else BackendResult.Failure("NATIVE_COPY", process.inputStream.bufferedReader().readText().take(1000),
-                    "检查 Root 授权和系统访问策略；不会自动关闭 SELinux")
+                    ContextCompat.getString(context, R.string.native_root))
             } finally { process.inputStream.close(); process.outputStream.close(); process.errorStream.close() }
-        } catch (error: Exception) { BackendResult.Failure("NATIVE_ROOT", error.message ?: "无法运行 su", "选择无 Root 模式或配置 Root") }
+        } catch (error: Exception) { BackendResult.Failure("NATIVE_ROOT", error.message ?: ContextCompat.getString(context, R.string.native_su), ContextCompat.getString(context, R.string.native_setup)) }
         finally { decoded?.delete() }
     }
 

@@ -1,5 +1,7 @@
 package com.system.location.service.backend.xposed
 
+import androidx.core.content.ContextCompat
+import com.system.location.service.R
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -34,12 +36,12 @@ class XposedBackend(private val context: Context, private val manageNativeSteps:
     override val type = BackendType.XPOSED
     override suspend fun diagnose(): List<BackendDiagnostic> {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
-            return listOf(BackendDiagnostic("XPOSED_API", "UNAVAILABLE", "System 模式要求 Android 12 或更新版本", "请选择 APP 模式"))
+            return listOf(BackendDiagnostic("XPOSED_API", "UNAVAILABLE", ContextCompat.getString(context, R.string.system_api), ContextCompat.getString(context, R.string.system_select_app)))
         }
         if (!MockServiceHelper.isServiceInit()) MockServiceHelper.tryInitService(manager)
         val status = MockServiceHelper.runtimeStatus(manager)
         connected = status?.getInt("sample_version")?.let(SampleWire::isCompatible) == true
-        if (!connected) return listOf(BackendDiagnostic("REMOTE_COMMAND", "FAILED", "未连接兼容的系统模块", "启用系统作用域，安装当前版本并重启"))
+        if (!connected) return listOf(BackendDiagnostic("REMOTE_COMMAND", "FAILED", ContextCompat.getString(context, R.string.system_disconnected), ContextCompat.getString(context, R.string.system_scope)))
         val scope = status!!.getString("hook_scope") ?: "unknown"
         val expected = status.getInt("hook_expected")
         val missing = status.getInt("hook_missing")
@@ -96,12 +98,12 @@ class XposedBackend(private val context: Context, private val manageNativeSteps:
                 batteryTemp,
             ),
         )
-        return listOf(BackendDiagnostic("REMOTE_COMMAND", "CONNECTED", "system_server 远程通道已连接"),
+        return listOf(BackendDiagnostic("REMOTE_COMMAND", "CONNECTED", ContextCompat.getString(context, R.string.system_connected)),
             BackendDiagnostic("HOOK_SUMMARY", "INFO", "system_server：installed=${status.getInt("hook_installed")}, matched=${status.getInt("hook_matched")}, skipped=${status.getInt("hook_skipped")}, failed=${status.getInt("hook_failed")}"),
             BackendDiagnostic("HOOK_OWNERSHIP", if (missing == 0) "INFO" else "WARN",
                 "scope=$scope · expected=$expected · missing=$missing" +
                     if (missingPoints.isEmpty()) "" else " · ${missingPoints.joinToString(", ")}"),
-            BackendDiagnostic("LAST_PUBLISH", "INFO", "系统侧最近发布时间：${status.getLong("last_publish")}; 启用状态：${status.getBoolean("is_start")}")) +
+            BackendDiagnostic("LAST_PUBLISH", "INFO", ContextCompat.getContextForLanguage(context).getString(R.string.system_last, status.getLong("last_publish"), status.getBoolean("is_start")))) +
             listOfNotNull(latency) +
             listOfNotNull(appLatency) +
             listOf(appMemory) +
@@ -113,56 +115,56 @@ class XposedBackend(private val context: Context, private val manageNativeSteps:
         when (capability) {
             Capability.XPOSED, Capability.GNSS_INJECTION -> CapabilityStatus(
                 if (connected) Availability.AVAILABLE else Availability.REQUIRES_ACTION,
-                "需要在框架中启用 system_server 作用域；Hook 命中仍取决于设备")
-            Capability.BACKGROUND_PLAYBACK -> CapabilityStatus(Availability.AVAILABLE, "由定位前台服务运行")
+                ContextCompat.getString(context, R.string.system_scope_hint))
+            Capability.BACKGROUND_PLAYBACK -> CapabilityStatus(Availability.AVAILABLE, ContextCompat.getString(context, R.string.system_service))
             Capability.SENSOR_SIMULATION -> if (StepSimulationPreferences.read(context.sharedPrefs.all).usesNative) {
-                CapabilityStatus(Availability.EXPERIMENTAL, "Native 计步需要 Root 和兼容的系统模块")
+                CapabilityStatus(Availability.EXPERIMENTAL, ContextCompat.getString(context, R.string.system_native_steps))
             } else CapabilityStatus(
                 if (context.sensorTargetPackages.isEmpty()) Availability.REQUIRES_ACTION else Availability.EXPERIMENTAL,
-                "Xposed 计步需在设置和框架中选择目标应用并重启应用")
-            else -> CapabilityStatus(Availability.UNAVAILABLE, "当前后端未提供此能力")
+                ContextCompat.getString(context, R.string.system_xposed_steps))
+            else -> CapabilityStatus(Availability.UNAVAILABLE, ContextCompat.getString(context, R.string.system_unsupported))
         }
     }
     override suspend fun prepare(): BackendResult {
         startNativeSteps = false
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
-            return BackendResult.Failure("XPOSED_API", "System 模式要求 Android 12 或更新版本", "请选择 APP 模式")
+            return BackendResult.Failure("XPOSED_API", ContextCompat.getString(context, R.string.system_api), ContextCompat.getString(context, R.string.system_select_app))
         }
         MockServiceHelper.tryInitService(manager)
         connected = MockServiceHelper.isServiceInit()
-        if (!connected) return checked(false, "CONNECT", "启用 Xposed 模块的系统作用域并重启设备")
+        if (!connected) return checked(false, "CONNECT", ContextCompat.getString(context, R.string.system_enable_scope))
         val status = MockServiceHelper.runtimeStatus(manager)
         if (status?.getInt("sample_version")?.let(SampleWire::isCompatible) != true) {
             connected = false
-            return BackendResult.Failure("PROTOCOL", "已加载的系统模块不支持统一定位快照", "安装当前版本并重启设备")
+            return BackendResult.Failure("PROTOCOL", ContextCompat.getString(context, R.string.system_protocol), ContextCompat.getString(context, R.string.system_install))
         }
         val stepSettings = StepSimulationPreferences.read(context.sharedPrefs.all)
         if (stepSettings != StepSimulationSettings() && !status.getBoolean("step_simulation_supported")) {
-            return BackendResult.Failure("STEP_MODULE", "已加载的 Xposed 模块不支持当前步频设置", "启用当前版本的模块并重启设备")
+            return BackendResult.Failure("STEP_MODULE", ContextCompat.getString(context, R.string.system_steps), ContextCompat.getString(context, R.string.system_enable))
         }
         context.applySatelliteStartupDefaults(status.getString("hook_scope") == "SYSTEM_SERVER" &&
             status.getInt("hook_installed") > 0)
-        context.gnssReplayProblem()?.let { return BackendResult.Failure("GNSS_CAPTURE", it, "重新采集或在快捷回放中选择目标天空") }
+        context.gnssReplayProblem()?.let { return BackendResult.Failure("GNSS_CAPTURE", it, ContextCompat.getString(context, R.string.system_record)) }
         if (!MockServiceHelper.setNativeEnabled(manager, false)) {
-            return BackendResult.Failure("NATIVE_DISABLE", "无法关闭之前的 Native 传感器", "重新连接系统模块后重试")
+            return BackendResult.Failure("NATIVE_DISABLE", ContextCompat.getString(context, R.string.system_disable), ContextCompat.getString(context, R.string.system_reconnect))
         }
         if (manageNativeSteps && stepSettings.usesNative) {
             val prepared = NativeSensorSession.prepare(context, manager)
             if (prepared is BackendResult.Failure) return prepared
             startNativeSteps = true
         }
-        return checked(MockServiceHelper.putConfig(manager, context), "CONFIGURE", "检查系统服务连接")
+        return checked(MockServiceHelper.putConfig(manager, context), "CONFIGURE", ContextCompat.getString(context, R.string.system_check_service))
     }
     override suspend fun start(): BackendResult {
-        val started = checked(activateReplay(context, manager), "REPLAY_START", "检查系统模块连接后重试")
+        val started = checked(activateReplay(context, manager), "REPLAY_START", ContextCompat.getString(context, R.string.system_check))
         if (started is BackendResult.Failure || !startNativeSteps) return started
-        return NativeSensorSession.enable(manager, motionSensors = false)
+        return NativeSensorSession.enable(context, manager, motionSensors = false)
     }
     override suspend fun publish(sample: LocationSample, scenarioId: String?): BackendResult {
         val started = SystemClock.elapsedRealtimeNanos()
         return try {
             checked(MockServiceHelper.publishSample(manager, sample, scenarioId),
-                "PUBLISH", "检查模块是否仍启用")
+                "PUBLISH", ContextCompat.getString(context, R.string.system_active))
         } finally {
             publishProbe.record((SystemClock.elapsedRealtimeNanos() - started).coerceAtLeast(0L))
         }
@@ -172,13 +174,13 @@ class XposedBackend(private val context: Context, private val manageNativeSteps:
             MockServiceHelper.tryInitService(manager)
             connected = MockServiceHelper.isServiceInit()
         }
-        if (!connected) return checked(false, "STOP", "重新连接系统服务后重试停止")
+        if (!connected) return checked(false, "STOP", ContextCompat.getString(context, R.string.system_stop))
         val stopped = MockServiceHelper.tryCloseMock(manager)
-        return checked(stopped, "STOP", "重新连接系统服务后重试停止")
+        return checked(stopped, "STOP", ContextCompat.getString(context, R.string.system_stop))
     }
     override suspend fun release() = stop()
     private fun checked(ok: Boolean, stage: String, suggestion: String) =
-        if (ok) BackendResult.Success else BackendResult.Failure(stage, "Xposed 远程命令失败", suggestion)
+        if (ok) BackendResult.Success else BackendResult.Failure(stage, ContextCompat.getString(context, R.string.system_remote), suggestion)
 }
 
 /** Used under the runtime command lock for live changes, and during backend startup. */

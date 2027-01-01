@@ -1,5 +1,7 @@
 package com.system.location.service.backend.native
 
+import androidx.core.content.ContextCompat
+import com.system.location.service.R
 import android.content.Context
 import android.location.LocationManager
 import com.system.location.service.backend.xposed.XposedBackend
@@ -14,13 +16,13 @@ class NativeBackend(private val context: Context) : LocationBackend {
     private var sensorsEnabled = false
     override val type = BackendType.NATIVE
     override suspend fun diagnose() = xposed.diagnose() + BackendDiagnostic("NATIVE", "EXPERIMENTAL",
-        "Native 依赖 Xposed；当前实例传感器启用状态：$sensorsEnabled", "符号安装成功不等于 ROM 行为已验证")
+        ContextCompat.getContextForLanguage(context).getString(R.string.native_depends, sensorsEnabled), ContextCompat.getString(context, R.string.native_symbols))
     override val capabilities get() = xposed.capabilities + mapOf(
-        Capability.NATIVE to CapabilityStatus(Availability.EXPERIMENTAL, "需要 Root 与 Xposed；固定符号、偏移，未进行设备兼容性验证"),
-        Capability.SENSOR_SIMULATION to CapabilityStatus(Availability.EXPERIMENTAL, "停止只禁用行为；已安装的 Native Hook 需重启系统才能卸载"))
+        Capability.NATIVE to CapabilityStatus(Availability.EXPERIMENTAL, ContextCompat.getString(context, R.string.native_requirements)),
+        Capability.SENSOR_SIMULATION to CapabilityStatus(Availability.EXPERIMENTAL, ContextCompat.getString(context, R.string.native_unload)))
     override suspend fun prepare(): BackendResult {
         if (!context.getSharedPreferences("scenario_runtime", Context.MODE_PRIVATE).getBoolean("native_opt_in", false))
-            return BackendResult.Failure("NATIVE_OPT_IN", "尚未启用 Native 扩展", "请在设置中确认 System 模式")
+            return BackendResult.Failure("NATIVE_OPT_IN", ContextCompat.getString(context, R.string.native_off), ContextCompat.getString(context, R.string.native_confirm))
         val connected = xposed.prepare()
         if (connected is BackendResult.Failure) return connected
         return NativeSensorSession.prepare(context, manager)
@@ -28,7 +30,7 @@ class NativeBackend(private val context: Context) : LocationBackend {
     override suspend fun start(): BackendResult {
         val started = xposed.start()
         if (started is BackendResult.Failure) return started
-        return NativeSensorSession.enable(manager, motionSensors = true).also {
+        return NativeSensorSession.enable(context, manager, motionSensors = true).also {
             sensorsEnabled = it is BackendResult.Success
         }
     }
@@ -37,7 +39,7 @@ class NativeBackend(private val context: Context) : LocationBackend {
         if (published is BackendResult.Failure) return published
         if (!sensorsEnabled) {
             sensorsEnabled = MockServiceHelper.setNativeEnabled(manager, true)
-            if (!sensorsEnabled) return BackendResult.Failure("NATIVE_ENABLE", "无法启用 Native 扩展", "停止后重新检查 System 模式")
+            if (!sensorsEnabled) return BackendResult.Failure("NATIVE_ENABLE", ContextCompat.getString(context, R.string.native_unavailable), ContextCompat.getString(context, R.string.native_recheck))
         }
         return BackendResult.Success
     }

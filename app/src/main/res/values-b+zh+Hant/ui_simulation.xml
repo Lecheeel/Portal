@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="native_risk_title">實驗性模式風險須知</string>
-    <string name="native_risk_message">此模式需要 Root 和已啟用的 Xposed，將在系統程序中載入 Native 擴充套件。不同 ROM 的相容性有限，可能導致應用或系統程序異常、裝置重啟。\n\n停止模擬僅禁用行為；已載入的 Native Hook 需重啟相關程序或裝置才能解除安裝，更新後也可能需要重啟。\n\n請確認已瞭解恢復方式，再啟用此模式。</string>
+    <string name="native_risk_message">此模式需要 Root 和已啟用的 Xposed，將在系統程序中載入 Native 擴充套件。不同 ROM 的相容性有限，可能導致應用程式或系統程序異常、裝置重啟。\n\n停止模擬僅禁用行為；已載入的 Native Hook 需重啟相關程序或裝置才能解除安裝，更新後也可能需要重啟。\n\n請確認已瞭解恢復方式，再啟用此模式。</string>
     <string name="native_risk_accept">已知悉並選擇</string>
     <string name="simulation_group_title">環境/衛星</string>
     <string name="simulation_title">環境/衛星</string>

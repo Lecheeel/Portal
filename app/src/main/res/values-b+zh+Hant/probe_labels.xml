@@ -5,7 +5,7 @@
     <string name="probe_name">位置接收診斷</string>
     <string name="probe_copied">接收日誌已複製</string>
     <string name="probe_version">LocationService 接收端 %1$s</string>
-    <string name="probe_running">正在前臺接收 · 收到 %1$d 條 · mock %2$d 條</string>
+    <string name="probe_running">正在前景接收 · 收到 %1$d 條 · mock %2$d 條</string>
     <string name="probe_stopped">接收已停止；無新樣本不能證明不存在模擬位置</string>
     <string name="probe_permission">請點選重新訂閱並授予精確位置權限</string>
     <string name="probe_subscribe">開始訂閱 generation=%1$d；只讀觀察，不修改模擬授權</string>

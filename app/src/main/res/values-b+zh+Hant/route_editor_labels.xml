@@ -20,7 +20,7 @@
     <string name="editor_end_selected">終點已選</string>
     <string name="editor_plan_hint">點選地圖設定起終點，沿道路規劃步行路線</string>
     <string name="editor_points_hint">依次點選地圖加點，按順序連線</string>
-    <string name="editor_draw_hint">單指畫線 · 雙指移動/縮放並取消當前筆畫 · 多筆之間直線連線</string>
+    <string name="editor_draw_hint">單指畫線 · 雙指移動/縮放並取消目前筆畫 · 多筆之間直線連接</string>
     <string name="editor_planning">正在規劃步行路線…</string>
     <string name="editor_endpoints">起點%1$s · 終點%2$s</string>
     <string name="editor_unset">未選</string>

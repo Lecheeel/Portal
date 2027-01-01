@@ -12,6 +12,6 @@
     <string name="phone_clear">清空號碼</string>
     <string name="phone_cn_hint">按離線號段的原始城市與電信業者分配生成；攜號轉網後歸屬可能不同。生成後儲存，讀取時不再隨機。</string>
     <string name="phone_world_hint">按國家/地區號碼規則生成並儲存；沒有移動號段規則時使用本地普通號碼規則。</string>
-    <string name="phone_notice">號碼僅用於模擬，不表示已開通或可接收簡訊；應用仍需號碼讀取權限。留空保留原介面行為。</string>
+    <string name="phone_notice">號碼僅用於模擬，不表示已開通或可接收簡訊；應用程式仍需號碼讀取權限。留空保留原介面行為。</string>
     <string name="phone_search">搜尋省、市或地區</string>
 </resources>

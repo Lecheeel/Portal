@@ -47,10 +47,10 @@
     <string name="pref_wifi_hint">向第三方應用程式提供模擬的掃描結果與連線資訊。</string>
     <string name="pref_single">允許單次定位請求</string>
     <string name="pref_mock_flag">隱藏模擬標記</string>
-    <string name="pref_mock_flag_hint">開啟後不向應用暴露 isMock。</string>
+    <string name="pref_mock_flag_hint">開啟後不向應用程式暴露 isMock。</string>
     <string name="pref_paths">增強性反檢測（原生路徑改寫）</string>
-    <string name="pref_restart_target">需重啟目標應用</string>
-    <string name="pref_paths_hint">僅在已選擇的應用程序內改寫 /proc、su 等敏感路徑，需重啟目標應用。</string>
+    <string name="pref_restart_target">需重啟目標應用程式</string>
+    <string name="pref_paths_hint">僅在已選擇的應用程式處理程序內改寫 /proc、su 等敏感路徑，需重啟目標應用程式。</string>
     <string name="pref_stack">堆疊清洗（實驗性）</string>
     <string name="pref_stack_hint">從 getStackTrace 中剔除本模組與框架幀。</string>
     <string name="pref_interval">按設定間隔廣播</string>
@@ -62,9 +62,9 @@
     <string name="pref_satellite_limit">可見衛星下限 %1$d 顆；按所選數量策略處理不足</string>
     <string name="pref_global_rules">全域排除與固定點</string>
     <string name="pref_exclusions">全域排除</string>
-    <string name="pref_exclusions_hint">%1$s\n僅 System：選擇不接收模擬定位的應用。</string>
+    <string name="pref_exclusions_hint">%1$s\n僅 System：選擇不接收模擬定位的應用程式。</string>
     <string name="pref_fixed">依應用程式固定點</string>
-    <string name="pref_fixed_hint">%1$s\n僅 System：為選定應用指定已儲存位置。</string>
+    <string name="pref_fixed_hint">%1$s\n僅 System：為選定應用程式指定已儲存位置。</string>
     <string name="pref_restart_portal">等待重啟 Portal 後開啟</string>
     <string name="pref_enable_saved">已儲存開啟選擇</string>
     <string name="pref_crash_hint">預設關閉；透過 Bugly 傳送崩潰堆疊。關閉後重新開啟需重啟，不撤回已傳送或待上傳的報告。</string>

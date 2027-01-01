@@ -5,7 +5,7 @@
     <string name="dialog_export_failed">日誌匯出失敗</string>
     <string name="dialog_app_limit">最多選擇 128 個應用程式</string>
     <string name="dialog_read_rules">原有應用程式規則無法讀取，未覆蓋設定</string>
-    <string name="dialog_invalid_rules">規則無效或超過應用數量限制，未修改設定</string>
+    <string name="dialog_invalid_rules">規則無效或超過應用程式數量限制，未修改設定</string>
     <string name="policy_allow">白名單</string>
     <string name="policy_deny">黑名單</string>
     <string name="dialog_sensor_targets">感測器目標應用程式</string>
@@ -28,7 +28,7 @@
     <string name="dialog_switch_failed">切換失敗</string>
     <string name="dialog_switch">同意並切換</string>
     <string name="dialog_exclude">排除指定應用程式</string>
-    <string name="dialog_reporting_restart">重啟應用後開啟崩潰報告</string>
+    <string name="dialog_reporting_restart">重啟應用程式後開啟崩潰報告</string>
     <string name="dialog_reporting_on">崩潰報告已開啟</string>
     <string name="dialog_reporting_off">崩潰報告已關閉</string>
     <string name="dialog_reporting_failed">無法修改崩潰報告設定</string>
@@ -52,7 +52,7 @@
     <string name="number_satellites">可見衛星下限</string>
     <string name="unit_satellite">顆</string>
     <string name="number_satellites_hint">0–128，整數；0 表示按所選模式和目標天空自動生成</string>
-    <string name="number_level">設定應用報告電量</string>
+    <string name="number_level">設定應用程式報告電量</string>
     <string name="unit_percent">%</string>
     <string name="number_level_hint">0–100%，整數</string>
     <string name="number_value">數值（%1$s）</string>

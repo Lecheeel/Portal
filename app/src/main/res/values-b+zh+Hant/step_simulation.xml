@@ -6,9 +6,9 @@
     <string name="step_method">步頻實現</string>
     <string name="step_method_xposed">Xposed</string>
     <string name="step_method_native">Native</string>
-    <string name="step_method_xposed_details">在「路由規則」和 Xposed 框架中選擇目標應用，然後重啟目標應用</string>
+    <string name="step_method_xposed_details">在「路由規則」和 Xposed 框架中選擇目標應用程式，然後重啟目標應用程式</string>
     <string name="step_method_native_details">需 Root、arm64 和 Xposed 系統作用域，在系統感測器服務中生效</string>
-    <string name="step_targets_details">需 Xposed：在框架中同時勾選所選應用並重啟應用。步頻方式可在「運動與搖桿」中設定。</string>
+    <string name="step_targets_details">需 Xposed：在框架中同時勾選所選應用程式並重啟應用程式。步頻方式可在「運動與搖桿」中設定。</string>
     <string name="step_auto">自動頻率</string>
     <string name="step_auto_details">按模擬速度、估算步長和步態變化計算</string>
     <string name="step_fixed_cadence">固定步頻</string>

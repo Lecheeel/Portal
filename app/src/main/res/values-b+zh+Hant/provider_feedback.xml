@@ -3,12 +3,12 @@
     <string name="provider_missing">模擬 Provider 丟失: %1$s</string>
     <string name="provider_revoked">模擬位置授權已失效（%1$s）；請恢復授權後重新啟動場景</string>
     <string name="provider_phase">標準模擬位置授權；Provider 狀態：%1$s</string>
-    <string name="provider_choose">在開發者選項中選擇本應用</string>
+    <string name="provider_choose">在開發者選項中選擇本應用程式</string>
     <string name="provider_pending">待清理 Provider：%1$s</string>
     <string name="provider_none">無</string>
     <string name="provider_recovery">本次會話重新註冊次數：%1$d（僅恢復明確丟失的 Provider；最多3次）</string>
-    <string name="provider_standard">僅 Android 標準模擬位置；請在開發者選項中選擇本應用為模擬位置資訊應用</string>
-    <string name="provider_foreground">定位前臺服務；受系統電源策略影響</string>
+    <string name="provider_standard">僅 Android 標準模擬位置；請在開發者選項中選擇本應用程式為模擬位置資訊應用程式</string>
+    <string name="provider_foreground">定位前景服務；受系統電源策略影響</string>
     <string name="provider_gms">未整合 GMS mock API，不能保證 Google 融合定位採納標準 Provider</string>
     <string name="provider_hooks">標準 Mock Provider 不提供 Hook 能力</string>
     <string name="provider_stop">請先停止執行中的場景</string>
@@ -22,7 +22,7 @@
     <string name="provider_paused">場景不在執行狀態</string>
     <string name="provider_running">場景尚未暫停</string>
     <string name="provider_cleanup">清理未完成: %1$s</string>
-    <string name="provider_recover">開發者選項 → 選擇模擬位置資訊應用 → LocationService；恢復授權後重試停止/啟動</string>
+    <string name="provider_recover">開發者選項 → 選擇模擬位置資訊應用程式 → LocationService；恢復授權後重試停止/啟動</string>
     <string name="provider_journal">無法儲存 Provider 清理記錄</string>
     <string name="provider_fused">系統 fused Test Provider：%1$s；與 Google 融合定位通道獨立</string>
     <string name="provider_selected">已選擇，實際狀態見所有權及異常記錄</string>

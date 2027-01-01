@@ -13,7 +13,7 @@
     <string name="appearance_blue">經典藍</string>
     <string name="appearance_dynamic">動態取色</string>
     <string name="appearance_custom">自定義</string>
-    <string name="appearance_dynamic_hint">使用手機當前的系統配色</string>
+    <string name="appearance_dynamic_hint">使用手機的系統配色</string>
     <string name="appearance_version">需 Android 12 或更高版本</string>
     <string name="appearance_theme_color">主題色</string>
     <string name="appearance_accent_color">強調色</string>

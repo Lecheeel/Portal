@@ -13,7 +13,7 @@
     <string name="runtime_xposed">Xposed 模組</string>
     <string name="runtime_connected">已連線系統模組</string>
     <string name="runtime_disconnected">未連線系統模組</string>
-    <string name="runtime_mock">模擬位置應用</string>
+    <string name="runtime_mock">模擬位置應用程式</string>
     <string name="runtime_configured">已設定</string>
     <string name="runtime_not_configured">未設定</string>
     <string name="runtime_permission">精確位置權限</string>
@@ -24,9 +24,9 @@
     <string name="runtime_disabled">已關閉</string>
     <string name="runtime_checking">檢查中…</string>
     <string name="runtime_check_failed">狀態暫不可用</string>
-    <string name="runtime_issue_permission">請在應用設定中允許精確位置。</string>
+    <string name="runtime_issue_permission">請在應用程式設定中允許精確位置。</string>
     <string name="runtime_issue_location">請開啟系統定位。</string>
-    <string name="runtime_issue_mock">請在開發人員選項中選擇本應用為模擬位置應用。</string>
+    <string name="runtime_issue_mock">請在開發人員選項中選擇本應用程式為模擬位置應用程式。</string>
     <string name="runtime_issue_xposed">請在框架中啟用系統作用域，並重啟裝置。</string>
     <string name="runtime_issue_root">System 模式需要 Root；目前未檢測到 su。</string>
     <string name="runtime_mode_mock">APP · 無 Root</string>

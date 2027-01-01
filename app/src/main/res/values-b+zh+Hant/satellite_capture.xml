@@ -6,9 +6,9 @@
     <string name="capture_orbit">廣播星曆幾何</string>
     <string name="capture_hybrid">廣播星曆幾何 + 統計回放</string>
     <string name="capture_sky">自主天空模擬</string>
-    <string name="capture_reference">實測回放參考（%1$s，採集地點）：有效池 %2$d 顆，可見 %3$d 顆；不代表模擬地點的當前天空。</string>
+    <string name="capture_reference">實測回放參考（%1$s，採集地點）：有效池 %2$d 顆，可見 %3$d 顆；不代表模擬地點的目前天空。</string>
     <string name="capture_dist">回放數量：按實測分佈生成。</string>
-    <string name="capture_geometry">回放數量：按採集證據和當前可用幾何生成。</string>
+    <string name="capture_geometry">回放數量：按採集證據和目前可用幾何生成。</string>
     <string name="capture_met">回放參考下限 %1$d 顆，已滿足。</string>
     <string name="capture_under">回放參考下限 %1$d 顆，此實測池無法滿足；自主模式可另選數量保證策略。</string>
     <string name="capture_read_error">採集記錄讀取失敗：%1$s</string>
@@ -19,7 +19,7 @@
     <string name="capture_applied">已套用設定</string>
     <string name="capture_next">已儲存，下次啟動 Xposed/Native 場景生效</string>
     <string name="capture_operation">GNSS 操作失敗</string>
-    <string name="capture_waiting">等待採集，當前透傳真實衛星資料</string>
+    <string name="capture_waiting">等待採集，目前直接傳送真實衛星資料</string>
     <string name="capture_frames">有效幀不足 %1$d 幀</string>
     <string name="capture_window">有效觀測視窗不足 30 秒（需要仰角、方位角和正 CN0）</string>
     <string name="capture_expired">採集畫像已過期或系統時間異常</string>

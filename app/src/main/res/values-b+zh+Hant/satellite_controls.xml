@@ -50,7 +50,7 @@
     <string name="sat_live">衛星分佈（實時）</string>
     <string name="sat_tracking">跟蹤 %1$s</string>
     <string name="sat_prediction_missing">暫無目標位置的衛星預測資料</string>
-    <string name="sat_not_visible">當前無可見衛星</string>
+    <string name="sat_not_visible">目前無可見衛星</string>
     <string name="sat_visible">可見 %1$d</string>
     <string name="sat_fix">● 在用 %1$d</string>
     <string name="sat_unused">○ 未參與定位 %1$d</string>

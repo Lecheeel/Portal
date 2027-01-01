@@ -12,7 +12,7 @@
     <string name="setup_modes_ready">已滿足所選模式的使用條件。</string>
     <string name="setup_modes_need_developer">先在「關於手機」中連續點選 7 次版本號（部分裝置為系統版本），開啟開發人員選項後返回。</string>
     <string name="setup_modes_open_about">開啟關於手機</string>
-    <string name="setup_modes_need_mock">在「開發人員選項 › 選擇模擬位置資訊應用」中選擇 Portal（LocationService），然後返回。</string>
+    <string name="setup_modes_need_mock">在「開發人員選項 › 選擇模擬位置資訊應用程式」中選擇 Portal（LocationService），然後返回。</string>
     <string name="setup_modes_open_developer">開啟開發人員選項</string>
     <string name="setup_modes_need_module">在 Xposed 管理器啟用 Portal，勾選「系統框架」作用域，重啟裝置後重新檢查。</string>
     <string name="setup_modes_need_android">此模式需要 Android 12 或更高版本。</string>

@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="probe_title">獨立程序接收診斷</string>
-    <string name="probe_description">在獨立程序觀察快取、單次、持續位置及可用的 Google FLP；與主程式共用包名和 UID，不能代表其他 App。僅在本頁前臺接收，不清除標記、不修改模擬授權。單次請求也可能返回快取，請結合 ageMs 與時間戳判斷。</string>
+    <string name="probe_title">獨立處理程序接收診斷</string>
+    <string name="probe_description">在獨立處理程序觀察快取、單次、持續位置及可用的 Google FLP；與主程式共用套件名稱和 UID，不能代表其他 App。僅在本頁位於前景時接收，不清除標記、不修改模擬授權。單次請求也可能返回快取，請結合 ageMs 與時間戳判斷。</string>
     <string name="probe_back">返回執行狀態</string>
     <string name="probe_start">重新訂閱 / 授予位置權限</string>
     <string name="probe_stop">停止接收</string>

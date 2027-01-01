@@ -56,7 +56,7 @@
     <string name="common_save_error">儲存失敗</string>
     <string name="common_applying">正在套用…</string>
     <string name="carrier_result">上次套用結果：%1$s</string>
-    <string name="carrier_select_apps">選擇電信業者身份覆蓋應用</string>
+    <string name="carrier_select_apps">選擇電信業者身份覆蓋應用程式</string>
     <string name="carrier_match">對應卡槽設定</string>
     <string name="carrier_real">真實值</string>
     <string name="carrier_choose_country">選擇國家/地區</string>

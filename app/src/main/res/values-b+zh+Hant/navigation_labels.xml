@@ -23,16 +23,16 @@
     <string name="category_motion_detail">速度、路線平滑、結束位置與步頻模擬</string>
     <string name="category_gnss">衛星與 GNSS</string>
     <string name="category_gnss_detail">衛星生成、數量策略與接收環境</string>
-    <string name="category_apps">分應用規則</string>
-    <string name="category_apps_detail">應用路由、固定點與感測器目標</string>
+    <string name="category_apps">個別應用程式規則</string>
+    <string name="category_apps_detail">應用程式路由、固定點與感測器目標</string>
     <string name="category_system">系統與環境模擬</string>
-    <string name="category_system_detail">SIM、Wi-Fi、網路型別與環境配置</string>
+    <string name="category_system_detail">SIM、Wi-Fi、網路型別與環境設定</string>
     <string name="category_advanced">高階與實驗</string>
     <string name="category_advanced_detail">定位通道、相容選項與實驗功能</string>
     <string name="category_privacy">背景與隱私</string>
     <string name="category_privacy_detail">背景執行與崩潰報告</string>
     <string name="category_updates">關於與更新</string>
-    <string name="category_updates_detail">應用圖示、檢查更新與更新通道</string>
+    <string name="category_updates_detail">應用程式圖示、檢查更新與更新通道</string>
     <string name="category_tools">開發者工具與日誌</string>
     <string name="category_tools_detail">裝置除錯、能力檢查與原始執行日誌</string>
     <string name="directory_title">偏好與服務</string>
@@ -43,6 +43,6 @@
     <string name="directory_maintenance">維護</string>
     <string name="directory_map">目前地圖：%1$s</string>
     <string name="directory_system">部分功能需要 System</string>
-    <string name="directory_sensors">應用感測器需 Xposed</string>
+    <string name="directory_sensors">應用程式感測器需 Xposed</string>
     <string name="directory_channel">目前頻道：%1$s</string>
 </resources>

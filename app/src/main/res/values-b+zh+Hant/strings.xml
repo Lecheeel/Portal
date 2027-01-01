@@ -57,7 +57,7 @@
     <string name="dgc">允許獲取目前位置（新）</string>
     <string name="dgc_desc">是否允許呼叫GetCurrentLocation</string>
     <string name="rll">允許註冊位置監聽器</string>
-    <string name="rll_desc">是否允許應用註冊位置監聽器</string>
+    <string name="rll_desc">是否允許應用程式註冊位置監聽器</string>
     <string name="dfused">禁用融合定位</string>
     <string name="dfused_desc">是否禁用融合定位</string>
     <string name="cdma">網路降級</string>
@@ -77,15 +77,15 @@
     <string name="physical_noise_desc">開啟後有界、可復現的經緯度/海拔/精度微漂移，預設關閉；下次啟動場景生效</string>
     <string name="sim_ready">SIM 就緒（關閉 = 無 SIM / WiFi-only）</string>
     <string name="per_app_routing">per-app 路由（實驗）</string>
-    <string name="per_app_routing_desc">選擇不接收模擬定位的應用；預設關閉，下次啟動場景生效</string>
+    <string name="per_app_routing_desc">選擇不接收模擬定位的應用程式；預設關閉，下次啟動場景生效</string>
     <string name="per_app_point">per-app 固定點（實驗）</string>
-    <string name="per_app_point_desc">把選定應用固定到已儲存位置；其餘應用繼續使用目前場景</string>
+    <string name="per_app_point_desc">把選定應用程式固定到已儲存位置；其餘應用程式繼續使用目前場景</string>
     <string name="per_app_point_title">選擇固定位置</string>
     <string name="per_app_no_locations">還沒有儲存的位置</string>
-    <string name="per_app_routing_title">選擇不接收模擬定位的應用</string>
-    <string name="per_app_search">搜尋應用</string>
-    <string name="per_app_search_hint">應用名或包名</string>
-    <string name="per_app_no_match">沒有匹配的應用</string>
+    <string name="per_app_routing_title">選擇不接收模擬定位的應用程式</string>
+    <string name="per_app_search">搜尋應用程式</string>
+    <string name="per_app_search_hint">應用程式名或套件名稱</string>
+    <string name="per_app_no_match">沒有匹配的應用程式</string>
     <string name="per_app_done">完成</string>
     <string name="environment_capture_title">環境採集</string>
     <string name="environment_capture_desc">採集或手動錄入 Wi-Fi、藍芽信標與蜂窩小區，統一儲存、編輯和回放。</string>
@@ -107,7 +107,7 @@
     <string name="environment_list_title">已儲存環境</string>
     <string name="environment_list_empty">還沒有儲存的環境</string>
     <string name="environment_export_failed">匯出失敗：%1$s</string>
-    <string name="environment_export_success">已匯出環境配置</string>
+    <string name="environment_export_success">已匯出環境設定</string>
     <string name="environment_export">匯出 JSON</string>
     <string name="environment_replay">用於 WiFi 回放</string>
     <string name="environment_delete">刪除環境</string>
@@ -119,14 +119,14 @@
     <string name="environment_search">搜尋環境</string>
     <string name="environment_search_hint">名稱包含…</string>
     <string name="environment_no_match">沒有匹配的環境</string>
-    <string name="restore_last_config">恢復上次配置</string>
+    <string name="restore_last_config">恢復上次設定</string>
     <string name="restore_last_config_success">已恢復上次場景</string>
-    <string name="restore_last_config_unavailable">沒有可恢復的配置，或場景正在執行</string>
+    <string name="restore_last_config_unavailable">沒有可恢復的設定，或場景正在執行</string>
     <string name="wifi_fingerprint_enable">啟用 WiFi 指紋庫（實驗）</string>
     <string name="wifi_fingerprint_import">匯入 WiFi 指紋庫</string>
     <string name="environment_replay_set">已設為回放環境，下次啟動場景生效</string>
     <string name="mock_wireless_title">無 Root 模擬已啟動</string>
-    <string name="mock_wireless_message">其他應用可能使用附近的 Wi-Fi 和藍芽信標輔助定位。如果你的定位仍未生效，可以在系統設定中關閉這些功能。</string>
+    <string name="mock_wireless_message">其他應用程式可能使用附近的 Wi-Fi 和藍芽信標輔助定位。如果你的定位仍未生效，可以在系統設定中關閉這些功能。</string>
     <string name="mock_wireless_wifi_settings">Wi-Fi 設定</string>
     <string name="mock_wireless_bluetooth_settings">藍芽設定</string>
     <string name="mock_wireless_ignore">忽略</string>

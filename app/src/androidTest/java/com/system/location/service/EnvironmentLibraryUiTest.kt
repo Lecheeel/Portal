@@ -32,35 +32,35 @@ class EnvironmentLibraryUiTest {
             store.save(name, profile())
             ActivityScenario.launch(MainActivity::class.java).use { scenario ->
                 compose.openPage(scenario, R.id.nav_environment_library)
-                compose.onNodeWithText("搜索已保存环境").performTextInput(name)
+                compose.onNodeWithText(uiText(R.string.env_search)).performTextInput(name)
                 compose.waitUntil(10_000) { compose.onAllNodes(hasText(name) and hasClickAction() and hasSetTextAction().not()).fetchSemanticsNodes().isNotEmpty() }
                 scenario.recreate()
-                compose.onNodeWithText("搜索已保存环境").assertTextContains(name)
+                compose.onNodeWithText(uiText(R.string.env_search)).assertTextContains(name)
                 compose.waitUntil(10_000) { compose.onAllNodes(hasText(name) and hasClickAction() and hasSetTextAction().not()).fetchSemanticsNodes().isNotEmpty() }
                 compose.onNode(hasText(name) and hasClickAction() and hasSetTextAction().not()).performClick()
-                compose.onNodeWithText("重命名").performClick()
-                compose.onNodeWithText("环境名称").performTextReplacement(renamed)
+                compose.onNodeWithText(uiText(R.string.library_rename)).performClick()
+                compose.onNodeWithText(uiText(R.string.env_name)).performTextReplacement(renamed)
                 scenario.recreate()
-                compose.onNodeWithText("环境名称").assertTextContains(renamed)
-                compose.onNodeWithText("保存").performClick()
+                compose.onNodeWithText(uiText(R.string.env_name)).assertTextContains(renamed)
+                compose.onNodeWithText(uiText(R.string.common_save)).performClick()
                 compose.waitUntil(10_000) { renamed in store.list() }
                 compose.waitUntil(10_000) { compose.onAllNodes(hasText(renamed) and hasClickAction() and hasSetTextAction().not()).fetchSemanticsNodes().isNotEmpty() }
                 compose.onNode(hasText(renamed) and hasClickAction() and hasSetTextAction().not()).performClick()
-                compose.onNodeWithText("删除").assertIsDisplayed()
+                compose.onNodeWithText(uiText(R.string.library_delete)).assertIsDisplayed()
                 android.os.SystemClock.sleep(350)
                 captureUi("environment-action-icons")
-                compose.onNodeWithText("删除").performClick()
-                compose.onNodeWithText("确认删除").assertIsDisplayed()
+                compose.onNodeWithText(uiText(R.string.library_delete)).performClick()
+                compose.onNodeWithText(uiText(R.string.env_confirm_delete)).assertIsDisplayed()
                 android.os.SystemClock.sleep(350)
                 captureUi("environment-delete-confirmation")
-                compose.onNodeWithText("取消").performClick()
+                compose.onNodeWithText(uiText(R.string.common_cancel)).performClick()
                 assertTrue(renamed in store.list())
                 compose.onNode(hasText(renamed) and hasClickAction() and hasSetTextAction().not()).performClick()
-                compose.onNodeWithText("删除").performClick()
-                compose.onNodeWithText("确认删除").performClick()
+                compose.onNodeWithText(uiText(R.string.library_delete)).performClick()
+                compose.onNodeWithText(uiText(R.string.env_confirm_delete)).performClick()
                 compose.waitUntil(10_000) { renamed !in store.list() }
-                compose.waitUntil(10_000) { compose.onAllNodesWithText("没有符合条件的环境").fetchSemanticsNodes().isNotEmpty() ||
-                    compose.onAllNodesWithText("还没有保存环境").fetchSemanticsNodes().isNotEmpty() }
+                compose.waitUntil(10_000) { compose.onAllNodesWithText(uiText(R.string.env_no_matches)).fetchSemanticsNodes().isNotEmpty() ||
+                    compose.onAllNodesWithText(uiText(R.string.env_empty)).fetchSemanticsNodes().isNotEmpty() }
                 // Compose idleness does not wait for the platform dialog window to disappear.
                 android.os.SystemClock.sleep(350)
                 captureUi("environment-empty-state")
@@ -80,12 +80,12 @@ class EnvironmentLibraryUiTest {
             directory.writeText("blocked directory")
             ActivityScenario.launch(MainActivity::class.java).use { scenario ->
                 compose.openPage(scenario, R.id.nav_environment_library)
-                compose.waitUntil(10_000) { compose.onAllNodesWithText("重新加载").fetchSemanticsNodes().isNotEmpty() }
-                compose.onNodeWithText("还没有保存环境").assertDoesNotExist()
+                compose.waitUntil(10_000) { compose.onAllNodesWithText(uiText(R.string.env_reload)).fetchSemanticsNodes().isNotEmpty() }
+                compose.onNodeWithText(uiText(R.string.env_empty)).assertDoesNotExist()
                 assertEquals("blocked directory", directory.readText())
                 assertTrue(directory.delete())
                 EnvironmentStore(context).save(name, profile())
-                compose.onNodeWithText("重新加载").performClick()
+                compose.onNodeWithText(uiText(R.string.env_reload)).performClick()
                 compose.waitUntil(10_000) { compose.onAllNodes(hasText(name) and hasClickAction() and hasSetTextAction().not()).fetchSemanticsNodes().isNotEmpty() }
                 captureUi("environment-library-search")
             }

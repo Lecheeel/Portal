@@ -49,7 +49,7 @@ class PortalFlowsUiTest {
 
     @Test fun nearbyStationsExplainHowToSelectATarget() {
         withStations(NearbyCellsController.UiState(mode = NearbyCellsController.Mode.AUTO)) {
-            compose.onNodeWithText("在地图上选择目标位置后查看目标基站").assertIsDisplayed().assertHasNoClickAction()
+            compose.onNodeWithText(uiText(R.string.radio_hint)).assertIsDisplayed().assertHasNoClickAction()
         }
     }
 
@@ -60,12 +60,12 @@ class PortalFlowsUiTest {
             delivery = NearbyCellsController.Delivery.APPLIED,
             applied = NearbyCellSnapshot.select(area, towers.first(), towers))
         withStations(state) {
-            compose.onNodeWithText("已应用（4 个）").assertIsDisplayed().assertHasNoClickAction()
-            compose.onNode(hasText("主基站") and hasText("ID 101")).assertIsDisplayed().assertHasNoClickAction()
+            compose.onNodeWithText(uiText(R.string.radio_applied, 4)).assertIsDisplayed().assertHasNoClickAction()
+            compose.onNode(hasText(uiText(R.string.radio_main)) and hasText("ID 101")).assertIsDisplayed().assertHasNoClickAction()
             compose.onNodeWithText("ID 104").assertDoesNotExist()
-            compose.onNodeWithText("查看全部 4 个基站").performClick()
-            compose.onNode(hasText("邻区") and hasText("ID 104")).assertIsDisplayed()
-            compose.onNodeWithText("收起").performClick()
+            compose.onNodeWithText(uiText(R.string.radio_more, 4)).performClick()
+            compose.onNode(hasText(uiText(R.string.radio_neighbor)) and hasText("ID 104")).assertIsDisplayed()
+            compose.onNodeWithText(uiText(R.string.radio_less)).performClick()
             compose.onNodeWithText("ID 104").assertDoesNotExist()
         }
     }
@@ -73,15 +73,15 @@ class PortalFlowsUiTest {
     @Test fun overviewAndSettingsExposeStatusAndModeSeparately() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             compose.openPage(scenario, R.id.nav_runtime)
-            compose.onNodeWithText("设备与授权").assertIsDisplayed()
+            compose.onNodeWithText(uiText(R.string.radio_device)).assertIsDisplayed()
             compose.onNodeWithText("模拟配置").assertDoesNotExist()
             compose.onNodeWithText("蓝点表示已配置").assertDoesNotExist()
-            compose.onNodeWithText("等待位置样本").assertIsDisplayed()
-            compose.scrollToText("步频").assertIsDisplayed().assertHasNoClickAction()
-            compose.scrollToText("无线环境").assertIsDisplayed().assertHasNoClickAction()
+            compose.onNodeWithText(uiText(R.string.dashboard_wait)).assertIsDisplayed()
+            compose.scrollToText(uiText(R.string.radio_cadence)).assertIsDisplayed().assertHasNoClickAction()
+            compose.scrollToText(uiText(R.string.radio_wireless)).assertIsDisplayed().assertHasNoClickAction()
             captureUi("dashboard-full")
-            compose.scrollToText("卫星分布（实时）").assertIsDisplayed()
-            compose.scrollToText("目标基站").assertIsDisplayed()
+            compose.scrollToText(uiText(R.string.sat_live)).assertIsDisplayed()
+            compose.scrollToText(uiText(R.string.radio_target)).assertIsDisplayed()
             compose.onNodeWithTag("dashboard-sky").assertIsDisplayed()
             compose.onNodeWithText("模拟目标天空").assertDoesNotExist()
             captureUi("portal-overview")
@@ -90,7 +90,7 @@ class PortalFlowsUiTest {
             captureUi("portal-drawer")
             scenario.onActivity { it.systemBackForUiTest() }
             compose.openPage(scenario, R.id.nav_settings)
-            compose.scrollToText("选择运行模式").performClick()
+            compose.scrollToText(uiText(R.string.setup_modes_title)).performClick()
             compose.onNodeWithTag("setup-mode-SYSTEM").assertIsSelected()
             compose.onNodeWithTag("setup-mode-APP").assertIsNotSelected()
             captureUi("portal-modes")
@@ -100,37 +100,37 @@ class PortalFlowsUiTest {
     @Test fun multiSelectDoesNotStartScanningUntilConfirmed() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             compose.openPage(scenario, R.id.nav_route_gallery)
-            compose.onNodeWithText("地点与路线").assertIsSelected()
-            compose.onNodeWithText("场景").assertDoesNotExist()
-            compose.onNodeWithText("环境").performClick()
-            compose.onNodeWithText("采集当前环境").performClick()
-            val selectAll = compose.onAllNodes(hasText("全选") and hasAnyAncestor(isDialog()))
+            compose.onNodeWithText(uiText(R.string.library_tab)).assertIsSelected()
+            compose.onNodeWithText(uiText(R.string.ui_library_scenarios)).assertDoesNotExist()
+            compose.onNodeWithText(uiText(R.string.environment_tools_title)).performClick()
+            compose.onNodeWithText(uiText(R.string.env_current)).performClick()
+            val selectAll = compose.onAllNodes(hasText(uiText(R.string.env_all)) and hasAnyAncestor(isDialog()))
             if (selectAll.fetchSemanticsNodes().isNotEmpty()) selectAll[0].performClick()
-            compose.onNode(hasText("清空") and hasAnyAncestor(isDialog())).performClick()
-            compose.onNodeWithText("开始采集").assertIsNotEnabled()
-            compose.onNodeWithText("基站").performClick().assertIsOn()
+            compose.onNode(hasText(uiText(R.string.editor_clear)) and hasAnyAncestor(isDialog())).performClick()
+            compose.onNodeWithText(uiText(R.string.env_begin)).assertIsNotEnabled()
+            compose.onNodeWithText(uiText(R.string.env_cells)).performClick().assertIsOn()
             compose.onNodeWithText("Wi-Fi").performClick().assertIsOn()
             scenario.recreate()
-            compose.onNodeWithText("基站").assertIsOn()
+            compose.onNodeWithText(uiText(R.string.env_cells)).assertIsOn()
             compose.onNodeWithText("Wi-Fi").assertIsOn()
-            compose.onNodeWithText("开始采集").assertIsEnabled()
+            compose.onNodeWithText(uiText(R.string.env_begin)).assertIsEnabled()
             captureUi("portal-capture")
-            compose.onNodeWithText("取消").performClick()
-            compose.onNodeWithText("采集当前环境").assertIsEnabled()
+            compose.onNodeWithText(uiText(R.string.common_cancel)).performClick()
+            compose.onNodeWithText(uiText(R.string.env_current)).assertIsEnabled()
         }
     }
 
     @Test fun keyFieldsAreHiddenUntilCustomIsSelected() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             compose.openPage(scenario, R.id.nav_map_keys)
-            val builtIn = compose.onNode(hasText("内置 Key") and hasClickAction())
-            val custom = compose.onNode(hasText("自定义 Key") and hasClickAction())
+            val builtIn = compose.onNode(hasText(uiText(R.string.map_builtin)) and hasClickAction())
+            val custom = compose.onNode(hasText(uiText(R.string.map_custom)) and hasClickAction())
             builtIn.performClick().assertIsSelected()
-            compose.onNodeWithText("申请 Key").assertDoesNotExist()
+            compose.onNodeWithText(uiText(R.string.map_apply_key)).assertDoesNotExist()
             compose.onNode(hasSetTextAction()).assertDoesNotExist()
             captureUi("portal-key-source")
             custom.performClick().assertIsSelected()
-            compose.scrollToText("申请 Key").assertIsDisplayed()
+            compose.scrollToText(uiText(R.string.map_apply_key)).assertIsDisplayed()
             compose.onNode(hasSetTextAction()).assertExists()
             builtIn.performClick()
             compose.onNode(hasSetTextAction()).assertDoesNotExist()
@@ -146,14 +146,14 @@ class PortalFlowsUiTest {
                 RoutingConfig().withPolicies(setOf(RouteContent.LOCATION), policy))
             ActivityScenario.launch(MainActivity::class.java).use { scenario ->
                 compose.openPage(scenario, R.id.nav_settings_apps)
-                compose.scrollToText("白名单 · 1 个应用").performClick()
-                compose.onNodeWithText("环境 · Wi-Fi").performClick()
+                compose.scrollToText(uiText(R.string.policy_count, uiText(R.string.policy_allow), 1)).performClick()
+                compose.onNodeWithText(uiText(R.string.policy_wifi)).performClick()
                 captureUi("portal-routing")
-                compose.onNode(hasText("选择应用") and hasAnyAncestor(isDialog())).performClick()
+                compose.onNode(hasText(uiText(R.string.nav_choose_app)) and hasAnyAncestor(isDialog())).performClick()
                 compose.waitUntil(10_000) {
-                    compose.onAllNodes(hasText("保存选择（1）") and isEnabled()).fetchSemanticsNodes().isNotEmpty()
+                    compose.onAllNodes(hasText(uiText(R.string.app_list_save, 1)) and isEnabled()).fetchSemanticsNodes().isNotEmpty()
                 }
-                compose.onNodeWithText("保存选择（1）").performClick()
+                compose.onNodeWithText(uiText(R.string.app_list_save, 1)).performClick()
                 compose.waitUntil(5_000) { readRoutingSettings(context.routingJson).policies.size == 2 }
                 val saved = readRoutingSettings(context.routingJson)
                 assertEquals(policy, saved.policies[RouteContent.LOCATION])

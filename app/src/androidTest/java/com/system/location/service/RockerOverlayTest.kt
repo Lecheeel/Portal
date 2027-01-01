@@ -69,11 +69,11 @@ class RockerOverlayTest {
             assertFalse(com.system.location.service.android.window.OverlayUtils.hasOverlayPermissions(context))
             preferences.edit().putBoolean("enabled", true).commit()
             ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-                compose.onNodeWithContentDescription("打开悬浮窗").performClick()
+                compose.onNodeWithContentDescription(uiText(R.string.home_show_overlay)).performClick()
                 compose.waitUntil(5_000) { requested.get() != null }
                 assertEquals("package:${context.packageName}", requested.get().dataString)
                 scenario.onActivity { assertFalse(RockerOverlay.isVisible) }
-                compose.onNodeWithContentDescription("打开悬浮窗").assertIsDisplayed()
+                compose.onNodeWithContentDescription(uiText(R.string.home_show_overlay)).assertIsDisplayed()
             }
         } finally {
             instrumentation.removeMonitor(monitor)
@@ -118,7 +118,7 @@ class RockerOverlayTest {
         preferences.edit().remove("enabled").commit()
         try {
             ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-                compose.onNodeWithText("开始模拟").assertIsDisplayed()
+                compose.onNodeWithText(uiText(R.string.home_start)).assertIsDisplayed()
                 scenario.onActivity {
                     assertTrue(RockerOverlay.isEnabled)
                     assertTrue("Grant overlay permission on the test device", RockerOverlay.isVisible)
@@ -174,19 +174,19 @@ class RockerOverlayTest {
                 runBlocking { ScenarioRuntime.stop().await() }
                 compose.onNodeWithTag("rocker_expand").assertIsDisplayed()
                 compose.openPage(scenario, R.id.nav_home)
-                compose.onNodeWithContentDescription("关闭悬浮窗").performClick()
+                compose.onNodeWithContentDescription(uiText(R.string.home_hide_overlay)).performClick()
                 scenario.onActivity {
                     assertFalse(RockerOverlay.isEnabled)
                     assertFalse(RockerOverlay.isVisible)
                 }
                 scenario.recreate()
                 scenario.onActivity { assertFalse(RockerOverlay.isVisible) }
-                compose.onNodeWithContentDescription("打开悬浮窗").performClick()
+                compose.onNodeWithContentDescription(uiText(R.string.home_show_overlay)).performClick()
                 awaitOverlay("rocker_expand")
                 repeat(2) {
-                    compose.onNodeWithContentDescription("关闭悬浮窗").performClick()
+                    compose.onNodeWithContentDescription(uiText(R.string.home_hide_overlay)).performClick()
                     compose.onNodeWithTag("rocker_expand").assertDoesNotExist()
-                    compose.onNodeWithContentDescription("打开悬浮窗").performClick()
+                    compose.onNodeWithContentDescription(uiText(R.string.home_show_overlay)).performClick()
                     awaitOverlay("rocker_expand")
                 }
                 runBlocking {

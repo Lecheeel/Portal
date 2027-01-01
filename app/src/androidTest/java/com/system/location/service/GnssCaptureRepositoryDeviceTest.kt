@@ -33,7 +33,7 @@ class GnssCaptureRepositoryDeviceTest {
             val original = active.readBytes()
             val failure = runCatching { repository.save(rejected) }.exceptionOrNull()
             assertTrue(failure is IllegalStateException)
-            assertTrue(failure?.message.orEmpty().contains("缺少真实观测坐标"))
+            assertTrue(failure?.message.orEmpty().contains(uiText(R.string.capture_observer)))
             assertArrayEquals(original, active.readBytes())
             assertEquals(accepted, repository.load())
             assertEquals(rejected, GnssCaptureStore(directory.resolve("gnss/latest-rejected-capture.json")).load())
@@ -42,7 +42,7 @@ class GnssCaptureRepositoryDeviceTest {
             })
             val zeroFailure = runCatching { repository.save(zeroCn0) }.exceptionOrNull()
             assertTrue(zeroFailure is IllegalStateException)
-            assertTrue(zeroFailure?.message.orEmpty().contains("有效帧不足"))
+            assertTrue(zeroFailure?.message.orEmpty().contains(uiText(R.string.capture_frames, com.system.location.service.core.gnss.GnssCaptureValidator.MIN_FRAMES)))
             assertArrayEquals(original, active.readBytes())
             assertEquals(zeroCn0, GnssCaptureStore(directory.resolve("gnss/latest-rejected-capture.json")).load())
         } finally { directory.deleteRecursively() }

@@ -26,19 +26,19 @@ class SimulationNavigationTest {
     @Test fun environmentAndSatelliteTabsRestoreSelection() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             compose.openPage(scenario, R.id.nav_mock)
-            compose.onNodeWithText("环境").assertIsSelected()
-            compose.onNodeWithText("手动新建").assertIsDisplayed()
+            compose.onNodeWithText(uiText(R.string.environment_tools_title)).assertIsSelected()
+            compose.onNodeWithText(uiText(R.string.env_new)).assertIsDisplayed()
             scenario.onActivity { assertFalse(com.system.location.service.ui.navigation.portalDestinations.any { target -> target.id == R.id.nav_gnss_mock }) }
-            compose.onNodeWithText("卫星").performClick()
-            compose.onNodeWithText("卫星").assertIsSelected()
-            compose.onNodeWithText("星图信息").assertIsDisplayed()
+            compose.onNodeWithText(uiText(R.string.simulation_satellite_tab)).performClick()
+            compose.onNodeWithText(uiText(R.string.simulation_satellite_tab)).assertIsSelected()
+            compose.onNodeWithText(uiText(R.string.sat_chart)).assertIsDisplayed()
             scenario.recreate()
-            compose.onNodeWithText("卫星").assertIsSelected()
-            compose.onNodeWithText("星图信息").assertIsDisplayed()
-            compose.onNodeWithText("环境").performClick()
-            compose.onNodeWithText("环境").assertIsSelected()
-            compose.onNodeWithText("手动新建").assertIsDisplayed()
-            compose.onNodeWithText("位置名称").assertDoesNotExist()
+            compose.onNodeWithText(uiText(R.string.simulation_satellite_tab)).assertIsSelected()
+            compose.onNodeWithText(uiText(R.string.sat_chart)).assertIsDisplayed()
+            compose.onNodeWithText(uiText(R.string.environment_tools_title)).performClick()
+            compose.onNodeWithText(uiText(R.string.environment_tools_title)).assertIsSelected()
+            compose.onNodeWithText(uiText(R.string.env_new)).assertIsDisplayed()
+            compose.onNodeWithText(uiText(R.string.ui_point_name)).assertDoesNotExist()
         }
     }
 
@@ -50,7 +50,7 @@ class SimulationNavigationTest {
         try {
             ActivityScenario.launch(MainActivity::class.java).use { scenario ->
                 compose.openPage(scenario, R.id.nav_settings)
-                compose.scrollToText("选择运行模式").performClick()
+                compose.scrollToText(uiText(R.string.setup_modes_title)).performClick()
                 compose.onNodeWithTag("setup-mode-SYSTEM").performScrollTo().performClick()
                 assertEquals(baseline, ScenarioRuntime.state.value.backend)
                 scenario.recreate()

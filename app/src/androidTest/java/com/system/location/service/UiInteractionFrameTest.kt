@@ -55,7 +55,7 @@ class UiInteractionFrameTest {
         try {
             check(!draft.exists() || draft.delete())
             ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-                await { findText("开始模拟") != null }
+                await { findText(uiText(R.string.home_start)) != null }
                 SystemClock.sleep(500)
                 lateinit var activity: MainActivity
                 scenario.onActivity { activity = it }
@@ -79,14 +79,14 @@ class UiInteractionFrameTest {
                     tracing = true
                 }
                 scenario.onActivity { it.navigateFromDrawer(R.id.nav_settings) }
-                await { findText("地图与定位") != null }
+                await { findText(uiText(R.string.category_location)) != null }
                 SystemClock.sleep(350)
                 probe = UiFrameProbe(activity)
                 probe.use {
                     repeat(4) {
-                        clickText("地图与定位")
-                        clickText("定位精度")
-                        clickText("取消")
+                        clickText(uiText(R.string.category_location))
+                        clickText(uiText(R.string.accuracy))
+                        clickText(uiText(R.string.common_cancel))
                         scenario.onActivity { it.onSupportNavigateUp() }
                         SystemClock.sleep(350)
                     }
@@ -96,10 +96,10 @@ class UiInteractionFrameTest {
                 probe.use {
                     repeat(4) {
                         scenario.onActivity { it.navigateFromDrawer(R.id.nav_home) }
-                        await { findText("开始模拟") != null }
+                        await { findText(uiText(R.string.home_start)) != null }
                         SystemClock.sleep(350)
                         scenario.onActivity { it.navigateFromDrawer(R.id.nav_settings) }
-                        await { findText("地图与定位") != null }
+                        await { findText(uiText(R.string.category_location)) != null }
                         SystemClock.sleep(350)
                     }
                     save(probe, "map-settings-roundtrips")
@@ -108,7 +108,7 @@ class UiInteractionFrameTest {
                 SystemClock.sleep(700)
                 probe = UiFrameProbe(activity)
                 probe.use {
-                    repeat(4) { clickText("画线"); clickText("加点"); clickText("规划") }
+                    repeat(4) { clickText(uiText(R.string.editor_freehand)); clickText(uiText(R.string.editor_add)); clickText(uiText(R.string.editor_plan)) }
                     save(probe, "route-mode-transitions")
                 }
                 captureUi("route-editor-feedback")

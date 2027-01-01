@@ -48,17 +48,17 @@ class GnssLiveObservationUiTest {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             compose.openPage(scenario, R.id.nav_mock)
             compose.waitUntil(5_000) { !gpsState().contains("com.system.location.service") }
-            compose.onNodeWithText("卫星").performClick()
-            compose.onNodeWithText("星图信息").assertExists()
+            compose.onNodeWithText(uiText(R.string.simulation_satellite_tab)).performClick()
+            compose.onNodeWithText(uiText(R.string.sat_chart)).assertExists()
             compose.waitUntil(5_000) { gpsState().contains("com.system.location.service") }
             assertFalse(ScenarioRuntime.state.value.isActive)
             // Signal acquisition depends on the physical environment; record the actual sky.
             Thread.sleep(10_000)
             compose.waitForIdle()
             captureUi("satellite-live-observation")
-            compose.onNodeWithText("环境").performClick()
+            compose.onNodeWithText(uiText(R.string.environment_tools_title)).performClick()
             compose.waitUntil(5_000) { !gpsState().contains("com.system.location.service") }
-            compose.onNodeWithText("卫星").performClick()
+            compose.onNodeWithText(uiText(R.string.simulation_satellite_tab)).performClick()
             compose.waitUntil(5_000) { gpsState().contains("com.system.location.service") }
             scenario.moveToState(androidx.lifecycle.Lifecycle.State.CREATED)
             compose.waitUntil(5_000) { !gpsState().contains("com.system.location.service") }

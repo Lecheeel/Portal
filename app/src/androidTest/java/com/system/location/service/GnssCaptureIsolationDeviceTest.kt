@@ -63,7 +63,7 @@ class GnssCaptureIsolationDeviceTest {
                 withTimeout(5_000L) { GnssReceiverCollector(context).capture(30_000L) }
             }.exceptionOrNull()
             assertTrue("Expected authoritative pre-registration rejection: $failure",
-                failure is IllegalStateException && failure.message.orEmpty().contains("停止系统模拟"))
+                failure is IllegalStateException && failure.message.orEmpty().contains(uiText(R.string.collect_system_stop)))
         } finally { stopSystem() }
     }
 
@@ -85,7 +85,7 @@ class GnssCaptureIsolationDeviceTest {
             assertFalse(after.getBoolean("is_start"))
             val failure = withTimeout(5_000L) { capture.await() }.exceptionOrNull()
             assertTrue("A fully stopped session still contaminates the window: $failure",
-                failure is IllegalStateException && failure.message.orEmpty().contains("系统模拟状态发生变化"))
+                failure is IllegalStateException && failure.message.orEmpty().contains(uiText(R.string.collect_changed)))
         } finally {
             capture.cancelAndJoin()
             stopSystem()

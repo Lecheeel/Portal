@@ -5,6 +5,8 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class ReleaseTransportTest {
+    private fun feedWith(transport: ReleaseTransport) = ReleaseFeed(transport, ReleaseText { id, _ -> id.toString() })
+
     private val tag = "v1.9.0.r10.abcdef0"
     private val apk = "LocationService-$tag-arm64.apk"
     private fun release(metadata: Boolean = true, version: String = tag): String = buildJsonObject {
@@ -28,7 +30,7 @@ class ReleaseTransportTest {
 
     @Test fun stableOnlyUsesLatestAndAcceptsPreservedBetaReportAfterPromotion() {
         val requests = mutableListOf<String>()
-        val feed = ReleaseFeed(ReleaseTransport { url ->
+        val feed = feedWith(ReleaseTransport { url ->
             requests += url
             ReleaseTransport.Response(200, if (url.endsWith("latest")) release() else report())
         })
@@ -39,14 +41,14 @@ class ReleaseTransportTest {
     }
     @Test fun acceptsHistoricalVerificationWithoutChannelField() {
         val historical = JsonObject(Json.parseToJsonElement(report()).jsonObject.filterKeys { it != "channel" }).toString()
-        val feed = ReleaseFeed(ReleaseTransport { url ->
+        val feed = feedWith(ReleaseTransport { url ->
             ReleaseTransport.Response(200, if (url.endsWith("latest")) release() else historical)
         })
         assertEquals(200, feed.load(UpdateChannel.STABLE, "arm64").single().versionCode)
     }
     @Test fun betaBoundsPagesAndKeepsLatestOutsideScan() {
         val requests = mutableListOf<String>()
-        val feed = ReleaseFeed(ReleaseTransport { url ->
+        val feed = feedWith(ReleaseTransport { url ->
             requests += url
             ReleaseTransport.Response(200, when {
                 url.endsWith("latest") -> release(false)
@@ -57,14 +59,14 @@ class ReleaseTransportTest {
         assertEquals(1 + ReleaseFeed.MAX_PAGES, requests.size)
     }
     @Test fun metadataMissingIsExplicitLegacyButMissingDownloadIsFailure() {
-        val legacy = ReleaseFeed(ReleaseTransport { ReleaseTransport.Response(200, release(false)) })
+        val legacy = feedWith(ReleaseTransport { ReleaseTransport.Response(200, release(false)) })
         assertNull(legacy.load(UpdateChannel.STABLE, "arm64").single().versionCode)
-        val broken = ReleaseFeed(ReleaseTransport { url -> if (url.endsWith("latest")) ReleaseTransport.Response(200, release()) else ReleaseTransport.Response(404, "") })
+        val broken = feedWith(ReleaseTransport { url -> if (url.endsWith("latest")) ReleaseTransport.Response(200, release()) else ReleaseTransport.Response(404, "") })
         failed { broken.load(UpdateChannel.STABLE, "arm64") }
     }
     @Test fun malformedMetadataNeverFallsBack() {
         for (invalid in listOf("{}", report(JsonPrimitive("200")), report(JsonPrimitive(0)), report(JsonPrimitive(2147483648L)), report().replace("abcdef0", "abcdef1"), report().replace(ReleaseFeed.CERTIFICATE, "0".repeat(64)), report().replace("arm64-v8a", "x86_64"))) {
-            val feed = ReleaseFeed(ReleaseTransport { url -> ReleaseTransport.Response(200, if (url.endsWith("latest")) release() else invalid) })
+            val feed = feedWith(ReleaseTransport { url -> ReleaseTransport.Response(200, if (url.endsWith("latest")) release() else invalid) })
             failed { feed.load(UpdateChannel.STABLE, "arm64") }
         }
     }
@@ -87,7 +89,7 @@ class ReleaseTransportTest {
         assertTrue(GitHubReleaseUrls.trusted("https://release-assets.githubusercontent.com/file?token=x", true))
     }
     @Test fun paginationFailureIsNotUpToDate() {
-        val feed = ReleaseFeed(ReleaseTransport { url -> if (url.endsWith("latest")) ReleaseTransport.Response(200, release(false)) else ReleaseTransport.Response(403, "") })
+        val feed = feedWith(ReleaseTransport { url -> if (url.endsWith("latest")) ReleaseTransport.Response(200, release(false)) else ReleaseTransport.Response(403, "") })
         failed { feed.load(UpdateChannel.BETA, "arm64") }
     }
     @Test fun strictSemanticsAndHugeNumericPrereleases() {

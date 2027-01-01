@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="updates_versions">最新バージョン：%1$s\n現在のバージョン：%2$s\n\n%3$s</string>
+    <string name="updates_notes">リリースページで変更内容をご確認ください。</string>
+    <string name="updates_later">後で</string>
+    <string name="updates_download">更新をダウンロード</string>
+    <string name="updates_abi">この端末の ABI はサポートされていません</string>
+    <string name="updates_none">選択したチャンネルに利用可能な APK がありません</string>
+    <string name="updates_version">リリースバージョンが無効です</string>
+    <string name="updates_network">ネットワーク要求に失敗しました</string>
+    <string name="updates_url">信頼できない GitHub URL です</string>
+    <string name="updates_redirect">GitHub の転送先を信頼できません</string>
+    <string name="updates_missing">GitHub の転送先 URL がありません</string>
+    <string name="updates_size">GitHub の応答が大きすぎます</string>
+    <string name="updates_timeout">GitHub への要求がタイムアウトしました</string>
+    <string name="updates_hops">GitHub の転送回数が多すぎます</string>
+    <string name="updates_stable">安定版チャンネルが安定版以外を返しました</string>
+    <string name="updates_http">GitHub が HTTP %1$d を返しました</string>
+    <string name="updates_beta_http">GitHub が HTTP %1$d を返しました（ベータ版の %2$d ページ目）</string>
+    <string name="updates_page">GitHub のページが大きすぎます</string>
+    <string name="updates_duplicate">verification.json が重複しています</string>
+    <string name="updates_metadata">verification.json のダウンロードに失敗しました：%1$d</string>
+    <string name="updates_bad_page">リリースページが無効です</string>
+    <string name="updates_bad_asset">リリースファイルの URL が無効です</string>
+    <string name="updates_assets">リリースファイルが重複しています</string>
+    <string name="updates_mismatch">verification.json のバージョンが一致しません</string>
+    <string name="updates_channel">verification.json のチャンネルが無効です</string>
+    <string name="updates_certificate">verification.json の署名証明書が一致しません</string>
+    <string name="updates_code">verification.json の versionCode が無効です</string>
+    <string name="updates_range">verification.json の versionCode が範囲外です</string>
+    <string name="updates_files">verification.json のファイルが重複しています</string>
+    <string name="updates_hash">verification.json の SHA-256 が無効です</string>
+    <string name="updates_bytes">verification.json のファイルサイズが無効です</string>
+    <string name="updates_arch">verification.json の ABI が一致しません</string>
+    <string name="updates_string">%1$s は文字列である必要があります</string>
+    <string name="updates_boolean">%1$s は真偽値である必要があります</string>
+</resources>

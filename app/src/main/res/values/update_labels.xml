@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="updates_versions">Latest version: %1$s\nCurrent version: %2$s\n\n%3$s</string>
+    <string name="updates_notes">See the release page for details.</string>
+    <string name="updates_later">Later</string>
+    <string name="updates_download">Download update</string>
+    <string name="updates_abi">Unsupported device ABI</string>
+    <string name="updates_none">No APK available on this channel</string>
+    <string name="updates_version">Invalid release version</string>
+    <string name="updates_network">Network request failed</string>
+    <string name="updates_url">Untrusted GitHub URL</string>
+    <string name="updates_redirect">Untrusted GitHub redirect</string>
+    <string name="updates_missing">Missing GitHub redirect URL</string>
+    <string name="updates_size">GitHub response too large</string>
+    <string name="updates_timeout">GitHub request timed out</string>
+    <string name="updates_hops">Too many GitHub redirects</string>
+    <string name="updates_stable">The stable channel returned an unstable release</string>
+    <string name="updates_http">GitHub returned HTTP %1$d</string>
+    <string name="updates_beta_http">GitHub returned HTTP %1$d (Beta page %2$d)</string>
+    <string name="updates_page">GitHub page too large</string>
+    <string name="updates_duplicate">Duplicate verification.json</string>
+    <string name="updates_metadata">Could not download verification.json: %1$d</string>
+    <string name="updates_bad_page">Invalid release page</string>
+    <string name="updates_bad_asset">Invalid release asset URL</string>
+    <string name="updates_assets">Duplicate release assets</string>
+    <string name="updates_mismatch">Version mismatch in verification.json</string>
+    <string name="updates_channel">Invalid channel in verification.json</string>
+    <string name="updates_certificate">Signing certificate mismatch in verification.json</string>
+    <string name="updates_code">Invalid versionCode in verification.json</string>
+    <string name="updates_range">versionCode out of range in verification.json</string>
+    <string name="updates_files">Duplicate assets in verification.json</string>
+    <string name="updates_hash">Invalid SHA-256 in verification.json</string>
+    <string name="updates_bytes">Invalid file size in verification.json</string>
+    <string name="updates_arch">ABI mismatch in verification.json</string>
+    <string name="updates_string">%1$s must be a string</string>
+    <string name="updates_boolean">%1$s must be a boolean</string>
+</resources>

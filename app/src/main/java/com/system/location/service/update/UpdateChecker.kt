@@ -1,5 +1,6 @@
 package com.system.location.service.update
 
+import com.system.location.service.R
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -37,14 +38,16 @@ object UpdateChecker {
     }
 
     internal suspend fun check(channel: UpdateChannel = currentChannel()): Result = withContext(Dispatchers.IO) {
+        val context = androidx.core.content.ContextCompat.getContextForLanguage(applicationContext())
+        val labels = ReleaseText { id, args -> context.getString(id, *args) }
         try {
             val abi = when (Build.SUPPORTED_ABIS.firstOrNull()) {
                 "arm64-v8a" -> "arm64"
                 "x86_64" -> "x86_64"
-                else -> return@withContext Result.Error("当前设备 ABI 不受支持")
+                else -> return@withContext Result.Error(context.getString(R.string.updates_abi))
             }
-            val releases = ReleaseFeed(HttpsReleaseTransport()).load(channel, abi)
-            if (releases.isEmpty()) return@withContext Result.Error("所选通道中没有可用的 APK")
+            val releases = ReleaseFeed(HttpsReleaseTransport(labels), labels).load(channel, abi)
+            if (releases.isEmpty()) return@withContext Result.Error(context.getString(R.string.updates_none))
             val candidates = releases.filter {
                 ReleaseChannelPolicy.isInstallable(channel, it.policy(), BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE)
             }
@@ -54,7 +57,7 @@ object UpdateChecker {
                     candidates.first { it.tag == policy.tag }
                 }
             if (selected == null) return@withContext Result.UpToDate
-            val parsed = ReleaseVersion.parse(selected.tag) ?: return@withContext Result.Error("Release 版本无效")
+            val parsed = ReleaseVersion.parse(selected.tag) ?: return@withContext Result.Error(context.getString(R.string.updates_version))
             Result.UpdateAvailable(UpdateInfo(
                 tagName = selected.tag,
                 versionName = selected.tag.removePrefix("v"),
@@ -72,7 +75,7 @@ object UpdateChecker {
             throw e
         } catch (e: Exception) {
             Log.e(TAG, "check failed", e)
-            Result.Error(e.message ?: "网络请求失败")
+            Result.Error(e.message ?: context.getString(R.string.updates_network))
         }
     }
 

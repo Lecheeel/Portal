@@ -1,5 +1,6 @@
 package com.system.location.service.update
 
+import com.system.location.service.R
 import android.app.Dialog
 import android.os.Bundle
 import androidx.core.os.bundleOf
@@ -15,16 +16,16 @@ class UpdateDialogFragment : DialogFragment() {
         val args = requireArguments()
         val title = if (args.getBoolean("beta")) getString(com.system.location.service.R.string.update_release_beta)
             else getString(com.system.location.service.R.string.update_channel_stable)
-        val message = "最新版本：${args.getString("version")}\n" +
-            "当前版本：${UpdateChecker.parseLocalVersion().versionName}\n\n" +
-            args.getString("body").orEmpty().take(600).ifBlank { "查看 Release 页获取更新说明" }
+        val message = getString(R.string.updates_versions, args.getString("version"),
+            UpdateChecker.parseLocalVersion().versionName,
+            args.getString("body").orEmpty().take(600).ifBlank { getString(R.string.updates_notes) })
         return PortalDialog(requireContext()).content {
             PortalDialogContent(title, message, buttons = {
-                TextButton(onClick = { dismiss() }) { Text("下次再说") }
+                TextButton(onClick = { dismiss() }) { Text(getString(R.string.updates_later)) }
                 TextButton(onClick = {
                     UpdateChecker.openDownload(requireContext(), args.getString("url")!!)
                     dismiss()
-                }) { Text("下载更新") }
+                }) { Text(getString(R.string.updates_download)) }
             })
         }
     }

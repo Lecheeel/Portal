@@ -367,7 +367,7 @@ class SettingsComposeFragment : Fragment() {
                     refresh()
                     showToast(getString(R.string.dialog_channel_changed))
                     (activity as? MainActivity)?.onUpdateChannelChanged()
-                }.onFailure { showToast(it.message ?: getString(R.string.dialog_channel_failed)) }
+                }.onFailure { showToast(getString(R.string.dialog_channel_failed)) }
         }
     }
 

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="updates_versions">最新版本：%1$s\n目前版本：%2$s\n\n%3$s</string>
+    <string name="updates_notes">檢視 Release 頁獲取更新說明</string>
+    <string name="updates_later">下次再說</string>
+    <string name="updates_download">下載更新</string>
+    <string name="updates_abi">不支援此裝置的 ABI</string>
+    <string name="updates_none">所選通道中沒有可用的 APK</string>
+    <string name="updates_version">Release 版本無效</string>
+    <string name="updates_network">網路請求失敗</string>
+    <string name="updates_url">不可信的 GitHub 地址</string>
+    <string name="updates_redirect">不可信的 GitHub 重定向</string>
+    <string name="updates_missing">GitHub 重定向缺少地址</string>
+    <string name="updates_size">GitHub 響應過大</string>
+    <string name="updates_timeout">GitHub 響應超時</string>
+    <string name="updates_hops">GitHub 重定向次數過多</string>
+    <string name="updates_stable">穩定版介面返回了非穩定版本</string>
+    <string name="updates_http">GitHub 返回 %1$d</string>
+    <string name="updates_beta_http">GitHub 返回 %1$d（Beta 第 %2$d 頁）</string>
+    <string name="updates_page">GitHub 分頁響應過大</string>
+    <string name="updates_duplicate">重複的 verification.json</string>
+    <string name="updates_metadata">verification.json 下載失敗：%1$d</string>
+    <string name="updates_bad_page">無效的 Release 頁面</string>
+    <string name="updates_bad_asset">無效的 Release 資源地址</string>
+    <string name="updates_assets">重複的 Release 資源</string>
+    <string name="updates_mismatch">verification.json 版本不匹配</string>
+    <string name="updates_channel">verification.json 通道無效</string>
+    <string name="updates_certificate">verification.json 簽名證書不匹配</string>
+    <string name="updates_code">verification.json versionCode 無效</string>
+    <string name="updates_range">verification.json versionCode 越界</string>
+    <string name="updates_files">verification.json 包含重複資源</string>
+    <string name="updates_hash">verification.json SHA-256 無效</string>
+    <string name="updates_bytes">verification.json 檔案大小無效</string>
+    <string name="updates_arch">verification.json ABI 不匹配</string>
+    <string name="updates_string">%1$s 必須為字串</string>
+    <string name="updates_boolean">%1$s 必須為布林值</string>
+</resources>

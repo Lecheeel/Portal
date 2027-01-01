@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="updates_versions">最新版本：%1$s\n当前版本：%2$s\n\n%3$s</string>
+    <string name="updates_notes">查看 Release 页获取更新说明</string>
+    <string name="updates_later">下次再说</string>
+    <string name="updates_download">下载更新</string>
+    <string name="updates_abi">当前设备 ABI 不受支持</string>
+    <string name="updates_none">所选通道中没有可用的 APK</string>
+    <string name="updates_version">Release 版本无效</string>
+    <string name="updates_network">网络请求失败</string>
+    <string name="updates_url">不可信的 GitHub 地址</string>
+    <string name="updates_redirect">不可信的 GitHub 重定向</string>
+    <string name="updates_missing">GitHub 重定向缺少地址</string>
+    <string name="updates_size">GitHub 响应过大</string>
+    <string name="updates_timeout">GitHub 响应超时</string>
+    <string name="updates_hops">GitHub 重定向次数过多</string>
+    <string name="updates_stable">稳定版接口返回了非稳定版本</string>
+    <string name="updates_http">GitHub 返回 %1$d</string>
+    <string name="updates_beta_http">GitHub 返回 %1$d（Beta 第 %2$d 页）</string>
+    <string name="updates_page">GitHub 分页响应过大</string>
+    <string name="updates_duplicate">重复的 verification.json</string>
+    <string name="updates_metadata">verification.json 下载失败：%1$d</string>
+    <string name="updates_bad_page">无效的 Release 页面</string>
+    <string name="updates_bad_asset">无效的 Release 资源地址</string>
+    <string name="updates_assets">重复的 Release 资源</string>
+    <string name="updates_mismatch">verification.json 版本不匹配</string>
+    <string name="updates_channel">verification.json 通道无效</string>
+    <string name="updates_certificate">verification.json 签名证书不匹配</string>
+    <string name="updates_code">verification.json versionCode 无效</string>
+    <string name="updates_range">verification.json versionCode 越界</string>
+    <string name="updates_files">verification.json 包含重复资源</string>
+    <string name="updates_hash">verification.json SHA-256 无效</string>
+    <string name="updates_bytes">verification.json 文件大小无效</string>
+    <string name="updates_arch">verification.json ABI 不匹配</string>
+    <string name="updates_string">%1$s 必须为字符串</string>
+    <string name="updates_boolean">%1$s 必须为布尔值</string>
+</resources>

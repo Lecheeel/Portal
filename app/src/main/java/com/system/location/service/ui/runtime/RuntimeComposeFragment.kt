@@ -17,6 +17,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -68,6 +69,10 @@ open class RuntimeComposeFragment : Fragment() {
 private fun RuntimeScreen(sky: @Composable (Boolean, Boolean) -> Unit) {
     val state by remember { ScenarioRuntime.state.displayStates() }
         .collectAsStateWithLifecycle(initialValue = remember { ScenarioRuntime.state.value })
+    // Sample updates belong to the motion item, not the list structure or device cards.
+    val backend by remember { derivedStateOf { state.backend } }
+    val suggestion by remember { derivedStateOf { state.error?.suggestion } }
+    val active by remember { derivedStateOf { state.isActive } }
     val context = LocalContext.current
     val strings = LocalResources.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -101,9 +106,9 @@ private fun RuntimeScreen(sky: @Composable (Boolean, Boolean) -> Unit) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 } else {
-                    RuntimeDeviceIndicators(state.backend, env)
+                    RuntimeDeviceIndicators(backend, env)
                 }
-                state.error?.suggestion?.takeIf { it.isNotBlank() }?.let {
+                suggestion?.takeIf { it.isNotBlank() }?.let {
                     Text(it, style = MaterialTheme.typography.bodySmall)
                 }
                 if (backgroundRestricted) {
@@ -125,11 +130,11 @@ private fun RuntimeScreen(sky: @Composable (Boolean, Boolean) -> Unit) {
                     onStop = { ScenarioRuntime.stop() },
                 )
             }
-            val system = state.backend != BackendType.MOCK_PROVIDER
+            val system = backend != BackendType.MOCK_PROVIDER
             if (system) {
                 item(key = "overview") { RadioDashboard() }
             }
-            item(key = "sky") { sky(state.isActive, system) }
+            item(key = "sky") { sky(active, system) }
             if (system) item(key = "stations") { StationDashboard() }
 
         }

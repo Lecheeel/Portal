@@ -1,5 +1,6 @@
 package com.system.location.service.maps
 
+import com.system.location.service.R
 import android.content.Context
 import com.amap.api.services.help.Inputtips
 import com.amap.api.services.help.InputtipsQuery
@@ -21,6 +22,8 @@ data class PlaceAddress(val title: String, val address: String)
 
 /** Provider captured with the map view: never fall back to a competing service. */
 class MapServices(private val context: Context, val provider: MapProvider = context.mapProvider) {
+    private val localized get() = androidx.core.content.ContextCompat.getContextForLanguage(context)
+
     suspend fun suggestions(query: String, city: String = ""): List<PlaceSuggestion> {
         if (provider == MapProvider.TENCENT) {
             val data = get("place/v1/suggestion/", mapOf("keyword" to query, "region" to city.ifBlank { "全国" }, "region_fix" to "0")).getJSONArray("data")
@@ -35,7 +38,7 @@ class MapServices(private val context: Context, val provider: MapProvider = cont
                 Inputtips(context, InputtipsQuery(query, city)).apply {
                     setInputtipsListener { tips, code ->
                         if (!continuation.isActive) return@setInputtipsListener
-                        if (code != 1000) continuation.resumeWithException(IllegalStateException("高德搜索失败（$code）"))
+                        if (code != 1000) continuation.resumeWithException(IllegalStateException(localized.getString(R.string.map_amap_search, code)))
                         else continuation.resume(tips.orEmpty().mapNotNull { tip -> tip.point?.let {
                             PlaceSuggestion(tip.name.orEmpty(), tip.address.orEmpty(), Gcj02(it.latitude, it.longitude))
                         } })
@@ -59,7 +62,7 @@ class MapServices(private val context: Context, val provider: MapProvider = cont
                         override fun onRegeocodeSearched(result: RegeocodeResult?, code: Int) {
                             if (!continuation.isActive) return
                             val address = result?.regeocodeAddress
-                            if (code != 1000 || address == null) continuation.resumeWithException(IllegalStateException("高德地址查询失败（$code）"))
+                            if (code != 1000 || address == null) continuation.resumeWithException(IllegalStateException(localized.getString(R.string.map_amap_address, code)))
                             else continuation.resume(PlaceAddress(address.pois?.firstOrNull()?.title ?: address.district.orEmpty(), address.formatAddress.orEmpty()))
                         }
                     })
@@ -73,15 +76,15 @@ class MapServices(private val context: Context, val provider: MapProvider = cont
         val result = get("direction/v1/walking/", mapOf("from" to "${request.start.latitude},${request.start.longitude}",
             "to" to "${request.end.latitude},${request.end.longitude}"))
         val routes = result.getJSONObject("result").getJSONArray("routes")
-        check(routes.length() > 0) { "腾讯未返回可用步行路线" }
+        check(routes.length() > 0) { localized.getString(R.string.map_tencent_no_walk) }
         val raw = routes.getJSONObject(0).getJSONArray("polyline")
         val values = (0 until raw.length()).map { raw.getDouble(it) }.toMutableList()
-        return listOf(TencentPolyline.decode(values))
+        return listOf(TencentPolyline.decode(values) { localized.getString(R.string.map_tencent_geometry) })
     }
     private suspend fun get(path: String, params: Map<String, String>): JSONObject = withContext(Dispatchers.IO) {
-        check(provider == MapProvider.TENCENT && com.system.location.service.privacy.TencentPrivacy.ready(context)) { "腾讯地图尚未授权" }
+        check(provider == MapProvider.TENCENT && com.system.location.service.privacy.TencentPrivacy.ready(context)) { localized.getString(R.string.map_tencent_missing) }
         val key = TencentKeySettings.effectiveKey(context)
-        check(key.isNotBlank()) { "腾讯地图 Key 未配置" }
+        check(key.isNotBlank()) { localized.getString(R.string.map_tencent_no_key) }
         val query = (params + ("key" to key)).entries.joinToString("&") {
             URLEncoder.encode(it.key, "UTF-8") + "=" + URLEncoder.encode(it.value, "UTF-8")
         }
@@ -89,12 +92,12 @@ class MapServices(private val context: Context, val provider: MapProvider = cont
         connection.connectTimeout = 10_000; connection.readTimeout = 15_000
         try {
             ensureActive()
-            check(connection.responseCode == 200) { "腾讯地图网络请求失败（HTTP ${connection.responseCode}）" }
+            check(connection.responseCode == 200) { localized.getString(R.string.map_tencent_http, connection.responseCode) }
             val body = connection.inputStream.bufferedReader().use { it.readText() }
             ensureActive()
             val result = JSONObject(body)
             val status = result.optInt("status", -1)
-            check(status == 0) { "腾讯地图请求失败（$status）：${result.optString("message")}" }
+            check(status == 0) { localized.getString(R.string.map_tencent_status, status, result.optString("message")) }
             result
         } finally { connection.disconnect() }
     }
@@ -102,8 +105,8 @@ class MapServices(private val context: Context, val provider: MapProvider = cont
 
 /** Tencent walking responses delta-encode each coordinate from the preceding same-axis value. */
 object TencentPolyline {
-    fun decode(encoded: List<Double>): List<Gcj02> {
-        require(encoded.size >= 4 && encoded.size % 2 == 0) { "腾讯步行路线坐标无效" }
+    fun decode(encoded: List<Double>, invalid: () -> String = { "Invalid Tencent polyline" }): List<Gcj02> {
+        require(encoded.size >= 4 && encoded.size % 2 == 0) { invalid() }
         val values = encoded.toMutableList()
         for (i in 2 until values.size) values[i] = values[i - 2] + values[i] / 1_000_000.0
         return values.chunked(2).map { Gcj02(it[0], it[1]) }

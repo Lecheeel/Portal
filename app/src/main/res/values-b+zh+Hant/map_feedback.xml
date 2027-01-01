@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_walk_failed">高德步行規劃失敗（%1$d），請檢查網路、地圖 Key 與授權</string>
+    <string name="map_walk_empty">高德未返回可用路線</string>
+    <string name="map_tencent_consent">請先同意騰訊地圖隱私政策</string>
+    <string name="map_simulated">模擬位置</string>
+    <string name="map_current_location_marker">目前位置</string>
+    <string name="map_original">原始位置</string>
+    <string name="map_amap_search">高德搜尋失敗（%1$d）</string>
+    <string name="map_amap_address">高德地址查詢失敗（%1$d）</string>
+    <string name="map_tencent_no_walk">騰訊未返回可用步行路線</string>
+    <string name="map_tencent_missing">騰訊地圖尚未授權</string>
+    <string name="map_tencent_no_key">尚未設定騰訊地圖 Key</string>
+    <string name="map_tencent_http">騰訊地圖網路請求失敗（HTTP %1$d）</string>
+    <string name="map_tencent_status">騰訊地圖請求失敗（%1$d）：%2$s</string>
+    <string name="map_tencent_geometry">騰訊步行路線座標無效</string>
+    <string name="map_point_scene">單點場景</string>
+    <string name="map_scene_failed">場景啟動失敗</string>
+    <string name="map_direction_locked">方向鎖定</string>
+</resources>

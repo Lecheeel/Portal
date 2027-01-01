@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_walk_failed">高德步行规划失败（%1$d），请检查网络、地图 Key 与授权</string>
+    <string name="map_walk_empty">高德未返回可用路线</string>
+    <string name="map_tencent_consent">请先同意腾讯地图隐私政策</string>
+    <string name="map_simulated">模拟位置</string>
+    <string name="map_current_location_marker">当前位置</string>
+    <string name="map_original">原始位置</string>
+    <string name="map_amap_search">高德搜索失败（%1$d）</string>
+    <string name="map_amap_address">高德地址查询失败（%1$d）</string>
+    <string name="map_tencent_no_walk">腾讯未返回可用步行路线</string>
+    <string name="map_tencent_missing">腾讯地图尚未授权</string>
+    <string name="map_tencent_no_key">腾讯地图 Key 未配置</string>
+    <string name="map_tencent_http">腾讯地图网络请求失败（HTTP %1$d）</string>
+    <string name="map_tencent_status">腾讯地图请求失败（%1$d）：%2$s</string>
+    <string name="map_tencent_geometry">腾讯步行路线坐标无效</string>
+    <string name="map_point_scene">单点场景</string>
+    <string name="map_scene_failed">场景启动失败</string>
+    <string name="map_direction_locked">方向锁定</string>
+</resources>

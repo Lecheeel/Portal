@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_walk_failed">AMap walking directions failed (%1$d). Check your network, map key and permissions.</string>
+    <string name="map_walk_empty">AMap returned no usable route</string>
+    <string name="map_tencent_consent">Accept the Tencent Maps privacy policy first</string>
+    <string name="map_simulated">Simulated location</string>
+    <string name="map_current_location_marker">Current location</string>
+    <string name="map_original">Original location</string>
+    <string name="map_amap_search">AMap search failed (%1$d)</string>
+    <string name="map_amap_address">AMap address lookup failed (%1$d)</string>
+    <string name="map_tencent_no_walk">Tencent Maps returned no usable walking route</string>
+    <string name="map_tencent_missing">Tencent Maps is not authorized</string>
+    <string name="map_tencent_no_key">Tencent Maps key not set</string>
+    <string name="map_tencent_http">Tencent Maps request failed (HTTP %1$d)</string>
+    <string name="map_tencent_status">Tencent Maps request failed (%1$d): %2$s</string>
+    <string name="map_tencent_geometry">Invalid walking route coordinates from Tencent Maps</string>
+    <string name="map_point_scene">Single-point scenario</string>
+    <string name="map_scene_failed">Could not start scenario</string>
+    <string name="map_direction_locked">Direction locked</string>
+</resources>

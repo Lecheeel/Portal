@@ -1,5 +1,6 @@
 package com.system.location.service.ui.viewmodel
 
+import com.system.location.service.R
 import android.location.LocationManager
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -19,6 +20,7 @@ import com.system.location.service.core.repository.SavedLocation
 
 /** UI selections and event dispatch only. The service owns the running frozen scene. */
 class MockServiceViewModel : ViewModel() {
+    private val localized get() = androidx.core.content.ContextCompat.getContextForLanguage(LocationServiceApp.appContext)
     var locationManager: LocationManager? = null
     var selectedLocation: HistoricalLocation? = null
     var selectedRoute: HistoricalRoute? = null
@@ -26,8 +28,8 @@ class MockServiceViewModel : ViewModel() {
     private fun profile() = with(LocationServiceApp.appContext) {
         movementProfile()
     }
-    suspend fun startPoint(point: Pair<Double, Double>, name: String = "单点场景"): Boolean {
-        return ScenarioRuntime.start(Scenario(UUID.randomUUID().toString(), name.ifBlank { "单点场景" },
+    suspend fun startPoint(point: Pair<Double, Double>, name: String = ""): Boolean {
+        return ScenarioRuntime.start(Scenario(UUID.randomUUID().toString(), name.ifBlank { localized.getString(R.string.map_point_scene) },
             point = Wgs84(point.first, point.second), profile = profile())).await()
     }
     suspend fun startRoute(route: HistoricalRoute): Boolean {
@@ -40,7 +42,7 @@ class MockServiceViewModel : ViewModel() {
     fun resumeScenario() { ScenarioRuntime.resume() }
     fun isServiceStart() = runtimeState.value.isActive
     fun isPaused() = runtimeState.value.phase == RuntimePhase.PAUSED
-    fun failureMessage() = runtimeState.value.error?.let { "${it.stage}: ${it.reason}\n${it.suggestion}" } ?: "场景启动失败"
+    fun failureMessage() = runtimeState.value.error?.let { "${it.stage}: ${it.reason}\n${it.suggestion}" } ?: localized.getString(R.string.map_scene_failed)
     fun saveLocation(name: String, address: String, latitude: Double, longitude: Double) = viewModelScope.async(Dispatchers.IO) {
         runCatching {
             LibraryRepositories.ensureMigrated()

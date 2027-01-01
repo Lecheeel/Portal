@@ -251,7 +251,7 @@ class RockerView(context: Context, attributeSet: AttributeSet? = null): View(con
                             isLocked.set(true)
                             listener?.onLockChanged(true)
                             performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-                            Toast.makeText(context, "方向锁定", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, context.getString(R.string.map_direction_locked), Toast.LENGTH_SHORT).show()
                             lockRunnable = null
                             invalidate()
                         }

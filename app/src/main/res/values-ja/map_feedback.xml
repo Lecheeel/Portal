@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_walk_failed">高徳地図の徒歩ルート検索に失敗しました（%1$d）。ネットワーク、地図キー、権限を確認してください。</string>
+    <string name="map_walk_empty">高徳地図から有効なルートが返されませんでした</string>
+    <string name="map_tencent_consent">先に騰訊地図のプライバシーポリシーに同意してください</string>
+    <string name="map_simulated">模擬位置</string>
+    <string name="map_current_location_marker">現在地</string>
+    <string name="map_original">元の位置</string>
+    <string name="map_amap_search">高徳地図の検索に失敗しました（%1$d）</string>
+    <string name="map_amap_address">高徳地図の住所検索に失敗しました（%1$d）</string>
+    <string name="map_tencent_no_walk">騰訊地図から有効な徒歩ルートが返されませんでした</string>
+    <string name="map_tencent_missing">騰訊地図が許可されていません</string>
+    <string name="map_tencent_no_key">騰訊地図のキーが未設定です</string>
+    <string name="map_tencent_http">騰訊地図への要求に失敗しました（HTTP %1$d）</string>
+    <string name="map_tencent_status">騰訊地図への要求に失敗しました（%1$d）：%2$s</string>
+    <string name="map_tencent_geometry">騰訊地図の徒歩ルート座標が無効です</string>
+    <string name="map_point_scene">単一地点のシナリオ</string>
+    <string name="map_scene_failed">シナリオを開始できません</string>
+    <string name="map_direction_locked">方向を固定しました</string>
+</resources>

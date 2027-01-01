@@ -1,5 +1,6 @@
 package com.system.location.service.maps
 
+import com.system.location.service.R
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Point
@@ -52,7 +53,7 @@ class PortalMapView @JvmOverloads constructor(context: Context, attrs: Attribute
                 }
             }
         } else {
-            check(TencentPrivacy.ready(context)) { "请先同意腾讯地图隐私政策" }
+            check(TencentPrivacy.ready(context)) { context.getString(R.string.map_tencent_consent) }
             val options = TencentMapOptions().also { options ->
                 // TextureView participates in Compose/Fragment alpha and translation. A separate
                 // SurfaceView turns black while its page is being faded or resized.
@@ -205,7 +206,7 @@ class PortalMapView @JvmOverloads constructor(context: Context, attrs: Attribute
         currentSimulated = simulated
         val existing = current
         if (existing != null) existing.position(point) else {
-            val title = if (simulated) "模拟位置" else "当前位置"
+            val title = if (simulated) context.getString(R.string.map_simulated) else context.getString(R.string.map_current_location_marker)
             current = marker(point, title, MapLocationBadge(context, false, title), anchorY = 44f / 64f)
         }
     }
@@ -214,7 +215,7 @@ class PortalMapView @JvmOverloads constructor(context: Context, attrs: Attribute
         if (point == null) { original?.remove(); original = null; return }
         val existing = original
         if (existing != null) existing.position(point) else {
-            original = marker(point, "原始位置", MapLocationBadge(context, true, "原始位置"), anchorY = 44f / 64f)
+            original = marker(point, context.getString(R.string.map_original), MapLocationBadge(context, true, context.getString(R.string.map_original)), anchorY = 44f / 64f)
         }
     }
     fun clear() { current = null; original = null; amap?.map?.clear(); tencent?.map?.clear() }

@@ -1,5 +1,6 @@
 package com.system.location.service.amap
 
+import com.system.location.service.R
 import android.content.Context
 import com.amap.api.services.core.LatLonPoint
 import com.amap.api.services.route.*
@@ -11,6 +12,8 @@ import kotlin.coroutines.resumeWithException
 
 /** A new SDK request object per plan prevents listener replacement from mixing responses. */
 class AMapRoutePlanner(private val context: Context) {
+    private val localized get() = androidx.core.content.ContextCompat.getContextForLanguage(context)
+
     suspend fun plan(request: PlanRequest): List<List<Gcj02>> = suspendCancellableCoroutine { continuation ->
         try {
             val search = RouteSearch(context)
@@ -18,9 +21,9 @@ class AMapRoutePlanner(private val context: Context) {
                 override fun onWalkRouteSearched(result: WalkRouteResult?, code: Int) {
                     if (!continuation.isActive) return
                     runCatching {
-                        check(code == 1000) { "高德步行规划失败（$code），请检查网络、地图 Key 与授权" }
+                        check(code == 1000) { localized.getString(R.string.map_walk_failed, code) }
                         // paths are alternatives; steps within the selected path are sequential.
-                        val path = result?.paths?.firstOrNull() ?: error("高德未返回可用路线")
+                        val path = result?.paths?.firstOrNull() ?: error(localized.getString(R.string.map_walk_empty))
                         path.steps.orEmpty().map { step -> step.polyline.orEmpty().map { Gcj02(it.latitude, it.longitude) } }
                     }.onSuccess { continuation.resume(it) }.onFailure { continuation.resumeWithException(it) }
                 }

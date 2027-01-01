@@ -1,5 +1,6 @@
 package com.system.location.service.ui.settings
 
+import com.system.location.service.R
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -121,7 +122,7 @@ class MapKeyComposeFragment : Fragment() {
                 MapProvider.TENCENT -> TencentKeySettings.clearCustomKey(context)
             }
             if (isAdded) {
-                Toast.makeText(requireContext(), "自定义 Key 已清除", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), getString(R.string.map_key_cleared), Toast.LENGTH_SHORT).show()
                 requireActivity().recreate()
             }
             return
@@ -131,12 +132,12 @@ class MapKeyComposeFragment : Fragment() {
                 AMapKeySettings.saveCustomKey(context, value)
                 if (SdkPrivacy.mapsAccepted) {
                     SdkPrivacy.initialize(context)
-                    check(AMapKeySettings.apply(context)) { "高德 Key 为空，SDK 未应用" }
+                    check(AMapKeySettings.apply(context)) { getString(R.string.map_amap_empty) }
                 }
             }
             MapProvider.TENCENT -> {
                 TencentKeySettings.saveCustomKey(context, value)
-                check(TencentKeySettings.apply(context)) { "腾讯 Key 为空，未应用" }
+                check(TencentKeySettings.apply(context)) { getString(R.string.map_tencent_empty) }
             }
         }
         if (isAdded) requireActivity().recreate()
@@ -146,12 +147,12 @@ class MapKeyComposeFragment : Fragment() {
         if (!isAdded || value.isBlank()) return
         val clipboard = requireContext().getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         clipboard.setPrimaryClip(ClipData.newPlainText(label, value))
-        Toast.makeText(requireContext(), "已复制$label", Toast.LENGTH_SHORT).show()
+        Toast.makeText(requireContext(), getString(R.string.map_copied, label), Toast.LENGTH_SHORT).show()
     }
 
     private fun open(url: String) {
         runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
-            .onFailure { if (isAdded) Toast.makeText(requireContext(), "无法打开浏览器", Toast.LENGTH_SHORT).show() }
+            .onFailure { if (isAdded) Toast.makeText(requireContext(), getString(R.string.map_browser_error), Toast.LENGTH_SHORT).show() }
     }
 }
 
@@ -173,7 +174,7 @@ private fun MapKeyScreen(
     var custom by remember(provider) { mutableStateOf(false) }
     var keyText by remember(providerName) { mutableStateOf("") }
     var visible by remember(providerName) { mutableStateOf(false) }
-    var status by remember { mutableStateOf("") }
+    var status by remember(provider) { mutableStateOf<Int?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var revision by remember { mutableIntStateOf(0) }
 
@@ -188,9 +189,9 @@ private fun MapKeyScreen(
         keyText = loadCustomKey(provider).orEmpty()
         custom = keyText.isNotBlank() && provider.usesCustomKey(context)
         status = when {
-            custom -> "自定义 Key"
-            effectiveKey(provider).isNotBlank() -> "内置 Key"
-            else -> "未配置"
+            custom -> R.string.map_custom
+            effectiveKey(provider).isNotBlank() -> R.string.map_builtin
+            else -> R.string.map_unconfigured
         }
         error = null
     }
@@ -220,8 +221,8 @@ private fun MapKeyScreen(
         ) {
             item(key = "intro") {
                 PortalSectionTitle(
-                    "地图 Key",
-                    "高德和腾讯可分别选择 Key 来源。切回内置时保留已加密保存的自定义 Key。",
+                    context.getString(R.string.nav_map_key),
+                    context.getString(R.string.map_key_intro),
                 )
             }
             item(key = "provider") {
@@ -230,7 +231,7 @@ private fun MapKeyScreen(
                         FilterChip(
                             selected = provider == entry,
                             onClick = { providerName = entry.name },
-                            label = { Text(entry.label) },
+                            label = { Text(context.getString(entry.labelRes)) },
                         )
                     }
                 }
@@ -239,16 +240,16 @@ private fun MapKeyScreen(
                 Column {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         FilterChip(selected = !custom, onClick = { custom = false; visible = false; error = null },
-                            label = { Text("内置 Key") })
+                            label = { Text(context.getString(R.string.map_builtin)) })
                         FilterChip(selected = custom, onClick = { custom = true; error = null },
-                            label = { Text("自定义 Key") })
+                            label = { Text(context.getString(R.string.map_custom)) })
                     }
                     if (!custom) {
-                        if (status == "自定义 Key") {
+                        if (status == R.string.map_custom) {
                             Button(onClick = {
                                 error = submitMapKeyChange({ onUseBuiltIn(provider) }, { revision++ })
-                            }) { Text("应用内置 Key") }
-                        } else if (status == "未配置") Text("当前安装包未配置内置 Key")
+                            }) { Text(context.getString(R.string.map_use_builtin)) }
+                        } else if (status == R.string.map_unconfigured) Text(context.getString(R.string.map_no_builtin))
                         error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                     }
                 }
@@ -257,12 +258,12 @@ private fun MapKeyScreen(
             item(key = "key") {
                 PortalCard {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("当前：$status", style = MaterialTheme.typography.bodyMedium)
+                        Text(context.getString(R.string.map_current, status?.let { context.getString(it) }.orEmpty()), style = MaterialTheme.typography.bodyMedium)
                         Spacer(Modifier.width(12.dp))
-                        AssistChip(onClick = { onOpen(consoleUrl) }, label = { Text("申请 Key") })
+                        AssistChip(onClick = { onOpen(consoleUrl) }, label = { Text(context.getString(R.string.map_apply_key)) })
                     }
                     Text(
-                        if (provider == MapProvider.AMAP) "高德 Key" else "腾讯 Key",
+                        if (provider == MapProvider.AMAP) context.getString(R.string.map_amap_key) else context.getString(R.string.map_tencent_key),
                         style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier.padding(top = 12.dp),
                     )
@@ -271,15 +272,15 @@ private fun MapKeyScreen(
                         onValueChange = { keyText = it.trim(); error = null },
                         modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                         singleLine = true,
-                        label = { Text("${provider.label} Key") },
-                        placeholder = { Text("请输入自定义 Key") },
+                        label = { Text(context.getString(R.string.map_key_label, context.getString(provider.labelRes))) },
+                        placeholder = { Text(context.getString(R.string.map_key_placeholder)) },
                         isError = validation != null,
                         supportingText = validation?.let { { Text(it) } },
                         visualTransformation = if (visible) VisualTransformation.None
                         else PasswordVisualTransformation(),
                         trailingIcon = {
                             TextButton(onClick = { visible = !visible }) {
-                                Text(if (visible) "隐藏" else "显示")
+                                Text(if (visible) context.getString(R.string.common_hide) else context.getString(R.string.common_show))
                             }
                         },
                     )
@@ -291,9 +292,9 @@ private fun MapKeyScreen(
                         Button(
                             enabled = keyText.isNotBlank() && validation == null,
                             onClick = { submit(keyText) },
-                        ) { Text("保存并应用") }
+                        ) { Text(context.getString(R.string.map_save_apply)) }
                         if (keyText.isNotBlank()) {
-                            TextButton(onClick = { submit("") }) { Text("清除自定义") }
+                            TextButton(onClick = { submit("") }) { Text(context.getString(R.string.map_clear_custom)) }
                         }
                     }
                     error?.let {
@@ -304,9 +305,9 @@ private fun MapKeyScreen(
                     Text(
                         when (provider) {
                             MapProvider.AMAP ->
-                                "高德地图/定位/搜索会在保存后使用新 Key；若地图 SDK 已初始化，页面会重建。"
+                                context.getString(R.string.map_amap_effect)
                             MapProvider.TENCENT ->
-                                "腾讯搜索、路线和地址等 WebService 立即使用新 Key；地图 SDK 在新建 MapView 时读取新 Key，保存后会重建页面。"
+                                context.getString(R.string.map_tencent_effect)
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -316,21 +317,21 @@ private fun MapKeyScreen(
             }
             item(key = "application-info") {
                 PortalCard {
-                    PortalSectionTitle("申请信息", "将以下值填入 ${provider.label} 控制台")
-                    KeyInfoRow("包名", packageName) { onCopy("包名", packageName) }
+                    PortalSectionTitle(context.getString(R.string.map_info), context.getString(R.string.map_console, context.getString(provider.labelRes)))
+                    KeyInfoRow(context.getString(R.string.map_package), packageName) { onCopy(context.getString(R.string.map_package), packageName) }
                     val sha1Value = sha1
                     if (sha1Value.isNullOrBlank()) {
                         Text(
-                            sha1Error ?: "无法读取当前安装包签名",
+                            sha1Error ?: context.getString(R.string.map_signature_failed),
                             color = MaterialTheme.colorScheme.error,
                             style = MaterialTheme.typography.bodySmall,
                         )
                     } else {
                         sha1Value.lines().filter(String::isNotBlank).forEachIndexed { index, line ->
                             val label = when {
-                                provider == MapProvider.TENCENT -> "当前安装包 SHA1（腾讯申请不需要）"
+                                provider == MapProvider.TENCENT -> context.getString(R.string.map_signature_optional)
                                 index == 0 -> "SHA1"
-                                else -> "SHA1（签名 ${index + 1}）"
+                                else -> context.getString(R.string.map_signature_index, index + 1)
                             }
                             KeyInfoRow(label, line) { onCopy("SHA1", line) }
                         }
@@ -341,35 +342,29 @@ private fun MapKeyScreen(
                     ) {
                         TextButton(onClick = {
                             val info = buildString {
-                                append("包名：$packageName\n")
+                                appendLine(context.getString(R.string.map_package_value, packageName))
                                 if (provider == MapProvider.AMAP) {
                                     append("SHA1：\n")
                                     append(sha1.orEmpty())
                                 } else {
-                                    append("腾讯 Android SDK 申请不需要 SHA1")
+                                    append(context.getString(R.string.map_signature_note))
                                 }
                             }
-                            onCopy("申请信息", info)
-                        }) { Text("复制申请信息") }
-                        TextButton(onClick = { onOpen(docsUrl) }) { Text("查看官方文档") }
+                            onCopy(context.getString(R.string.map_info), info)
+                        }) { Text(context.getString(R.string.map_copy_info)) }
+                        TextButton(onClick = { onOpen(docsUrl) }) { Text(context.getString(R.string.map_docs)) }
                     }
                 }
             }
             item(key = "steps") {
                 PortalCard {
-                    PortalSectionTitle("填写步骤")
+                    PortalSectionTitle(context.getString(R.string.map_steps))
                     Text(
                         when (provider) {
                             MapProvider.AMAP ->
-                                "1. 打开高德控制台并创建应用。\n" +
-                                    "2. 添加 Android Key，填写上方包名与 SHA1。\n" +
-                                    "3. 将生成的 Key 粘贴到本页并保存。\n" +
-                                    "Debug 与 Release 签名通常不同，请分别申请。"
+                                context.getString(R.string.map_amap_steps)
                             MapProvider.TENCENT ->
-                                "1. 打开腾讯位置服务控制台并创建应用/Key。\n" +
-                                    "2. 勾选地图 SDK（如需搜索/路线，再勾选 WebService API），可选填上方包名。\n" +
-                                    "3. 腾讯 Android 申请不需要 SHA1；将生成的 Key 粘贴到本页并保存。\n" +
-                                    "保存后新建 MapView 会读取新 Key。"
+                                context.getString(R.string.map_tencent_steps)
                         },
                         style = MaterialTheme.typography.bodyMedium,
                     )
@@ -394,6 +389,6 @@ private fun KeyInfoRow(label: String, value: String, onCopy: () -> Unit) {
                     fontFamily = FontFamily.Monospace)
             }
         }
-        TextButton(onClick = onCopy) { Text("复制") }
+        TextButton(onClick = onCopy) { Text(androidx.compose.ui.res.stringResource(R.string.common_copy)) }
     }
 }

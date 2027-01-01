@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_save_failed">地图设置保存失败</string>
+    <string name="map_switch_to">切换到%1$s</string>
+    <string name="map_key_cleared">自定义 Key 已清除</string>
+    <string name="map_amap_empty">高德 Key 为空，SDK 未应用</string>
+    <string name="map_tencent_empty">腾讯 Key 为空，未应用</string>
+    <string name="map_copied">已复制%1$s</string>
+    <string name="map_browser_error">无法打开浏览器</string>
+    <string name="map_custom">自定义 Key</string>
+    <string name="map_builtin">内置 Key</string>
+    <string name="map_unconfigured">未配置</string>
+    <string name="map_key_intro">高德和腾讯可分别选择 Key 来源。切回内置时保留已加密保存的自定义 Key。</string>
+    <string name="map_use_builtin">应用内置 Key</string>
+    <string name="map_no_builtin">当前安装包未配置内置 Key</string>
+    <string name="map_current">当前：%1$s</string>
+    <string name="map_apply_key">申请 Key</string>
+    <string name="map_amap_key">高德 Key</string>
+    <string name="map_tencent_key">腾讯 Key</string>
+    <string name="map_key_label">%1$s Key</string>
+    <string name="map_key_placeholder">请输入自定义 Key</string>
+    <string name="common_hide">隐藏</string>
+    <string name="common_show">显示</string>
+    <string name="map_save_apply">保存并应用</string>
+    <string name="map_clear_custom">清除自定义</string>
+    <string name="map_amap_effect">高德地图/定位/搜索会在保存后使用新 Key；若地图 SDK 已初始化，页面会重建。</string>
+    <string name="map_tencent_effect">腾讯搜索、路线和地址等 WebService 立即使用新 Key；地图 SDK 在新建 MapView 时读取新 Key，保存后会重建页面。</string>
+    <string name="map_info">申请信息</string>
+    <string name="map_console">将以下值填入 %1$s 控制台</string>
+    <string name="map_package">包名</string>
+    <string name="map_signature_failed">无法读取当前安装包签名</string>
+    <string name="map_signature_optional">当前安装包 SHA1（腾讯申请不需要）</string>
+    <string name="map_signature_index">SHA1（签名 %1$d）</string>
+    <string name="map_package_value">包名：%1$s</string>
+    <string name="map_signature_note">腾讯 Android SDK 申请不需要 SHA1</string>
+    <string name="map_copy_info">复制申请信息</string>
+    <string name="map_docs">查看官方文档</string>
+    <string name="map_steps">填写步骤</string>
+    <string name="map_amap_steps">1. 打开高德控制台并创建应用。\n2. 添加 Android Key，填写上方包名与 SHA1。\n3. 将生成的 Key 粘贴到本页并保存。\nDebug 与 Release 签名通常不同，请分别申请。</string>
+    <string name="map_tencent_steps">1. 打开腾讯位置服务控制台并创建应用/Key。\n2. 勾选地图 SDK（如需搜索/路线，再勾选 WebService API），可选填上方包名。\n3. 腾讯 Android 申请不需要 SHA1；将生成的 Key 粘贴到本页并保存。\n保存后新建 MapView 会读取新 Key。</string>
+</resources>

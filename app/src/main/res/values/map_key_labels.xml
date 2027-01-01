@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_save_failed">Could not save map settings</string>
+    <string name="map_switch_to">Switch to %1$s</string>
+    <string name="map_key_cleared">Custom key removed</string>
+    <string name="map_amap_empty">The Amap key is empty. The SDK settings were not applied.</string>
+    <string name="map_tencent_empty">The Tencent key is empty and could not be applied.</string>
+    <string name="map_copied">Copied: %1$s</string>
+    <string name="map_browser_error">Could not open browser</string>
+    <string name="map_custom">Custom key</string>
+    <string name="map_builtin">Built-in key</string>
+    <string name="map_unconfigured">Not configured</string>
+    <string name="map_key_intro">Choose keys for Amap and Tencent separately. Switching back to a built-in key keeps your encrypted custom key.</string>
+    <string name="map_use_builtin">Use built-in key</string>
+    <string name="map_no_builtin">This build has no built-in key</string>
+    <string name="map_current">Current: %1$s</string>
+    <string name="map_apply_key">Get key</string>
+    <string name="map_amap_key">Amap key</string>
+    <string name="map_tencent_key">Tencent key</string>
+    <string name="map_key_label">%1$s key</string>
+    <string name="map_key_placeholder">Enter a custom key</string>
+    <string name="common_hide">Hide</string>
+    <string name="common_show">Show</string>
+    <string name="map_save_apply">Save and apply</string>
+    <string name="map_clear_custom">Clear custom key</string>
+    <string name="map_amap_effect">Amap maps, location and search use the new key after saving. If the map SDK is initialized, this screen reloads.</string>
+    <string name="map_tencent_effect">Tencent WebService uses the new key immediately for search, routes and addresses. The map SDK reads it when creating a MapView. This screen reloads after saving.</string>
+    <string name="map_info">Registration details</string>
+    <string name="map_console">Enter these values in the %1$s console</string>
+    <string name="map_package">Package name</string>
+    <string name="map_signature_failed">Could not read the installed app signature</string>
+    <string name="map_signature_optional">Installed app SHA1 (optional for Tencent)</string>
+    <string name="map_signature_index">SHA1 (signature %1$d)</string>
+    <string name="map_package_value">Package name: %1$s</string>
+    <string name="map_signature_note">Tencent Android SDK registration does not require SHA1</string>
+    <string name="map_copy_info">Copy registration details</string>
+    <string name="map_docs">Official documentation</string>
+    <string name="map_steps">Instructions</string>
+    <string name="map_amap_steps">1. Create an app in the Amap console.\n2. Add an Android key and enter the package name and SHA1 above.\n3. Paste the key here and save it.\nDebug and release signatures usually differ. Register each separately.</string>
+    <string name="map_tencent_steps">1. Create an app and key in the Tencent Location Services console.\n2. Select Map SDK. For search or routes, also select WebService API. The package name is optional.\n3. SHA1 is not required for Android. Paste the key here and save it.\nNew MapView instances will read the saved key.</string>
+</resources>

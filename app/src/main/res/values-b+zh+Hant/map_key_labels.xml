@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_save_failed">地圖設定儲存失敗</string>
+    <string name="map_switch_to">切換到%1$s</string>
+    <string name="map_key_cleared">自定義 Key 已清除</string>
+    <string name="map_amap_empty">高德 Key 為空，SDK 未應用</string>
+    <string name="map_tencent_empty">騰訊 Key 為空，未應用</string>
+    <string name="map_copied">已複製%1$s</string>
+    <string name="map_browser_error">無法開啟瀏覽器</string>
+    <string name="map_custom">自定義 Key</string>
+    <string name="map_builtin">內建 Key</string>
+    <string name="map_unconfigured">未配置</string>
+    <string name="map_key_intro">高德和騰訊可分別選擇 Key 來源。切回內建時保留已加密儲存的自定義 Key。</string>
+    <string name="map_use_builtin">套用內建 Key</string>
+    <string name="map_no_builtin">此版本未設定內建 Key</string>
+    <string name="map_current">目前：%1$s</string>
+    <string name="map_apply_key">申請 Key</string>
+    <string name="map_amap_key">高德 Key</string>
+    <string name="map_tencent_key">騰訊 Key</string>
+    <string name="map_key_label">%1$s Key</string>
+    <string name="map_key_placeholder">請輸入自定義 Key</string>
+    <string name="common_hide">隱藏</string>
+    <string name="common_show">顯示</string>
+    <string name="map_save_apply">儲存並套用</string>
+    <string name="map_clear_custom">清除自定義</string>
+    <string name="map_amap_effect">高德地圖/定位/搜尋會在儲存後使用新 Key；若地圖 SDK 已初始化，頁面會重建。</string>
+    <string name="map_tencent_effect">騰訊搜尋、路線和地址等 WebService 立即使用新 Key；地圖 SDK 在新建 MapView 時讀取新 Key，儲存後會重建頁面。</string>
+    <string name="map_info">申請資訊</string>
+    <string name="map_console">將以下值填入 %1$s 控制檯</string>
+    <string name="map_package">套件名稱</string>
+    <string name="map_signature_failed">無法讀取當前安裝包簽名</string>
+    <string name="map_signature_optional">當前安裝包 SHA1（騰訊申請不需要）</string>
+    <string name="map_signature_index">SHA1（簽名 %1$d）</string>
+    <string name="map_package_value">套件名稱：%1$s</string>
+    <string name="map_signature_note">騰訊 Android SDK 申請不需要 SHA1</string>
+    <string name="map_copy_info">複製申請資訊</string>
+    <string name="map_docs">檢視官方文件</string>
+    <string name="map_steps">填寫步驟</string>
+    <string name="map_amap_steps">1. 開啟高德控制檯並建立應用。\n2. 新增 Android Key，填寫上方包名與 SHA1。\n3. 將生成的 Key 貼上到本頁並儲存。\nDebug 與 Release 簽名通常不同，請分別申請。</string>
+    <string name="map_tencent_steps">1. 開啟騰訊位置服務控制檯並建立應用/Key。\n2. 勾選地圖 SDK（如需搜尋/路線，再勾選 WebService API），可選填上方包名。\n3. 騰訊 Android 申請不需要 SHA1；將生成的 Key 貼上到本頁並儲存。\n儲存後新建 MapView 會讀取新 Key。</string>
+</resources>

@@ -294,12 +294,12 @@ class SettingsComposeFragment : Fragment() {
         val context = requireContext()
         val selected = context.mapProvider
         showPortalChoiceDialog(context, "地图服务",
-            com.system.location.service.maps.MapProvider.entries.map { it.label }, selected.ordinal) { which ->
+            com.system.location.service.maps.MapProvider.entries.map { getString(it.labelRes) }, selected.ordinal) { which ->
             val next = com.system.location.service.maps.MapProvider.entries[which]
             if (next != selected) {
                 val dialog = PortalDialog(context)
                 dialog.content {
-                    PortalDialogContent("切换到${next.label}", getString(
+                    PortalDialogContent(getString(R.string.map_switch_to, getString(next.labelRes)), getString(
                         if (next == com.system.location.service.maps.MapProvider.TENCENT) R.string.tencent_privacy_message
                         else R.string.map_privacy_message), buttons = {
                         TextButton(onClick = {

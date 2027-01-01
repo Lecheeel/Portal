@@ -239,7 +239,7 @@ private fun PermissionBadge(@StringRes label: Int, checked: Boolean = false) {
 @Composable
 private fun MapServiceCard(provider: MapProvider, selected: Boolean, onSelect: () -> Unit, onReadPolicy: () -> Unit) {
     val colors = MaterialTheme.colorScheme
-    val title = stringResource(mapTitle(provider))
+    val title = stringResource(provider.labelRes)
     val amap = provider == MapProvider.AMAP
     Surface(shape = MaterialTheme.shapes.large,
         color = if (selected) colors.primaryContainer.copy(alpha = 0.32f).compositeOver(colors.surface) else colors.surface,
@@ -301,7 +301,7 @@ private fun SetupFooter(progress: SetupProgress, selectedMap: MapProvider, mapEr
                     SetupStep.PERMISSIONS -> stringResource(if (denied) R.string.setup_permissions_denied else R.string.setup_permissions_hint)
                     SetupStep.PERMISSION_SETTINGS -> stringResource(R.string.setup_permissions_denied)
                     SetupStep.MAP -> if (mapError) stringResource(R.string.setup_map_error)
-                        else stringResource(R.string.setup_privacy_acknowledgement, stringResource(mapTitle(selectedMap)))
+                        else stringResource(R.string.setup_privacy_acknowledgement, stringResource(selectedMap.labelRes))
                     else -> null
                 }
                 if (hint != null) Text(hint, textAlign = TextAlign.Center,
@@ -317,10 +317,4 @@ private fun SetupFooter(progress: SetupProgress, selectedMap: MapProvider, mapEr
             }
         }
     }
-}
-
-@StringRes
-private fun mapTitle(provider: MapProvider): Int = when (provider) {
-    MapProvider.AMAP -> R.string.setup_map_amap
-    MapProvider.TENCENT -> R.string.setup_map_tencent
 }

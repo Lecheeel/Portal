@@ -172,7 +172,7 @@ internal fun SettingsScreen(
             reportDuration = context.reportDuration,
             speed = context.speed,
             minSatelliteCount = context.minSatelliteCount,
-            mapProviderLabel = context.mapProvider.label,
+            mapProviderLabel = context.getString(context.mapProvider.labelRes),
             updateChannelLabel = if (UpdateChecker.currentChannel() == UpdateChannel.BETA) "Beta" else "正式版",
             smoothRouteMotion = context.smoothRouteMotion,
             routeEndPosition = context.routeEndPosition,

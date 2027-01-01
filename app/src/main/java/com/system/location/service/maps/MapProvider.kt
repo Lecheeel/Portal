@@ -1,11 +1,13 @@
 package com.system.location.service.maps
 
+import androidx.annotation.StringRes
+import com.system.location.service.R
 import android.content.Context
 import com.system.location.service.ext.sharedPrefs
 
-enum class MapProvider(val label: String, val privacyPolicyUrl: String) {
-    AMAP("高德地图", "https://lbs.amap.com/pages/privacy/"),
-    TENCENT("腾讯地图", "https://lbs.qq.com/userAgreements/agreements/privacy");
+enum class MapProvider(@StringRes val labelRes: Int, val privacyPolicyUrl: String) {
+    AMAP(R.string.setup_map_amap, "https://lbs.amap.com/pages/privacy/"),
+    TENCENT(R.string.setup_map_tencent, "https://lbs.qq.com/userAgreements/agreements/privacy");
     companion object {
         fun restore(value: String?) = entries.firstOrNull { it.name == value } ?: TENCENT
     }
@@ -20,7 +22,7 @@ var Context.mapProvider: MapProvider
             val rollback = sharedPrefs.edit()
             if (previous == null) rollback.remove("map_provider") else rollback.putString("map_provider", previous)
             rollback.commit()
-            error("地图设置保存失败")
+            error(getString(R.string.map_save_failed))
         }
     }
 

@@ -10,11 +10,11 @@ object CarrierIdentityCodec {
 
     fun decode(encoded: String): CarrierIdentityConfig {
         validateSize(encoded)
-        require(encoded.isNotBlank()) { "运营商配置为空" }
+        if (encoded.isBlank()) throw CarrierInputException(CarrierIssue.EMPTY)
         return Json.decodeFromString(CarrierIdentityConfig.serializer(), encoded)
     }
 
     private fun validateSize(encoded: String) {
-        require(encoded.length <= MAX_LENGTH) { "运营商配置超过大小上限，请减少应用规则" }
+        if (encoded.length > MAX_LENGTH) throw CarrierInputException(CarrierIssue.SIZE)
     }
 }

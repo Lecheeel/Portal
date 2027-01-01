@@ -4,9 +4,9 @@ package com.system.location.service.core.carrier
 data class CarrierPlmnInput(val mcc: Int, val mnc: Int, val mncDigits: Int) {
     companion object {
         fun parse(mcc: String, mnc: String): CarrierPlmnInput {
-            require(mcc.length == 3 && mcc.all { it in '0'..'9' }) { "MCC 必须为 3 位数字" }
-            require(mnc.length in 2..3 && mnc.all { it in '0'..'9' }) { "MNC 必须为 2 或 3 位数字，保留前导零" }
-            require(mcc.toInt() != 0) { "MCC 不能为 000" }
+            if (!(mcc.length == 3 && mcc.all { it in '0'..'9' })) throw CarrierInputException(CarrierIssue.MCC)
+            if (!(mnc.length in 2..3 && mnc.all { it in '0'..'9' })) throw CarrierInputException(CarrierIssue.MNC)
+            if (mcc.toInt() == 0) throw CarrierInputException(CarrierIssue.CARRIER_MCC_ZERO)
             return CarrierPlmnInput(mcc.toInt(), mnc.toInt(), mnc.length)
         }
     }

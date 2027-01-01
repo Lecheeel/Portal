@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sim_mcc">MCC must have 3 digits</string>
+    <string name="sim_mnc">MNC must have 2 or 3 digits, including leading zeros</string>
+    <string name="sim_number">Enter 6–15 digits, optionally with a + country code.</string>
+    <string name="sim_operator">Select a supported Chinese carrier preset before choosing a city.</string>
+    <string name="sim_city">No number range for this carrier in the selected city.</string>
+    <string name="sim_no_rule">No number rules for this country or region. Enter a number manually.</string>
+    <string name="sim_generate">Cannot generate a number for this country or region. Enter one manually.</string>
+    <string name="sim_empty">Carrier settings are empty</string>
+    <string name="sim_size">Carrier settings are too large. Remove some app rules.</string>
+</resources>

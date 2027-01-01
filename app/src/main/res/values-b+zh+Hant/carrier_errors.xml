@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sim_mcc">MCC 必須為 3 位數字</string>
+    <string name="sim_mnc">MNC 必須為 2 或 3 位數字，保留前導零</string>
+    <string name="sim_number">號碼需為 6–15 位數字，可帶 + 國家碼</string>
+    <string name="sim_operator">請先選取支援的中國電信業者預設值，再選取城市</string>
+    <string name="sim_city">所選城市沒有符合此電信業者的可用號碼區段</string>
+    <string name="sim_no_rule">該國家/地區暫無可用號碼規則，請手動填寫</string>
+    <string name="sim_generate">該國家/地區的號碼規則暫不能生成，請手動填寫</string>
+    <string name="sim_empty">電信業者設定為空白</string>
+    <string name="sim_size">電信業者設定超過大小限制，請減少應用程式規則</string>
+</resources>

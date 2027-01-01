@@ -44,7 +44,7 @@ object CarrierPhoneNumbers {
     fun normalize(input: String): String {
         if (input.isBlank()) return ""
         val value = input.trim().filterNot { it == ' ' || it == '-' || it == '(' || it == ')' }
-        require(value.matches(Regex("\\+?[1-9][0-9]{5,14}"))) { "号码需为 6–15 位数字，可带 + 国家码" }
+        if (!(value.matches(Regex("\\+?[1-9][0-9]{5,14}")))) throw CarrierInputException(CarrierIssue.NUMBER)
         return value
     }
 
@@ -56,14 +56,14 @@ object CarrierPhoneNumbers {
 
     fun generate(iso: String, city: String = "", operator: String? = null): String {
         if (iso == "CN") {
-            require(operator != null) { "请先选择可识别的中国运营商预设，再选择城市" }
+            if (operator == null) throw CarrierInputException(CarrierIssue.OPERATOR)
             val prefixes = cityPrefixes[CarrierPhoneCity(city, operator)]
-                ?: error("所选城市没有匹配此运营商的可用号段")
+                ?: throw CarrierGenerationException(CarrierIssue.CITY)
             val prefix = prefixes[random.nextInt(prefixes.size)]
             return "+86" + prefix + random.nextInt(10_000).toString().padStart(4, '0')
         }
         val region = regions.firstOrNull { it.iso == iso }
-            ?: error("该国家/地区暂无可用号码规则，请手动填写")
+            ?: throw CarrierGenerationException(CarrierIssue.NO_RULE)
         val pattern = patterns.getValue(iso)
         // Keep the example's regional allocation prefix (notably shared +1 country codes),
         // randomize at least the last four subscriber digits, and validate the complete pattern.
@@ -74,7 +74,7 @@ object CarrierPhoneNumbers {
             }
             if (candidate != region.example && pattern.matches(candidate)) return "+${region.callingCode}$candidate"
         }
-        error("该国家/地区的号码规则暂不能生成，请手动填写")
+        throw CarrierGenerationException(CarrierIssue.GENERATE)
     }
 
     fun belongsToCity(number: String, city: CarrierPhoneCity): Boolean =

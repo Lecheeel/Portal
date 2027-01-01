@@ -435,7 +435,7 @@ internal fun CarrierIdentityScreen(
                                 }
                             }
                             error = null
-                        }.onFailure { error = it.message ?: context.getString(R.string.common_save_error) }
+                        }.onFailure { error = it.carrierMessage(context) ?: context.getString(R.string.common_save_error) }
                     },
                     enabled = !saving,
                     modifier = Modifier.fillMaxWidth(),

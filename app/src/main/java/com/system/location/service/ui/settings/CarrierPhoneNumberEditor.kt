@@ -56,7 +56,7 @@ internal fun CarrierPhoneNumberEditor(countryIso: String, mcc: String, mnc: Stri
         Button(enabled = !loading && (countryIso != "CN" || city in cities), onClick = {
             runCatching { CarrierPhoneNumbers.generate(countryIso, city, operator) }
                 .onSuccess { onChange(it, city); error = null }
-                .onFailure { error = it.message ?: context.getString(R.string.phone_error) }
+                .onFailure { error = it.carrierMessage(context) ?: context.getString(R.string.phone_error) }
         }) { Text(context.getString(R.string.phone_generate)) }
         TextButton(enabled = number.isNotEmpty() || city.isNotEmpty(), onClick = { onChange("", ""); error = null }) {
             Text(context.getString(R.string.phone_clear))

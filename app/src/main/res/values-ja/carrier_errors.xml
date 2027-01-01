@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sim_mcc">MCC は 3 桁で入力してください</string>
+    <string name="sim_mnc">MNC は先頭のゼロを含めて 2 桁か 3 桁で入力してください</string>
+    <string name="sim_number">電話番号は 6～15 桁です。先頭に + と国番号を指定できます。</string>
+    <string name="sim_operator">都市を選ぶ前に対応する中国の通信事業者プリセットを選択してください。</string>
+    <string name="sim_city">選択した都市にこの通信事業者の番号帯はありません。</string>
+    <string name="sim_no_rule">この国・地域の番号規則がありません。手動で入力してください。</string>
+    <string name="sim_generate">この国・地域の番号を生成できません。手動で入力してください。</string>
+    <string name="sim_empty">通信事業者設定が空です</string>
+    <string name="sim_size">通信事業者設定が大きすぎます。アプリのルールを減らしてください。</string>
+</resources>

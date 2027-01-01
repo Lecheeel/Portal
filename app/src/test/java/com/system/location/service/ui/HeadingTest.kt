@@ -4,6 +4,19 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class HeadingTest {
+    @Test fun joystickTracksCirclesAcrossNorthAndSettlesAfterRelease() {
+        for (step in listOf(8, 16)) {
+            var angle = 0f
+            for (ms in step..6000 step step) {
+                val goal = (ms * 360f / 1500f) % 360f
+                angle = advanceHeading(angle, goal, step.toFloat(), manual = true)
+                assertTrue(kotlin.math.abs(headingDelta(angle.toDouble(), goal.toDouble())) < 3.0)
+            }
+            repeat(10) { angle = advanceHeading(angle, 0f, step.toFloat(), manual = true) }
+            assertEquals(0f, angle)
+        }
+    }
+
     @Test fun crossesNorthInBothDirectionsAndSettles() {
         assertEquals(2.0, headingDelta(359.0, 1.0), 0.0)
         assertEquals(-2.0, headingDelta(1.0, 359.0), 0.0)

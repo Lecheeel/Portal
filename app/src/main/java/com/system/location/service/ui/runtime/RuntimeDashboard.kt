@@ -10,9 +10,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
+import com.system.location.service.runtime.MotionQueue
 import com.system.location.service.runtime.ScenarioRuntime
 import com.system.location.service.ui.advanceHeading
 import kotlinx.coroutines.flow.combine
@@ -21,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalDensity
@@ -178,30 +181,34 @@ private fun RowScope.Metric(label: String, value: String?) {
     }
 }
 
+private fun dialTarget(state: RuntimeState, input: MotionQueue.Input?): Float? =
+    if (state.phase == RuntimePhase.RUNNING && state.routeId == null && input != null &&
+        input.generation == ScenarioRuntime.controller.startGeneration) input.bearing.toFloat()
+    else state.sample?.bearing
+
 @Composable
 private fun HeadingDial(bearing: Float?, startedAt: Long?) {
     val colors = MaterialTheme.colorScheme
-    // Keep the 5 Hz dashboard independent of the draw-only heading animation. While a
-    // provider is busy, show the requested direction; route headings always use samples.
-    val target = remember {
-        combine(ScenarioRuntime.state, ScenarioRuntime.motionPreview) { state, input ->
-            if (state.phase == RuntimePhase.RUNNING && state.routeId == null && input != null &&
-                input.generation == ScenarioRuntime.controller.startGeneration) input.bearing.toFloat()
-            else state.sample?.bearing
-        }
-    }.collectAsStateWithLifecycle(initialValue = bearing)
-    val angle = remember(startedAt, bearing == null) { mutableFloatStateOf(bearing ?: 0f) }
-    if (bearing != null) LaunchedEffect(angle) {
-        while (true) {
-            snapshotFlow { target.value }.first { it != null && it != angle.floatValue }
-            var previous = 0L
+    val owner = LocalLifecycleOwner.current
+    val available = bearing != null
+    val angle = remember(startedAt, available) { mutableFloatStateOf(bearing ?: 0f) }
+    if (available) LaunchedEffect(owner, angle) {
+        val runtime = ScenarioRuntime
+        val targets = combine(runtime.state, runtime.motionPreview, ::dialTarget)
+        owner.repeatOnLifecycle(Lifecycle.State.STARTED) {
             while (true) {
-                val now = withFrameNanos { it }
-                val goal = target.value ?: break
-                val elapsedMs = if (previous == 0L) 16f else (now - previous) / 1_000_000f
-                angle.floatValue = advanceHeading(angle.floatValue, goal, elapsedMs)
-                if (angle.floatValue == goal) break
-                previous = now
+                // Sleep when settled. During a turn, sample only the latest input once per frame.
+                targets.first { it != null && it != angle.floatValue }
+                var previous = 0L
+                while (true) {
+                    val now = withFrameNanos { it }
+                    val state = runtime.state.value
+                    val goal = dialTarget(state, runtime.motionPreview.value) ?: break
+                    val elapsedMs = if (previous == 0L) 16f else (now - previous) / 1_000_000f
+                    angle.floatValue = advanceHeading(angle.floatValue, goal, elapsedMs, manual = state.routeId == null)
+                    if (angle.floatValue == goal) break
+                    previous = now
+                }
             }
         }
     }
@@ -214,13 +221,16 @@ private fun HeadingDial(bearing: Float?, startedAt: Long?) {
                         Offset(center.x, (if (major) 11 else 7).dp.toPx()), if (major) 2.dp.toPx() else 1.dp.toPx())
                 }
             }
-            if (bearing != null) rotate(angle.floatValue) {
+        }
+        // Rotate the recorded pointer independently of the static scale and dashboard.
+        if (available) {
+            Canvas(Modifier.fillMaxSize().graphicsLayer { rotationZ = angle.floatValue }) {
                 val tip = Offset(center.x, 13.dp.toPx())
                 drawLine(colors.primary, center, tip, 3.dp.toPx())
-                for (sign in listOf(-1, 1)) drawLine(colors.primary, tip, tip + Offset(sign * 6.dp.toPx(), 10.dp.toPx()), 3.dp.toPx())
+                drawLine(colors.primary, tip, tip + Offset(-6.dp.toPx(), 10.dp.toPx()), 3.dp.toPx())
+                drawLine(colors.primary, tip, tip + Offset(6.dp.toPx(), 10.dp.toPx()), 3.dp.toPx())
                 drawCircle(colors.primary, 5.dp.toPx())
             }
-        }
-        if (bearing == null) Icon(painterResource(R.drawable.ic_home_locate), null, tint = colors.outline)
+        } else Icon(painterResource(R.drawable.ic_home_locate), null, tint = colors.outline)
     }
 }

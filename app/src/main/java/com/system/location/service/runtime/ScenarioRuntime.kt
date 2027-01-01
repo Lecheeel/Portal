@@ -402,7 +402,32 @@ object ScenarioRuntime {
             service?.reschedule()
         }
     }
-    fun motion(bearing: Double, moving: Boolean, strength: Double = 1.0) = command { controller.setMotion(bearing, moving, strength) }
+    private val motionQueue = MotionQueue()
+    internal val motionPreview = motionQueue.preview
+
+    init {
+        scope.launch {
+            motionQueue.run(SystemClock::elapsedRealtime) {
+                command {
+                    motionQueue.applyLatest { input ->
+                        input.generation == controller.startGeneration &&
+                            (!input.moving || state.value.phase == RuntimePhase.RUNNING) &&
+                            controller.setMotion(input.bearing, input.moving, input.strength, input.nanos)
+                    }
+                }.join()
+            }
+        }
+    }
+
+    fun motion(bearing: Double, moving: Boolean, strength: Double = 1.0): Deferred<Boolean> {
+        val generation = controller.startGeneration
+        val current = state.value
+        if (current.routeId != null || !bearing.isFinite() || strength !in 0.0..1.0 ||
+            (current.phase != RuntimePhase.RUNNING && (moving || current.phase != RuntimePhase.PAUSED))) {
+            return CompletableDeferred(false)
+        }
+        return motionQueue.offer(MotionQueue.Input(generation, SystemClock.elapsedRealtimeNanos(), bearing, moving, strength))
+    }
     fun setSpeed(speed: Double, overrideRouteSpeed: Boolean = false): Deferred<Boolean> {
         val expected = state.value
         return command {
@@ -463,7 +488,8 @@ object ScenarioRuntime {
                     lifecycle.execute {
                         if (state.value.isActive && state.value.phase != RuntimePhase.HOLDING) {
                             startupBurst?.accept(state.value)
-                            controller.tick()
+                            // A pending joystick update publishes its own frame, including on release.
+                            if (motionQueue.preview.value == null) controller.tick()
                         }
                     }
                 }

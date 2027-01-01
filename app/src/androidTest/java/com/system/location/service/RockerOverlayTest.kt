@@ -145,7 +145,8 @@ class RockerOverlayTest {
                 compose.scrollTo(hasTestTag("settings_rocker_opacity")).performClick()
                 compose.onNodeWithTag("settings_rocker_opacity")
                     .assertTextContains(context.getString(R.string.overlay_opacity_percent, 70))
-                compose.onNodeWithText(context.getString(R.string.overlay_opacity_reset)).performClick()
+                compose.scrollToText(uiText(R.string.overlay_opacity_reset)).assertIsDisplayed().performClick()
+                compose.waitUntil(5000) { RockerOverlay.opacity.value == RockerOverlay.DEFAULT_OPACITY }
                 assertEquals(RockerOverlay.DEFAULT_OPACITY, RockerOverlay.opacity.value)
                 compose.onNodeWithTag("rocker_speed_toggle").performClick()
                 awaitOverlay("rocker_speed_slider")

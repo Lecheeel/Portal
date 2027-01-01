@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gpx_limit">GPX file too large</string>
+    <string name="gpx_dtd">GPX cannot contain DTD or entity declarations.</string>
+    <string name="gpx_depth">GPX nesting too deep</string>
+    <string name="gpx_format">Not a GPX file</string>
+    <string name="gpx_total">GPX supports up to %1$d points</string>
+    <string name="gpx_route_limit">Each GPX route supports up to %1$d points</string>
+    <string name="gpx_lat">Missing or invalid GPX latitude</string>
+    <string name="gpx_lng">Missing or invalid GPX longitude</string>
+    <string name="gpx_many">Too many GPX routes</string>
+    <string name="gpx_default_name">GPX route %1$d</string>
+    <string name="gpx_empty">No GPX track segment or route contains two distinct coordinates.</string>
+    <string name="gpx_none">No routes to export</string>
+    <string name="gpx_range">Each GPX route needs 2–%1$d points</string>
+    <string name="gpx_distinct">Each GPX route needs at least two distinct coordinates.</string>
+    <string name="gpx_chars">GPX route name contains invalid XML 1.0 characters</string>
+    <string name="gpx_export_limit">GPX export file too large</string>
+</resources>

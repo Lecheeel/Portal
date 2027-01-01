@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gpx_limit">GPX ファイルが大きすぎます</string>
+    <string name="gpx_dtd">GPX に DTD や実体宣言は使用できません。</string>
+    <string name="gpx_depth">GPX の入れ子が深すぎます</string>
+    <string name="gpx_format">GPX ファイルではありません</string>
+    <string name="gpx_total">GPX は最大 %1$d 地点までです</string>
+    <string name="gpx_route_limit">GPX の各ルートは最大 %1$d 地点までです</string>
+    <string name="gpx_lat">GPX の緯度がないか無効です</string>
+    <string name="gpx_lng">GPX の経度がないか無効です</string>
+    <string name="gpx_many">GPX のルートが多すぎます</string>
+    <string name="gpx_default_name">GPX ルート %1$d</string>
+    <string name="gpx_empty">異なる座標を 2 つ以上含むトラック区間やルートがありません。</string>
+    <string name="gpx_none">書き出すルートがありません</string>
+    <string name="gpx_range">GPX の各ルートには 2～%1$d 地点が必要です</string>
+    <string name="gpx_distinct">GPX の各ルートには異なる座標が 2 つ以上必要です。</string>
+    <string name="gpx_chars">GPX ルート名に XML 1.0 で使用できない文字が含まれています</string>
+    <string name="gpx_export_limit">書き出す GPX ファイルが大きすぎます</string>
+</resources>

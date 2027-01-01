@@ -1,12 +1,29 @@
 package com.system.location.service.core
 
 import com.system.location.service.core.gpx.GpxCodec
+import com.system.location.service.core.gpx.GpxLabel
+import com.system.location.service.core.gpx.GpxText
 import com.system.location.service.core.geo.Wgs84
 import com.system.location.service.core.scenario.Route
 import org.junit.Assert.*
 import org.junit.Test
 
 class GpxCodecTest {
+    @Test fun localizesUnnamedRoutesAndValidationWithoutTranslatingUserNames() {
+        val labels = GpxText { key, number ->
+            when (key) {
+                GpxLabel.DEFAULT_NAME -> "ルート $number"
+                GpxLabel.NONE -> "ルートなし"
+                else -> error("Unexpected label: $key")
+            }
+        }
+        val points = """<rtept lat="1" lon="2"/><rtept lat="2" lon="3"/>"""
+        val routes = GpxCodec.decode("<gpx><rte><name>原名</name>$points</rte><rte>$points</rte></gpx>", labels)
+        assertEquals(listOf("原名", "ルート 2"), routes.map { it.name })
+        val failure = assertThrows(IllegalArgumentException::class.java) { GpxCodec.encode(emptyList(), labels) }
+        assertEquals("ルートなし", failure.message)
+    }
+
     @Test fun exportRejectsXml10IllegalCharactersAndUnpairedSurrogates() {
         val illegal = (0..0x1f).filter { it !in listOf(0x9, 0xa, 0xd) }.map { it.toChar().toString() } +
             listOf("\uFFFE", "\uFFFF", "\uD800", "\uDC00", "\uD800x", "\uDC00\uD800")

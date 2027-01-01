@@ -1,5 +1,8 @@
 package com.system.location.service.ui.viewmodel
 
+import com.system.location.service.core.gpx.GpxCodec
+import com.system.location.service.core.gpx.GpxText
+import com.system.location.service.core.gpx.GpxLabel
 import androidx.core.content.ContextCompat
 import com.system.location.service.R
 import android.app.Application
@@ -24,6 +27,27 @@ data class LibraryUiState(val items: List<LibraryItem> = emptyList(),
 /** All persistence, import and scene construction occur off the UI thread. */
 class LibraryViewModel(application: Application) : AndroidViewModel(application) {
     private val localized get() = ContextCompat.getContextForLanguage(getApplication<Application>())
+    private val gpxText = GpxText { label, number ->
+        val res = when (label) {
+            GpxLabel.LIMIT -> R.string.gpx_limit
+            GpxLabel.DTD -> R.string.gpx_dtd
+            GpxLabel.DEPTH -> R.string.gpx_depth
+            GpxLabel.FORMAT -> R.string.gpx_format
+            GpxLabel.TOTAL -> R.string.gpx_total
+            GpxLabel.ROUTE_LIMIT -> R.string.gpx_route_limit
+            GpxLabel.LAT -> R.string.gpx_lat
+            GpxLabel.LNG -> R.string.gpx_lng
+            GpxLabel.MANY -> R.string.gpx_many
+            GpxLabel.DEFAULT_NAME -> R.string.gpx_default_name
+            GpxLabel.EMPTY -> R.string.gpx_empty
+            GpxLabel.NONE -> R.string.gpx_none
+            GpxLabel.RANGE -> R.string.gpx_range
+            GpxLabel.DISTINCT -> R.string.gpx_distinct
+            GpxLabel.CHARS -> R.string.gpx_chars
+            GpxLabel.EXPORT_LIMIT -> R.string.gpx_export_limit
+        }
+        localized.getString(res, number)
+    }
     private val mutable = MutableStateFlow(LibraryUiState())
     val state = mutable.asStateFlow()
     private val events = Channel<suspend () -> Unit>(Channel.UNLIMITED)
@@ -147,19 +171,19 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
             while (true) {
                 val count = reader.read(buffer)
                 if (count < 0) break
-                require(output.length + count <= com.system.location.service.core.gpx.GpxCodec.MAX_CHARS) { localized.getString(R.string.library_gpx_size) }
+                require(output.length + count <= GpxCodec.MAX_CHARS) { localized.getString(R.string.library_gpx_size) }
                 output.append(buffer, 0, count)
             }
             output.toString()
         } ?: error(localized.getString(R.string.library_gpx_read))
-        val routes = com.system.location.service.core.gpx.GpxCodec.decode(text).map { SavedRoute(it) }
+        val routes = GpxCodec.decode(text, gpxText).map { SavedRoute(it) }
         LibraryRepositories.routes.importItems(routes)
         mutable.value = state.value.copy(message = localized.getString(R.string.library_gpx_imported, routes.size))
     }
     fun exportGpx(uri: Uri, id: String? = null) = submit {
         val routes = if (id == null) LibraryRepositories.routes.list().map { it.route }
             else listOf(LibraryRepositories.routes.get(id)?.route ?: error(localized.getString(R.string.library_route_missing)))
-        val text = com.system.location.service.core.gpx.GpxCodec.encode(routes)
+        val text = GpxCodec.encode(routes, gpxText)
         getApplication<Application>().contentResolver.openOutputStream(uri, "wt")?.bufferedWriter()?.use { it.write(text) }
             ?: error(localized.getString(R.string.library_gpx_write))
         mutable.value = state.value.copy(message = localized.getString(R.string.library_gpx_exported))

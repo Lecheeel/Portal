@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gpx_limit">GPX 文件过大</string>
+    <string name="gpx_dtd">GPX 不允许 DTD 或实体声明</string>
+    <string name="gpx_depth">GPX 嵌套过深</string>
+    <string name="gpx_format">不是 GPX 文件</string>
+    <string name="gpx_total">GPX 最多支持 %1$d 个点</string>
+    <string name="gpx_route_limit">GPX 单路线最多支持 %1$d 个点</string>
+    <string name="gpx_lat">GPX 缺少有效纬度</string>
+    <string name="gpx_lng">GPX 缺少有效经度</string>
+    <string name="gpx_many">GPX 路线过多</string>
+    <string name="gpx_default_name">GPX 路线 %1$d</string>
+    <string name="gpx_empty">GPX 没有含至少两个不同坐标的轨迹段或路线</string>
+    <string name="gpx_none">没有路线可导出</string>
+    <string name="gpx_range">GPX 单路线需要 2–%1$d 个点</string>
+    <string name="gpx_distinct">GPX 单路线需要至少两个不同坐标</string>
+    <string name="gpx_chars">GPX 路线名称包含 XML 1.0 非法字符</string>
+    <string name="gpx_export_limit">GPX 导出文件过大</string>
+</resources>

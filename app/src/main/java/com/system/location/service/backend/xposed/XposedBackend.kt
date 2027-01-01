@@ -103,7 +103,7 @@ class XposedBackend(private val context: Context, private val manageNativeSteps:
             BackendDiagnostic("HOOK_OWNERSHIP", if (missing == 0) "INFO" else "WARN",
                 "scope=$scope · expected=$expected · missing=$missing" +
                     if (missingPoints.isEmpty()) "" else " · ${missingPoints.joinToString(", ")}"),
-            BackendDiagnostic("LAST_PUBLISH", "INFO", ContextCompat.getContextForLanguage(context).getString(R.string.system_last, status.getLong("last_publish"), status.getBoolean("is_start")))) +
+            BackendDiagnostic("LAST_PUBLISH", "INFO", ContextCompat.getContextForLanguage(context).getString(R.string.system_last, status.getLong("last_publish").toString(), status.getBoolean("is_start").toString()))) +
             listOfNotNull(latency) +
             listOfNotNull(appLatency) +
             listOf(appMemory) +

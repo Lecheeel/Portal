@@ -263,7 +263,7 @@ object ScenarioRuntime {
                 runCatching { journal.read() }.onSuccess { controller.restoreDiagnostics(it) }
                     .onFailure { controller.note("DIAGNOSTIC_STORAGE", "FAILED", it.message ?: localized.getString(R.string.scene_history)) }
                 runCatching { configStore.load() }.getOrNull()?.let { saved ->
-                    controller.note("CONFIG_STORE", "INFO", localized.getString(R.string.scene_restored, saved.revision))
+                    controller.note("CONFIG_STORE", "INFO", localized.getString(R.string.scene_restored, saved.revision.toString()))
                 }
             }
             val selected = runCatching { BackendType.valueOf(preferences.getString("backend", "MOCK_PROVIDER")!!) }
@@ -385,10 +385,10 @@ object ScenarioRuntime {
                 appendLine("LocationService ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) revision=${BuildConfig.GIT_REVISION}")
                 appendLine("Android ${Build.VERSION.RELEASE} API ${Build.VERSION.SDK_INT}")
                 appendLine(BackgroundGuidance.diagnosticStatus(context))
-                appendLine(localized.getString(R.string.scene_status, state.value.phase, state.value.backend, controller.intervalMs))
-                appendLine(localized.getString(R.string.scene_prefs, context.gmsMockEnabled, context.platformFusedEnabled,
-                    context.startupBurstEnabled, context.experimentalClearMockFlag, context.smoothRouteMotion,
-                    context.experimentalOrbitMotion, context.experimentalOrbitRadius, context.orbitPeriodSeconds))
+                appendLine(localized.getString(R.string.scene_status, state.value.phase, state.value.backend, controller.intervalMs.toString()))
+                appendLine(localized.getString(R.string.scene_prefs, context.gmsMockEnabled.toString(), context.platformFusedEnabled.toString(),
+                    context.startupBurstEnabled.toString(), context.experimentalClearMockFlag.toString(), context.smoothRouteMotion.toString(),
+                    context.experimentalOrbitMotion.toString(), context.experimentalOrbitRadius.toString(), context.orbitPeriodSeconds.toString()))
                 appendLine(localized.getString(R.string.scene_notice))
                 controller.diagnostics.value.forEach { appendLine("${java.time.Instant.ofEpochMilli(it.timestamp)} ${it.backend} ${it.stage} ${it.result}: ${it.reason} ${it.suggestion}") }
             }

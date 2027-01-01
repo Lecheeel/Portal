@@ -16,7 +16,7 @@ class NativeBackend(private val context: Context) : LocationBackend {
     private var sensorsEnabled = false
     override val type = BackendType.NATIVE
     override suspend fun diagnose() = xposed.diagnose() + BackendDiagnostic("NATIVE", "EXPERIMENTAL",
-        ContextCompat.getContextForLanguage(context).getString(R.string.native_depends, sensorsEnabled), ContextCompat.getString(context, R.string.native_symbols))
+        ContextCompat.getContextForLanguage(context).getString(R.string.native_depends, sensorsEnabled.toString()), ContextCompat.getString(context, R.string.native_symbols))
     override val capabilities get() = xposed.capabilities + mapOf(
         Capability.NATIVE to CapabilityStatus(Availability.EXPERIMENTAL, ContextCompat.getString(context, R.string.native_requirements)),
         Capability.SENSOR_SIMULATION to CapabilityStatus(Availability.EXPERIMENTAL, ContextCompat.getString(context, R.string.native_unload)))

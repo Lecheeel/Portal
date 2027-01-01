@@ -74,13 +74,13 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
             }
             LibraryRepositories.locations.list().forEach {
                 add(LibraryItem(LibraryKind.LOCATIONS, it.id, (if (it.favorite) "★ " else "") + it.name,
-                    resources.getString(R.string.library_place_detail, it.coordinate.latitude, it.coordinate.longitude, it.address)))
+                    resources.getString(R.string.library_place_detail, it.coordinate.latitude.toString(), it.coordinate.longitude.toString(), it.address)))
             }
             LibraryRepositories.scenarios.list().forEach {
                 add(LibraryItem(LibraryKind.SCENARIOS, it.id, it.name,
                     resources.getString(R.string.library_preset_detail,
                         resources.getString(if (it.route != null) R.string.library_route else R.string.library_point),
-                        resources.getString(modeLabel(it.mode)), it.profile.speedMps)))
+                        resources.getString(modeLabel(it.mode)), it.profile.speedMps.toString())))
             }
         }.sortedWith(compareByDescending<LibraryItem> { it.title.startsWith("★ ") }.thenBy { it.title })
         mutable.value = state.value.copy(items = items)

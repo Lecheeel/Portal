@@ -17,6 +17,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import com.system.location.service.designsystem.components.PortalSettingGroup
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.core.content.edit
 import com.system.location.service.core.gnss.GnssMinimumPolicy
 import com.system.location.service.core.gnss.GnssSimulationEnvironment
@@ -30,39 +31,40 @@ import com.system.location.service.ui.preferenceRevision
 @Composable
 internal fun GnssPolicyControls(enabled: Boolean, onChanged: () -> Unit) {
     val context = LocalContext.current
+    val strings = LocalResources.current
     val revision = preferenceRevision()
     val preferences = remember(context, revision) { context.sharedPrefs.all }
     var selection by rememberSaveable { mutableStateOf<String?>(null) }
     val modes = listOf(
-        GnssSimulationMode.AUTO.name to context.getString(R.string.sat_auto),
-        GnssSimulationMode.AUTONOMOUS.name to context.getString(R.string.sat_autonomous),
-        GnssSimulationMode.REPLAY.name to context.getString(R.string.sat_replay),
-        GnssSimulationMode.OFF.name to context.getString(R.string.sat_off),
+        GnssSimulationMode.AUTO.name to strings.getString(R.string.sat_auto),
+        GnssSimulationMode.AUTONOMOUS.name to strings.getString(R.string.sat_autonomous),
+        GnssSimulationMode.REPLAY.name to strings.getString(R.string.sat_replay),
+        GnssSimulationMode.OFF.name to strings.getString(R.string.sat_off),
     )
     val quantities = listOf(
-        GnssMinimumPolicy.PHYSICAL_FIRST.name to context.getString(R.string.sat_physical),
-        GnssMinimumPolicy.GUARANTEE_QUANTITY.name to context.getString(R.string.sat_fill),
+        GnssMinimumPolicy.PHYSICAL_FIRST.name to strings.getString(R.string.sat_physical),
+        GnssMinimumPolicy.GUARANTEE_QUANTITY.name to strings.getString(R.string.sat_fill),
     )
     val environments = listOf(
-        GnssSimulationEnvironment.OPEN_SKY.name to context.getString(R.string.sat_open),
-        GnssSimulationEnvironment.URBAN.name to context.getString(R.string.sat_urban),
-        GnssSimulationEnvironment.INDOOR.name to context.getString(R.string.sat_indoor),
+        GnssSimulationEnvironment.OPEN_SKY.name to strings.getString(R.string.sat_open),
+        GnssSimulationEnvironment.URBAN.name to strings.getString(R.string.sat_urban),
+        GnssSimulationEnvironment.INDOOR.name to strings.getString(R.string.sat_indoor),
     )
     val settings = listOf(
-        Triple("gnssSimulationMode", context.getString(R.string.sat_mode), modes),
-        Triple("gnssMinimumPolicy", context.getString(R.string.sat_policy), quantities),
-        Triple("gnssSimulationEnvironment", context.getString(R.string.sat_environment), environments),
+        Triple("gnssSimulationMode", strings.getString(R.string.sat_mode), modes),
+        Triple("gnssMinimumPolicy", strings.getString(R.string.sat_policy), quantities),
+        Triple("gnssSimulationEnvironment", strings.getString(R.string.sat_environment), environments),
     )
     val defaultPolicy = GnssSimulationPolicy()
     val defaults = mapOf("gnssSimulationMode" to defaultPolicy.mode.name,
         "gnssMinimumPolicy" to defaultPolicy.minimumPolicy.name,
         "gnssSimulationEnvironment" to defaultPolicy.environment.name)
-    PortalSettingGroup(context.getString(R.string.sat_settings), settings.size) { index, rowModifier ->
+    PortalSettingGroup(strings.getString(R.string.sat_settings), settings.size) { index, rowModifier ->
         val (key, title, options) = settings[index]
         val value = preferences[key] as? String ?: defaults.getValue(key)
-        val label = options.firstOrNull { it.first == value }?.second ?: context.getString(R.string.sat_unknown, value)
+        val label = options.firstOrNull { it.first == value }?.second ?: strings.getString(R.string.sat_unknown, value)
         PortalActionRow(title, label, onClick = { selection = key }, enabled = enabled, modifier = rowModifier,
-            status = context.getString(R.string.env_apply_live))
+            status = strings.getString(R.string.env_apply_live))
     }
     if (selection != null) {
         val (key, title, options) = settings.single { it.first == selection }
@@ -88,13 +90,13 @@ internal fun GnssPolicyControls(enabled: Boolean, onChanged: () -> Unit) {
                             Text(label, Modifier.padding(start = 8.dp))
                         }
                     }
-                    if (key == "gnssSimulationEnvironment") Text(context.getString(R.string.sat_environment_hint))
-                    if (key == "gnssMinimumPolicy") Text(context.getString(R.string.sat_policy_hint))
-                    if (key == "gnssSimulationMode") Text(context.getString(R.string.sat_mode_hint))
+                    if (key == "gnssSimulationEnvironment") Text(strings.getString(R.string.sat_environment_hint))
+                    if (key == "gnssMinimumPolicy") Text(strings.getString(R.string.sat_policy_hint))
+                    if (key == "gnssSimulationMode") Text(strings.getString(R.string.sat_mode_hint))
                 }
             },
             confirmButton = {},
-            dismissButton = { TextButton(onClick = { selection = null }) { Text(context.getString(R.string.common_cancel)) } },
+            dismissButton = { TextButton(onClick = { selection = null }) { Text(strings.getString(R.string.common_cancel)) } },
         )
     }
 }

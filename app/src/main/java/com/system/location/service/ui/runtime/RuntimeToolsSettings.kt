@@ -20,6 +20,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
@@ -43,12 +44,13 @@ import java.util.Locale
 @Composable
 internal fun RuntimeToolsSettings(onExport: () -> Unit, onOpenProbe: () -> Unit) {
     val context = LocalContext.current
+    val strings = LocalResources.current
     var tab by rememberSaveable { mutableIntStateOf(0) }
     val holder = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
     LaunchedEffect(Unit) { ScenarioRuntime.refreshDiagnostics() }
     Column(Modifier.fillMaxSize()) {
         PrimaryTabRow(selectedTabIndex = tab) {
-            listOf(context.getString(R.string.diagnostic_logs), context.getString(R.string.runtime_developer_title)).forEachIndexed { index, title ->
+            listOf(strings.getString(R.string.diagnostic_logs), strings.getString(R.string.runtime_developer_title)).forEachIndexed { index, title ->
                 Tab(selected = tab == index, onClick = { tab = index }, text = { Text(title) })
             }
         }
@@ -63,47 +65,48 @@ private fun DeveloperTools(onOpenProbe: () -> Unit) {
     val state by remember { ScenarioRuntime.state.displayStates() }
         .collectAsStateWithLifecycle(initialValue = remember { ScenarioRuntime.state.value })
     val context = LocalContext.current
+    val strings = LocalResources.current
     var rebuilding by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
-            PortalSettingGroup(context.getString(R.string.diagnostic_tools), 4) { index, modifier ->
+            PortalSettingGroup(strings.getString(R.string.diagnostic_tools), 4) { index, modifier ->
                 when (index) {
-                    0 -> PortalActionRow(context.getString(R.string.diagnostic_developer), context.getString(R.string.diagnostic_developer_desc), modifier = modifier, onClick = {
+                    0 -> PortalActionRow(strings.getString(R.string.diagnostic_developer), strings.getString(R.string.diagnostic_developer_desc), modifier = modifier, onClick = {
                         runCatching { context.startActivity(Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)) }
-                            .onFailure { Toast.makeText(context, context.getString(R.string.diagnostic_developer_manual), Toast.LENGTH_LONG).show() }
+                            .onFailure { Toast.makeText(context, strings.getString(R.string.diagnostic_developer_manual), Toast.LENGTH_LONG).show() }
                     })
-                    1 -> PortalActionRow(context.getString(R.string.diagnostic_rebuild), context.getString(R.string.diagnostic_rebuild_hint), modifier = modifier,
+                    1 -> PortalActionRow(strings.getString(R.string.diagnostic_rebuild), strings.getString(R.string.diagnostic_rebuild_hint), modifier = modifier,
                         enabled = !rebuilding && state.isActive && state.backend == BackendType.MOCK_PROVIDER,
                         onClick = {
                             rebuilding = true
                             scope.launch {
                                 try {
                                     val success = ScenarioRuntime.rebuildMockProviders().await()
-                                    Toast.makeText(context, if (success) context.getString(R.string.diagnostic_rebuilt) else context.getString(R.string.diagnostic_rebuild_error),
+                                    Toast.makeText(context, if (success) strings.getString(R.string.diagnostic_rebuilt) else strings.getString(R.string.diagnostic_rebuild_error),
                                         Toast.LENGTH_SHORT).show()
                                 } finally { rebuilding = false }
                             }
                         })
-                    2 -> PortalActionRow(context.getString(R.string.probe_title), context.getString(R.string.diagnostic_probe_hint), modifier = modifier, onClick = onOpenProbe)
-                    else -> PortalActionRow(context.getString(R.string.diagnostic_refresh), context.getString(R.string.diagnostic_refresh_hint), modifier = modifier,
+                    2 -> PortalActionRow(strings.getString(R.string.probe_title), strings.getString(R.string.diagnostic_probe_hint), modifier = modifier, onClick = onOpenProbe)
+                    else -> PortalActionRow(strings.getString(R.string.diagnostic_refresh), strings.getString(R.string.diagnostic_refresh_hint), modifier = modifier,
                         onClick = { ScenarioRuntime.refreshDiagnostics() })
                 }
             }
         }
-        item { Text(context.getString(R.string.diagnostic_state), style = MaterialTheme.typography.titleMedium) }
+        item { Text(strings.getString(R.string.diagnostic_state), style = MaterialTheme.typography.titleMedium) }
         item { SelectionContainer { Text(runtimeDetails(context, state), style = MaterialTheme.typography.bodySmall) } }
-        item { Text(context.getString(R.string.diagnostic_capabilities), style = MaterialTheme.typography.titleMedium) }
+        item { Text(strings.getString(R.string.diagnostic_capabilities), style = MaterialTheme.typography.titleMedium) }
         item {
             SelectionContainer {
                 Text(state.capabilities.entries.joinToString("\n\n") { (capability, status) ->
-                    "${context.getString(capabilityLabel(capability))} · ${when (status.availability) {
-                        Availability.AVAILABLE -> context.getString(R.string.diagnostic_available)
-                        Availability.REQUIRES_ACTION -> context.getString(R.string.diagnostic_setup)
-                        Availability.UNAVAILABLE -> context.getString(R.string.diagnostic_unavailable)
-                        Availability.EXPERIMENTAL -> context.getString(R.string.diagnostic_experiment)
+                    "${strings.getString(capabilityLabel(capability))} · ${when (status.availability) {
+                        Availability.AVAILABLE -> strings.getString(R.string.diagnostic_available)
+                        Availability.REQUIRES_ACTION -> strings.getString(R.string.diagnostic_setup)
+                        Availability.UNAVAILABLE -> strings.getString(R.string.diagnostic_unavailable)
+                        Availability.EXPERIMENTAL -> strings.getString(R.string.diagnostic_experiment)
                     }}\n${status.reason}"
-                }.ifBlank { context.getString(R.string.diagnostic_empty) }, style = MaterialTheme.typography.bodySmall)
+                }.ifBlank { strings.getString(R.string.diagnostic_empty) }, style = MaterialTheme.typography.bodySmall)
             }
         }
     }
@@ -115,6 +118,7 @@ private fun LogConsole(onExport: () -> Unit) {
     val backend by remember(runtime) { derivedStateOf { runtime.value.backend } }
     val events by ScenarioRuntime.diagnostics.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val strings = LocalResources.current
     var filter by rememberSaveable { mutableIntStateOf(0) }
     var clearedAt by rememberSaveable { mutableLongStateOf(0L) }
     val visible = remember(events, filter, clearedAt, backend) {
@@ -130,7 +134,7 @@ private fun LogConsole(onExport: () -> Unit) {
     }
     Column(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 6.dp)) {
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            listOf(context.getString(R.string.diagnostic_all), context.getString(R.string.diagnostic_errors), context.getString(R.string.diagnostic_current)).forEachIndexed { index, label ->
+            listOf(strings.getString(R.string.diagnostic_all), strings.getString(R.string.diagnostic_errors), strings.getString(R.string.diagnostic_current)).forEachIndexed { index, label ->
                 FilterChip(selected = filter == index, onClick = { filter = index }, label = { Text(label) })
             }
         }
@@ -141,7 +145,7 @@ private fun LogConsole(onExport: () -> Unit) {
                     LazyColumn(reverseLayout = true, contentPadding = PaddingValues(10.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp, androidx.compose.ui.Alignment.Top),
                         modifier = Modifier.fillMaxSize().testTag("runtime-log-console")) {
-                        if (lines.isEmpty()) item { Text(context.getString(R.string.diagnostic_wait), style = MaterialTheme.typography.bodySmall) }
+                        if (lines.isEmpty()) item { Text(strings.getString(R.string.diagnostic_wait), style = MaterialTheme.typography.bodySmall) }
                         items(lines) { line ->
                             Text(line, style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace))
                         }
@@ -150,14 +154,14 @@ private fun LogConsole(onExport: () -> Unit) {
             }
         }
         Row(Modifier.horizontalScroll(rememberScrollState()), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-            Text(context.getString(R.string.diagnostic_count, visible.size), style = MaterialTheme.typography.labelMedium)
+            Text(strings.getString(R.string.diagnostic_count, visible.size), style = MaterialTheme.typography.labelMedium)
             TextButton(enabled = lines.isNotEmpty(), onClick = {
                 context.getSystemService(ClipboardManager::class.java).setPrimaryClip(
-                    ClipData.newPlainText(context.getString(R.string.diagnostic_logs), lines.asReversed().joinToString("\n")))
-                Toast.makeText(context, context.getString(R.string.diagnostic_copied), Toast.LENGTH_SHORT).show()
-            }) { Text(context.getString(R.string.common_copy)) }
-            TextButton(onClick = { clearedAt = System.currentTimeMillis() }) { Text(context.getString(R.string.diagnostic_clear)) }
-            TextButton(onClick = onExport) { Text(context.getString(R.string.diagnostic_export)) }
+                    ClipData.newPlainText(strings.getString(R.string.diagnostic_logs), lines.asReversed().joinToString("\n")))
+                Toast.makeText(context, strings.getString(R.string.diagnostic_copied), Toast.LENGTH_SHORT).show()
+            }) { Text(strings.getString(R.string.common_copy)) }
+            TextButton(onClick = { clearedAt = System.currentTimeMillis() }) { Text(strings.getString(R.string.diagnostic_clear)) }
+            TextButton(onClick = onExport) { Text(strings.getString(R.string.diagnostic_export)) }
         }
     }
 }

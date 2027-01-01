@@ -9,6 +9,7 @@ import android.location.Location
 import android.location.LocationManager
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.core.location.LocationListenerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -22,25 +23,26 @@ internal data class SatelliteObservation(val satellites: List<SatelliteData>, va
 @Composable
 internal fun observeSatellites(simulating: Boolean, revision: Int = 0): SatelliteObservation {
     val context = LocalContext.current
+    val strings = LocalResources.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val locationManager = remember(context) { context.getSystemService(Context.LOCATION_SERVICE) as? LocationManager }
     var satellites by remember(simulating, revision) { mutableStateOf<List<SatelliteData>>(emptyList()) }
-    var observationMessage by remember(simulating, revision) { mutableStateOf(context.getString(R.string.sat_wait)) }
+    var observationMessage by remember(simulating, revision) { mutableStateOf(strings.getString(R.string.sat_wait)) }
     LaunchedEffect(locationManager, lifecycle, revision, simulating) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             val manager = locationManager ?: run {
-                observationMessage = context.getString(R.string.sat_no_service)
+                observationMessage = strings.getString(R.string.sat_no_service)
                 return@repeatOnLifecycle
             }
             var listening = true
             val callback = object : GnssStatus.Callback() {
                 override fun onStarted() {
-                    if (listening) observationMessage = context.getString(R.string.sat_wait)
+                    if (listening) observationMessage = strings.getString(R.string.sat_wait)
                 }
                 override fun onStopped() {
                     if (listening) {
                         satellites = emptyList()
-                        observationMessage = context.getString(R.string.sat_stopped)
+                        observationMessage = strings.getString(R.string.sat_stopped)
                     }
                 }
 
@@ -75,34 +77,34 @@ internal fun observeSatellites(simulating: Boolean, revision: Int = 0): Satellit
             val locationListener = object : LocationListenerCompat {
                 override fun onLocationChanged(location: Location) = Unit
                 override fun onProviderDisabled(provider: String) {
-                    if (listening) { satellites = emptyList(); observationMessage = context.getString(R.string.sat_location_off) }
+                    if (listening) { satellites = emptyList(); observationMessage = strings.getString(R.string.sat_location_off) }
                 }
                 override fun onProviderEnabled(provider: String) {
-                    if (listening) observationMessage = context.getString(R.string.sat_wait)
+                    if (listening) observationMessage = strings.getString(R.string.sat_wait)
                 }
             }
             if (androidx.core.content.ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
                 try {
-                    check(manager.registerGnssStatusCallback(callback, android.os.Handler(android.os.Looper.getMainLooper()))) { context.getString(R.string.sat_rejected) }
+                    check(manager.registerGnssStatusCallback(callback, android.os.Handler(android.os.Looper.getMainLooper()))) { strings.getString(R.string.sat_rejected) }
                     if (!simulating) {
                         // Status callbacks alone do not turn on the GNSS receiver. Keep it active
                         // only while this screen is resumed and no simulated scene is running.
-                        check(manager.allProviders.contains(LocationManager.GPS_PROVIDER)) { context.getString(R.string.sat_no_gps) }
+                        check(manager.allProviders.contains(LocationManager.GPS_PROVIDER)) { strings.getString(R.string.sat_no_gps) }
                         observationMessage = if (manager.isProviderEnabled(LocationManager.GPS_PROVIDER))
-                            context.getString(R.string.sat_wait) else context.getString(R.string.sat_location_off)
+                            strings.getString(R.string.sat_wait) else strings.getString(R.string.sat_location_off)
                         manager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1_000L, 0f,
                             locationListener, android.os.Looper.getMainLooper())
                     }
                 } catch (_: SecurityException) {
                     satellites = emptyList()
-                    observationMessage = context.getString(R.string.sat_need_precise)
+                    observationMessage = strings.getString(R.string.sat_need_precise)
                 } catch (error: Exception) {
                     satellites = emptyList()
-                    observationMessage = error.message ?: context.getString(R.string.sat_failed)
+                    observationMessage = error.message ?: strings.getString(R.string.sat_failed)
                 }
             } else {
                 satellites = emptyList()
-                observationMessage = context.getString(R.string.sat_need_precise)
+                observationMessage = strings.getString(R.string.sat_need_precise)
                 return@repeatOnLifecycle
             }
             try { awaitCancellation() }

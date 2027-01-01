@@ -16,6 +16,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -46,6 +47,7 @@ internal fun QuickReplayCard(
     onManage: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
+    val strings = LocalResources.current
     val scope = rememberCoroutineScope()
     val revision = preferenceRevision()
     val state by model.state.collectAsStateWithLifecycle()
@@ -59,9 +61,9 @@ internal fun QuickReplayCard(
     }
     val environmentLabel = remember(revision) {
         when {
-            context.environmentSourceMode == "REPLAY" -> context.replayEnvironmentName.ifEmpty { context.getString(R.string.replay_selected) }
-            context.environmentSourceMode == "PROCEDURAL" -> context.getString(R.string.replay_procedural)
-            else -> context.getString(R.string.replay_auto)
+            context.environmentSourceMode == "REPLAY" -> context.replayEnvironmentName.ifEmpty { strings.getString(R.string.replay_selected) }
+            context.environmentSourceMode == "PROCEDURAL" -> strings.getString(R.string.replay_procedural)
+            else -> strings.getString(R.string.replay_auto)
         }
     }
     val satelliteLabelRes = remember(revision) {
@@ -73,51 +75,51 @@ internal fun QuickReplayCard(
             else -> R.string.replay_sky
         }
     }
-    val satelliteLabel = context.getString(satelliteLabelRes)
+    val satelliteLabel = strings.getString(satelliteLabelRes)
     var picker by rememberSaveable { mutableStateOf<String?>(null) }
     PortalCard {
         Column(verticalArrangement = Arrangement.spacedBy(PortalSpacing.sm)) {
-            PortalSectionTitle(context.getString(R.string.replay_title))
+            PortalSectionTitle(strings.getString(R.string.replay_title))
             if (state.busy || state.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
             if (environment) Box {
-                PortalActionRow(context.getString(R.string.replay_environment), environmentLabel, { picker = "environment" }, enabled = !state.busy && runtime.backend != BackendType.MOCK_PROVIDER)
+                PortalActionRow(strings.getString(R.string.replay_environment), environmentLabel, { picker = "environment" }, enabled = !state.busy && runtime.backend != BackendType.MOCK_PROVIDER)
                 DropdownMenu(expanded = picker == "environment", onDismissRequest = { picker = null }) {
-                    DropdownMenuItem(text = { Text(context.getString(R.string.replay_disable_environment)) }, onClick = { picker = null; model.disableEnvironment() })
-                    DropdownMenuItem(text = { Text(context.getString(R.string.replay_procedural)) }, onClick = { picker = null; model.environment("") })
+                    DropdownMenuItem(text = { Text(strings.getString(R.string.replay_disable_environment)) }, onClick = { picker = null; model.disableEnvironment() })
+                    DropdownMenuItem(text = { Text(strings.getString(R.string.replay_procedural)) }, onClick = { picker = null; model.environment("") })
                     state.names.forEach { name ->
                         DropdownMenuItem(text = { Text(name) }, onClick = { picker = null; model.environment(name) })
                     }
-                    if (state.names.isEmpty() && !state.loading) DropdownMenuItem(text = { Text(context.getString(R.string.replay_no_environments)) }, onClick = {}, enabled = false)
-                    DropdownMenuItem(text = { Text(context.getString(R.string.replay_refresh)) }, onClick = { picker = null; scope.launch { model.refresh() } })
+                    if (state.names.isEmpty() && !state.loading) DropdownMenuItem(text = { Text(strings.getString(R.string.replay_no_environments)) }, onClick = {}, enabled = false)
+                    DropdownMenuItem(text = { Text(strings.getString(R.string.replay_refresh)) }, onClick = { picker = null; scope.launch { model.refresh() } })
                 }
             }
             if (satellite) Box {
-                PortalActionRow(context.getString(R.string.replay_satellites), satelliteLabel, { picker = "satellite" }, enabled = !state.busy && runtime.backend != BackendType.MOCK_PROVIDER)
+                PortalActionRow(strings.getString(R.string.replay_satellites), satelliteLabel, { picker = "satellite" }, enabled = !state.busy && runtime.backend != BackendType.MOCK_PROVIDER)
                 DropdownMenu(expanded = picker == "satellite", onDismissRequest = { picker = null }) {
-                    DropdownMenuItem(text = { Text(context.getString(R.string.replay_disable_satellites)) }, onClick = { picker = null; model.satellite(null) })
-                    DropdownMenuItem(text = { Text(context.getString(R.string.replay_sky_hint)) }, onClick = { picker = null; model.satellite(GnssSimulationMode.AUTONOMOUS) })
-                    DropdownMenuItem(text = { Text(context.getString(R.string.replay_recent)) }, onClick = { picker = null; model.satellite(GnssSimulationMode.REPLAY) })
+                    DropdownMenuItem(text = { Text(strings.getString(R.string.replay_disable_satellites)) }, onClick = { picker = null; model.satellite(null) })
+                    DropdownMenuItem(text = { Text(strings.getString(R.string.replay_sky_hint)) }, onClick = { picker = null; model.satellite(GnssSimulationMode.AUTONOMOUS) })
+                    DropdownMenuItem(text = { Text(strings.getString(R.string.replay_recent)) }, onClick = { picker = null; model.satellite(GnssSimulationMode.REPLAY) })
                 }
             }
             Text(
-                if (runtime.backend == BackendType.MOCK_PROVIDER) context.getString(R.string.replay_system_hint)
-                else if (runtime.isActive) context.getString(R.string.replay_apply_now) else context.getString(R.string.replay_apply_later),
+                if (runtime.backend == BackendType.MOCK_PROVIDER) strings.getString(R.string.replay_system_hint)
+                else if (runtime.isActive) strings.getString(R.string.replay_apply_now) else strings.getString(R.string.replay_apply_later),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             if (environment && context.environmentSourceMode == "REPLAY" && context.mockWifiEnabled) {
-                Text(context.getString(R.string.replay_area), style = MaterialTheme.typography.bodySmall,
+                Text(strings.getString(R.string.replay_area), style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            if (satellite && satelliteLabelRes == R.string.replay_recent) Text(context.getString(R.string.replay_capture_hint),
+            if (satellite && satelliteLabelRes == R.string.replay_recent) Text(strings.getString(R.string.replay_capture_hint),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (runtime.isActive && runtime.backend != BackendType.MOCK_PROVIDER) Button(
                 onClick = model::replay, enabled = !state.busy, modifier = Modifier.fillMaxWidth(),
-            ) { Text(context.getString(R.string.replay_now)) }
-            onManage?.let { PortalActionRow(context.getString(R.string.replay_manage), onClick = it) }
+            ) { Text(strings.getString(R.string.replay_now)) }
+            onManage?.let { PortalActionRow(strings.getString(R.string.replay_manage), onClick = it) }
             state.message?.let { Text(it, style = MaterialTheme.typography.bodySmall,
                 color = if (state.failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant) }
             if (state.failed && !state.busy) {
-                TextButton(onClick = { scope.launch { model.refresh() } }) { Text(context.getString(R.string.nearby_cells_retry)) }
+                TextButton(onClick = { scope.launch { model.refresh() } }) { Text(strings.getString(R.string.nearby_cells_retry)) }
             }
         }
     }

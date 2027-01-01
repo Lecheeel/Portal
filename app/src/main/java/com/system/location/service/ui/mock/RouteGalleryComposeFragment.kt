@@ -3,7 +3,7 @@ package com.system.location.service.ui.mock
 
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -195,7 +195,7 @@ private fun LibraryScreen(
 
     val state by model.state.collectAsStateWithLifecycle()
     val runtime by ScenarioRuntime.state.collectAsStateWithLifecycle()
-    val context = LocalContext.current
+    val strings = LocalResources.current
     var query by rememberSaveable { mutableStateOf("") }
     var selectedItem by remember { mutableStateOf<LibraryItem?>(null) }
     var renameTarget by remember { mutableStateOf<LibraryItem?>(null) }
@@ -280,7 +280,7 @@ private fun LibraryScreen(
                                 R.string.library_duplicate -> {
                                     renameIsCopy = true
                                     renameTarget = item
-                                    renameValue = context.getString(R.string.library_copy_name, item.title.removePrefix("★ "))
+                                    renameValue = strings.getString(R.string.library_copy_name, item.title.removePrefix("★ "))
                                 }
                                 R.string.library_delete -> model.delete(item.kind, item.id)
                                 R.string.library_toggle_favorite -> model.favorite(item.kind, item.id)

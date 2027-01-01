@@ -49,6 +49,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -136,6 +137,7 @@ internal fun HomeScreen(
     onMapType: () -> Boolean,
 ) {
     val context = LocalContext.current
+    val strings = LocalResources.current
     val runtime by remember(mockModel) {
         mockModel.runtimeState.map { HomeRuntimeUi(it.phase) }.distinctUntilChanged()
     }.collectAsStateWithLifecycle(initialValue = remember(mockModel) { HomeRuntimeUi(mockModel.runtimeState.value.phase) })
@@ -182,7 +184,7 @@ internal fun HomeScreen(
             request = { text, reply -> requestSearch(text, reply) },
             render = { result ->
                 suggestions = result
-                if (result.isEmpty()) Toast.makeText(context, context.getString(R.string.home_no_result), Toast.LENGTH_SHORT).show()
+                if (result.isEmpty()) Toast.makeText(context, strings.getString(R.string.home_no_result), Toast.LENGTH_SHORT).show()
             },
         )
     }
@@ -218,7 +220,7 @@ internal fun HomeScreen(
     if (suggestions.isNotEmpty()) {
         AlertDialog(
             onDismissRequest = ::dismissSearch,
-            title = { Text(context.getString(R.string.home_pick)) },
+            title = { Text(strings.getString(R.string.home_pick)) },
             text = {
                 LazyColumn(Modifier.height(300.dp)) {
                     items(suggestions) { suggestion ->
@@ -231,7 +233,7 @@ internal fun HomeScreen(
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = ::dismissSearch) { Text(context.getString(R.string.common_cancel)) } },
+            confirmButton = { TextButton(onClick = ::dismissSearch) { Text(strings.getString(R.string.common_cancel)) } },
         )
     }
 
@@ -241,41 +243,41 @@ internal fun HomeScreen(
         var editedName by remember(point.coordinate, point.savedId) { mutableStateOf<String?>(null) }
         var editedAddress by remember(point.coordinate, point.savedId) { mutableStateOf<String?>(null) }
         val coordinates = String.format(Locale.ROOT, "%.6f, %.6f", point.coordinate.latitude, point.coordinate.longitude)
-        val saveName = editedName ?: point.name.orEmpty().ifBlank { point.address.ifBlank { context.getString(R.string.home_point_name, coordinates) } }
+        val saveName = editedName ?: point.name.orEmpty().ifBlank { point.address.ifBlank { strings.getString(R.string.home_point_name, coordinates) } }
         val saveAddress = editedAddress ?: point.address.ifBlank { coordinates }
         AlertDialog(
             onDismissRequest = { saveDialog = false },
-            title = { Text(context.getString(R.string.home_save_title)) },
+            title = { Text(strings.getString(R.string.home_save_title)) },
             text = {
                 Column {
-                    OutlinedTextField(saveName, { editedName = it }, label = { Text(context.getString(R.string.name)) }, singleLine = true)
+                    OutlinedTextField(saveName, { editedName = it }, label = { Text(strings.getString(R.string.name)) }, singleLine = true)
                     Spacer(Modifier.height(8.dp))
-                    OutlinedTextField(saveAddress, { editedAddress = it }, label = { Text(context.getString(R.string.address)) }, singleLine = true)
+                    OutlinedTextField(saveAddress, { editedAddress = it }, label = { Text(strings.getString(R.string.address)) }, singleLine = true)
                 }
             },
             confirmButton = {
                 TextButton(onClick = {
                     if (saveName.isBlank()) {
-                        Toast.makeText(context, context.getString(R.string.home_missing), Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, strings.getString(R.string.home_missing), Toast.LENGTH_SHORT).show()
                     } else {
                         onSaveLocation(saveName, saveAddress.ifBlank { saveName }, point.coordinate.latitude, point.coordinate.longitude)
                         saveDialog = false
                     }
-                }) { Text(context.getString(R.string.common_save)) }
+                }) { Text(strings.getString(R.string.common_save)) }
             },
-            dismissButton = { TextButton(onClick = { saveDialog = false }) { Text(context.getString(R.string.common_cancel)) } },
+            dismissButton = { TextButton(onClick = { saveDialog = false }) { Text(strings.getString(R.string.common_cancel)) } },
         )
     }
 
     if (coordinateDialog) {
         AlertDialog(
             onDismissRequest = { coordinateDialog = false },
-            title = { Text(context.getString(R.string.goto_location)) },
+            title = { Text(strings.getString(R.string.goto_location)) },
             text = {
                 Column {
-                    OutlinedTextField(latInput, { latInput = it }, label = { Text(context.getString(R.string.common_latitude)) }, singleLine = true)
+                    OutlinedTextField(latInput, { latInput = it }, label = { Text(strings.getString(R.string.common_latitude)) }, singleLine = true)
                     Spacer(Modifier.height(8.dp))
-                    OutlinedTextField(lonInput, { lonInput = it }, label = { Text(context.getString(R.string.common_longitude)) }, singleLine = true)
+                    OutlinedTextField(lonInput, { lonInput = it }, label = { Text(strings.getString(R.string.common_longitude)) }, singleLine = true)
                 }
             },
             confirmButton = {
@@ -283,14 +285,14 @@ internal fun HomeScreen(
                     val lat = latInput.toDoubleOrNull()
                     val lon = lonInput.toDoubleOrNull()
                     if (lat == null || lon == null || lat !in -90.0..90.0 || lon !in -180.0..180.0) {
-                        Toast.makeText(context, context.getString(R.string.home_bad_coord), Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, strings.getString(R.string.home_bad_coord), Toast.LENGTH_SHORT).show()
                     } else {
                         onTarget(lat to lon, null, "")
                         coordinateDialog = false
                     }
-                }) { Text(context.getString(R.string.common_ok)) }
+                }) { Text(strings.getString(R.string.common_ok)) }
             },
-            dismissButton = { TextButton(onClick = { coordinateDialog = false }) { Text(context.getString(R.string.common_cancel)) } },
+            dismissButton = { TextButton(onClick = { coordinateDialog = false }) { Text(strings.getString(R.string.common_cancel)) } },
         )
     }
 
@@ -328,26 +330,26 @@ internal fun HomeScreen(
                 Card(modifier = Modifier.padding(end = if (compact) 64.dp else 0.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                     if (compact) Row(Modifier.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(if (location.loading) context.getString(R.string.home_locating) else location.issue?.let { stringResource(it.message) } ?: context.getString(R.string.home_browse_hint),
+                        Text(if (location.loading) strings.getString(R.string.home_locating) else location.issue?.let { stringResource(it.message) } ?: strings.getString(R.string.home_browse_hint),
                             modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall,
                             maxLines = 2, overflow = TextOverflow.Ellipsis)
                         location.issue?.let { issue -> TextButton(onClick = onLocationRecovery) { Text(stringResource(issue.action)) } }
-                        if (!location.mapVisible) TextButton(onClick = onBrowse) { Text(context.getString(R.string.home_browse)) }
+                        if (!location.mapVisible) TextButton(onClick = onBrowse) { Text(strings.getString(R.string.home_browse)) }
                     } else Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (location.loading) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                 androidx.compose.material3.CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
-                                Text(context.getString(R.string.home_locating), style = MaterialTheme.typography.titleSmall)
+                                Text(strings.getString(R.string.home_locating), style = MaterialTheme.typography.titleSmall)
                             }
-                            Text(context.getString(R.string.home_display_only), style = MaterialTheme.typography.bodySmall)
+                            Text(strings.getString(R.string.home_display_only), style = MaterialTheme.typography.bodySmall)
                         } else {
-                            Text(location.issue?.let { stringResource(it.message) } ?: context.getString(R.string.home_browse_search), style = MaterialTheme.typography.bodyMedium)
+                            Text(location.issue?.let { stringResource(it.message) } ?: strings.getString(R.string.home_browse_search), style = MaterialTheme.typography.bodyMedium)
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             location.issue?.let { issue ->
                                 TextButton(onClick = onLocationRecovery) { Text(stringResource(issue.action)) }
                             }
-                            if (!location.mapVisible) TextButton(onClick = onBrowse) { Text(context.getString(R.string.home_browse)) }
+                            if (!location.mapVisible) TextButton(onClick = onBrowse) { Text(strings.getString(R.string.home_browse)) }
                         }
                     }
                 }
@@ -362,7 +364,7 @@ internal fun HomeScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(
-                            target.name ?: context.getString(R.string.target_location),
+                            target.name ?: strings.getString(R.string.target_location),
                             style = MaterialTheme.typography.titleMedium,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -370,17 +372,17 @@ internal fun HomeScreen(
                         Text(
                             (target.selection as? HomeSelection.Route)?.saved?.let { stringResource(R.string.home_route_summary, it.route.points.size, it.mode.homeLabel()) }
                                 ?: target.point?.let { (lat, lon) -> String.format(Locale.ROOT, "%.6f, %.6f", lat, lon) }
-                                ?: context.getString(R.string.home_pick_map),
+                                ?: strings.getString(R.string.home_pick_map),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                     IconButton(onClick = { saveDialog = true }, enabled = target.point != null) {
-                        Icon(painterResource(R.drawable.ic_home_save), contentDescription = context.getString(R.string.save_location))
+                        Icon(painterResource(R.drawable.ic_home_save), contentDescription = strings.getString(R.string.save_location))
                     }
                     IconButton(onClick = onRocker) {
                         Icon(painterResource(R.drawable.ic_home_rocker),
-                            contentDescription = if (RockerOverlay.isVisible) context.getString(R.string.home_hide_overlay) else context.getString(R.string.home_show_overlay))
+                            contentDescription = if (RockerOverlay.isVisible) strings.getString(R.string.home_hide_overlay) else strings.getString(R.string.home_show_overlay))
                     }
                 }
                 target.message?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
@@ -407,14 +409,14 @@ internal fun HomeScreen(
             horizontalAlignment = Alignment.End,
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            HomeMapButton(R.drawable.ic_home_layers, context.getString(R.string.home_layers)) { onMapType() }
-            HomeMapButton(R.drawable.ic_home_route, context.getString(R.string.home_target)) {
+            HomeMapButton(R.drawable.ic_home_layers, strings.getString(R.string.home_layers)) { onMapType() }
+            HomeMapButton(R.drawable.ic_home_route, strings.getString(R.string.home_target)) {
                 targetPicker = true
                 onOpenTargets()
             }
-            HomeMapButton(R.drawable.baseline_satellite_alt_24, context.getString(R.string.home_replay)) { replayPicker = true }
-            HomeMapButton(R.drawable.ic_home_coordinates, context.getString(R.string.home_coordinates)) { coordinateDialog = true }
-            HomeMapButton(R.drawable.ic_home_locate, if (runtime.isActive) context.getString(R.string.home_center_mock) else context.getString(R.string.home_center_real), onLocate)
+            HomeMapButton(R.drawable.baseline_satellite_alt_24, strings.getString(R.string.home_replay)) { replayPicker = true }
+            HomeMapButton(R.drawable.ic_home_coordinates, strings.getString(R.string.home_coordinates)) { coordinateDialog = true }
+            HomeMapButton(R.drawable.ic_home_locate, if (runtime.isActive) strings.getString(R.string.home_center_mock) else strings.getString(R.string.home_center_real), onLocate)
         }
 
     }

@@ -1,6 +1,6 @@
 package com.system.location.service.ui.environment
 
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -30,19 +30,19 @@ internal fun EnvironmentBleBeaconPage(
     var rssi by rememberSaveable(initial?.address) { mutableStateOf(initial?.rssi?.toString() ?: "-65") }
     var scanRecord by rememberSaveable(initial?.address) { mutableStateOf(initial?.scanRecordHex.orEmpty()) }
     var txPower by rememberSaveable(initial?.address) { mutableStateOf(initial?.txPowerDbm?.toString().orEmpty()) }
-    val context = LocalContext.current
+    val strings = LocalResources.current
     var validationError by remember { mutableStateOf<String?>(null) }
     EnvironmentEditorPage(
         onBack = onDismiss,
-        title = { Text(if (initial == null) context.getString(R.string.field_ble_add) else context.getString(R.string.field_ble_edit)) },
+        title = { Text(if (initial == null) strings.getString(R.string.field_ble_add) else strings.getString(R.string.field_ble_edit)) },
         text = {
             Column(Modifier.fillMaxWidth().fillMaxSize(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    item { OutlinedTextField(address, { address = it }, modifier = Modifier.fillMaxWidth(), label = { Text(context.getString(R.string.field_address)) }, singleLine = true) }
-                    item { OutlinedTextField(name, { name = it }, modifier = Modifier.fillMaxWidth(), label = { Text(context.getString(R.string.field_name)) }, singleLine = true) }
+                    item { OutlinedTextField(address, { address = it }, modifier = Modifier.fillMaxWidth(), label = { Text(strings.getString(R.string.field_address)) }, singleLine = true) }
+                    item { OutlinedTextField(name, { name = it }, modifier = Modifier.fillMaxWidth(), label = { Text(strings.getString(R.string.field_name)) }, singleLine = true) }
                     item { OutlinedTextField(rssi, { rssi = it }, modifier = Modifier.fillMaxWidth(), label = { Text("RSSI (dBm)") }, singleLine = true) }
-                    item { OutlinedTextField(scanRecord, { scanRecord = it }, modifier = Modifier.fillMaxWidth(), label = { Text(context.getString(R.string.field_hex)) }) }
-                    item { OutlinedTextField(txPower, { txPower = it }, modifier = Modifier.fillMaxWidth(), label = { Text(context.getString(R.string.field_optional, "Tx Power dBm")) }, singleLine = true) }
+                    item { OutlinedTextField(scanRecord, { scanRecord = it }, modifier = Modifier.fillMaxWidth(), label = { Text(strings.getString(R.string.field_hex)) }) }
+                    item { OutlinedTextField(txPower, { txPower = it }, modifier = Modifier.fillMaxWidth(), label = { Text(strings.getString(R.string.field_optional, "Tx Power dBm")) }, singleLine = true) }
                     validationError?.let { message -> item { Text(message, color = MaterialTheme.colorScheme.error) } }
                 }
             }
@@ -52,17 +52,17 @@ internal fun EnvironmentBleBeaconPage(
                 runCatching {
                     val rawAdvertisement = scanRecord.trim().ifEmpty { null }
                     require(rawAdvertisement == null || BleBeacon.isValidAdvertisementHex(rawAdvertisement)) {
-                        context.getString(R.string.field_bad_hex)
+                        strings.getString(R.string.field_bad_hex)
                     }
                     BleBeacon(address.trim(), name.trim(), rssi.toInt(), rawAdvertisement,
                         txPower.trim().takeIf(String::isNotEmpty)?.toInt())
                 }.mapCatching { onSave(it) }.onFailure {
-                    val message = it.message ?: context.getString(R.string.field_bad_ble)
+                    val message = it.message ?: strings.getString(R.string.field_bad_ble)
                     validationError = message
                 }
-            }) { Text(context.getString(R.string.field_ble_save)) }
+            }) { Text(strings.getString(R.string.field_ble_save)) }
         },
-        dismissButton = { TextButton(onDismiss) { Text(context.getString(R.string.common_cancel)) } },
+        dismissButton = { TextButton(onDismiss) { Text(strings.getString(R.string.common_cancel)) } },
     )
 }
 @Composable
@@ -78,24 +78,24 @@ internal fun EnvironmentWifiApPage(
     var capabilities by rememberSaveable(initial?.bssid) { mutableStateOf(initial?.capabilities ?: "[WPA2-PSK-CCMP][ESS]") }
     var standard by rememberSaveable(initial?.bssid) { mutableStateOf(initial?.standard?.toString() ?: "4") }
     var connected by rememberSaveable(initial?.bssid) { mutableStateOf(initial?.connected ?: false) }
-    val context = LocalContext.current
+    val strings = LocalResources.current
     var validationError by remember { mutableStateOf<String?>(null) }
     EnvironmentEditorPage(
         onBack = onDismiss,
-        title = { Text(if (initial == null) context.getString(R.string.field_wifi_add) else context.getString(R.string.field_wifi_edit)) },
+        title = { Text(if (initial == null) strings.getString(R.string.field_wifi_add) else strings.getString(R.string.field_wifi_edit)) },
         text = {
             Column(Modifier.fillMaxWidth().fillMaxSize(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     item { OutlinedTextField(ssid, { ssid = it }, modifier = Modifier.fillMaxWidth(), label = { Text("SSID") }, singleLine = true) }
                     item { OutlinedTextField(bssid, { bssid = it }, modifier = Modifier.fillMaxWidth(), label = { Text("BSSID") }, singleLine = true) }
                     item { OutlinedTextField(rssi, { rssi = it }, modifier = Modifier.fillMaxWidth(), label = { Text("RSSI (dBm)") }, singleLine = true) }
-                    item { OutlinedTextField(frequency, { frequency = it }, modifier = Modifier.fillMaxWidth(), label = { Text(context.getString(R.string.field_frequency)) }, singleLine = true) }
+                    item { OutlinedTextField(frequency, { frequency = it }, modifier = Modifier.fillMaxWidth(), label = { Text(strings.getString(R.string.field_frequency)) }, singleLine = true) }
                     item { OutlinedTextField(capabilities, { capabilities = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Capabilities") }) }
-                    item { OutlinedTextField(standard, { standard = it }, modifier = Modifier.fillMaxWidth(), label = { Text(context.getString(R.string.field_standard)) }, singleLine = true) }
+                    item { OutlinedTextField(standard, { standard = it }, modifier = Modifier.fillMaxWidth(), label = { Text(strings.getString(R.string.field_standard)) }, singleLine = true) }
                     item {
                         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                             Checkbox(checked = connected, onCheckedChange = { connected = it })
-                            Text(context.getString(R.string.field_connected))
+                            Text(strings.getString(R.string.field_connected))
                         }
                     }
                     validationError?.let { message -> item { Text(message, color = MaterialTheme.colorScheme.error) } }
@@ -107,17 +107,17 @@ internal fun EnvironmentWifiApPage(
                 runCatching {
                     val mhz = frequency.toInt()
                     val channel = requireNotNull(WifiAp.channelForFrequencyMhz(mhz)) {
-                        context.getString(R.string.field_bad_freq)
+                        strings.getString(R.string.field_bad_freq)
                     }
                     WifiAp(ssid.trim(), bssid.trim(), rssi.toInt(), mhz, channel,
                         capabilities.trim(), standard.toInt(), connected)
                 }.mapCatching { onSave(it) }.onFailure {
-                    val message = it.message ?: context.getString(R.string.field_bad_wifi)
+                    val message = it.message ?: strings.getString(R.string.field_bad_wifi)
                     validationError = message
                 }
-            }) { Text(context.getString(R.string.field_wifi_save)) }
+            }) { Text(strings.getString(R.string.field_wifi_save)) }
         },
-        dismissButton = { TextButton(onDismiss) { Text(context.getString(R.string.common_cancel)) } },
+        dismissButton = { TextButton(onDismiss) { Text(strings.getString(R.string.common_cancel)) } },
     )
 }
 
@@ -138,28 +138,28 @@ internal fun EnvironmentCdmaTowerPage(
     var evdoEcio by rememberSaveable(initial?.baseStationId) { mutableStateOf(initial?.evdoEcio?.toString().orEmpty()) }
     var evdoSnr by rememberSaveable(initial?.baseStationId) { mutableStateOf(initial?.evdoSnr?.toString().orEmpty()) }
     var registered by rememberSaveable(initial?.baseStationId) { mutableStateOf(initial?.registered ?: false) }
-    val context = LocalContext.current
+    val strings = LocalResources.current
     var validationError by remember { mutableStateOf<String?>(null) }
     EnvironmentEditorPage(
         onBack = onDismiss,
-        title = { Text(if (initial == null) context.getString(R.string.field_cdma_add) else context.getString(R.string.field_cdma_edit)) },
+        title = { Text(if (initial == null) strings.getString(R.string.field_cdma_add) else strings.getString(R.string.field_cdma_edit)) },
         text = {
             Column(Modifier.fillMaxWidth().fillMaxSize(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     item { OutlinedTextField(systemId, { systemId = it }, modifier = Modifier.fillMaxWidth(), label = { Text("SID") }, singleLine = true) }
                     item { OutlinedTextField(networkId, { networkId = it }, modifier = Modifier.fillMaxWidth(), label = { Text("NID") }, singleLine = true) }
                     item { OutlinedTextField(baseStationId, { baseStationId = it }, modifier = Modifier.fillMaxWidth(), label = { Text("BID") }, singleLine = true) }
-                    item { OutlinedTextField(latitude, { latitude = it }, modifier = Modifier.fillMaxWidth(), label = { Text(context.getString(R.string.field_lat)) }, singleLine = true) }
-                    item { OutlinedTextField(longitude, { longitude = it }, modifier = Modifier.fillMaxWidth(), label = { Text(context.getString(R.string.field_lon)) }, singleLine = true) }
-                    item { OutlinedTextField(cdmaDbm, { cdmaDbm = it }, modifier = Modifier.fillMaxWidth(), label = { Text(context.getString(R.string.field_optional, "CDMA dBm")) }, singleLine = true) }
-                    item { OutlinedTextField(cdmaEcio, { cdmaEcio = it }, modifier = Modifier.fillMaxWidth(), label = { Text(context.getString(R.string.field_optional, "CDMA Ec/Io")) }, singleLine = true) }
-                    item { OutlinedTextField(evdoDbm, { evdoDbm = it }, modifier = Modifier.fillMaxWidth(), label = { Text(context.getString(R.string.field_optional, "EVDO dBm")) }, singleLine = true) }
-                    item { OutlinedTextField(evdoEcio, { evdoEcio = it }, modifier = Modifier.fillMaxWidth(), label = { Text(context.getString(R.string.field_optional, "EVDO Ec/Io")) }, singleLine = true) }
-                    item { OutlinedTextField(evdoSnr, { evdoSnr = it }, modifier = Modifier.fillMaxWidth(), label = { Text(context.getString(R.string.field_optional, "EVDO SNR")) }, singleLine = true) }
+                    item { OutlinedTextField(latitude, { latitude = it }, modifier = Modifier.fillMaxWidth(), label = { Text(strings.getString(R.string.field_lat)) }, singleLine = true) }
+                    item { OutlinedTextField(longitude, { longitude = it }, modifier = Modifier.fillMaxWidth(), label = { Text(strings.getString(R.string.field_lon)) }, singleLine = true) }
+                    item { OutlinedTextField(cdmaDbm, { cdmaDbm = it }, modifier = Modifier.fillMaxWidth(), label = { Text(strings.getString(R.string.field_optional, "CDMA dBm")) }, singleLine = true) }
+                    item { OutlinedTextField(cdmaEcio, { cdmaEcio = it }, modifier = Modifier.fillMaxWidth(), label = { Text(strings.getString(R.string.field_optional, "CDMA Ec/Io")) }, singleLine = true) }
+                    item { OutlinedTextField(evdoDbm, { evdoDbm = it }, modifier = Modifier.fillMaxWidth(), label = { Text(strings.getString(R.string.field_optional, "EVDO dBm")) }, singleLine = true) }
+                    item { OutlinedTextField(evdoEcio, { evdoEcio = it }, modifier = Modifier.fillMaxWidth(), label = { Text(strings.getString(R.string.field_optional, "EVDO Ec/Io")) }, singleLine = true) }
+                    item { OutlinedTextField(evdoSnr, { evdoSnr = it }, modifier = Modifier.fillMaxWidth(), label = { Text(strings.getString(R.string.field_optional, "EVDO SNR")) }, singleLine = true) }
                     item {
                         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                             Checkbox(checked = registered, onCheckedChange = { registered = it })
-                            Text(context.getString(R.string.field_registered))
+                            Text(strings.getString(R.string.field_registered))
                         }
                     }
                     validationError?.let { message -> item { Text(message, color = MaterialTheme.colorScheme.error) } }
@@ -184,12 +184,12 @@ internal fun EnvironmentCdmaTowerPage(
                         registered = registered,
                     )
                 }.mapCatching { onSave(it) }.onFailure {
-                    val message = it.message ?: context.getString(R.string.field_bad_cdma)
+                    val message = it.message ?: strings.getString(R.string.field_bad_cdma)
                     validationError = message
                 }
-            }) { Text(context.getString(R.string.field_cdma_save)) }
+            }) { Text(strings.getString(R.string.field_cdma_save)) }
         },
-        dismissButton = { TextButton(onDismiss) { Text(context.getString(R.string.common_cancel)) } },
+        dismissButton = { TextButton(onDismiss) { Text(strings.getString(R.string.common_cancel)) } },
     )
 }
 
@@ -216,17 +216,17 @@ internal fun EnvironmentCellTowerPage(
     var rsrq by rememberSaveable(initial?.cellId) { mutableStateOf(initial?.rsrq?.toString().orEmpty()) }
     var rssnr by rememberSaveable(initial?.cellId) { mutableStateOf(initial?.rssnr?.toString().orEmpty()) }
     var registered by rememberSaveable(initial?.cellId) { mutableStateOf(initial?.registered ?: false) }
-    val context = LocalContext.current
+    val strings = LocalResources.current
     var validationError by remember { mutableStateOf<String?>(null) }
     EnvironmentEditorPage(
         onBack = onDismiss,
-        title = { Text(if (initial == null) context.getString(R.string.field_cell_add) else context.getString(R.string.field_cell_edit)) },
+        title = { Text(if (initial == null) strings.getString(R.string.field_cell_add) else strings.getString(R.string.field_cell_edit)) },
         text = {
             Column(Modifier.fillMaxWidth().fillMaxSize(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     item {
                         Box {
-                            OutlinedButton(onClick = { typeMenu = true }) { Text(context.getString(R.string.field_type, type)) }
+                            OutlinedButton(onClick = { typeMenu = true }) { Text(strings.getString(R.string.field_type, type)) }
                             DropdownMenu(expanded = typeMenu, onDismissRequest = { typeMenu = false }) {
                                 CellType.entries.forEach { option ->
                                     DropdownMenuItem(text = { Text(option.name) }, onClick = {
@@ -242,15 +242,15 @@ internal fun EnvironmentCellTowerPage(
                     item {
                         Box {
                             OutlinedButton(onClick = { mncDigitsMenu = true }) {
-                                Text(context.getString(R.string.field_digits, mncDigits?.toString() ?: context.getString(R.string.field_unknown)))
+                                Text(strings.getString(R.string.field_digits, mncDigits?.toString() ?: strings.getString(R.string.field_unknown)))
                             }
                             DropdownMenu(expanded = mncDigitsMenu, onDismissRequest = { mncDigitsMenu = false }) {
-                                DropdownMenuItem(text = { Text(context.getString(R.string.field_unknown)) }, onClick = {
+                                DropdownMenuItem(text = { Text(strings.getString(R.string.field_unknown)) }, onClick = {
                                     mncDigits = null
                                     mncDigitsMenu = false
                                 })
                                 listOf(2, 3).forEach { digits ->
-                                    DropdownMenuItem(text = { Text(context.getString(R.string.field_length, digits)) }, onClick = {
+                                    DropdownMenuItem(text = { Text(strings.getString(R.string.field_length, digits)) }, onClick = {
                                         mnc = mnc.trim().filter(Char::isDigit).takeLast(digits).padStart(digits, '0')
                                         mncDigits = digits
                                         mncDigitsMenu = false
@@ -259,18 +259,18 @@ internal fun EnvironmentCellTowerPage(
                             }
                         }
                     }
-                    item { OutlinedTextField(operatorName, { operatorName = it }, modifier = Modifier.fillMaxWidth(), label = { Text(context.getString(R.string.field_carrier)) }, singleLine = true) }
+                    item { OutlinedTextField(operatorName, { operatorName = it }, modifier = Modifier.fillMaxWidth(), label = { Text(strings.getString(R.string.field_carrier)) }, singleLine = true) }
                     item { OutlinedTextField(areaCode, { areaCode = it }, modifier = Modifier.fillMaxWidth(), label = { Text("LAC / TAC") }, singleLine = true) }
                     item { OutlinedTextField(cellId, { cellId = it }, modifier = Modifier.fillMaxWidth(), label = { Text("CID / NCI") }, singleLine = true) }
-                    item { OutlinedTextField(pci, { pci = it }, modifier = Modifier.fillMaxWidth(), label = { Text(context.getString(R.string.field_optional, "PCI / PSC")) }, singleLine = true) }
-                    item { OutlinedTextField(arfcn, { arfcn = it }, modifier = Modifier.fillMaxWidth(), label = { Text(context.getString(R.string.field_optional, "ARFCN")) }, singleLine = true) }
+                    item { OutlinedTextField(pci, { pci = it }, modifier = Modifier.fillMaxWidth(), label = { Text(strings.getString(R.string.field_optional, "PCI / PSC")) }, singleLine = true) }
+                    item { OutlinedTextField(arfcn, { arfcn = it }, modifier = Modifier.fillMaxWidth(), label = { Text(strings.getString(R.string.field_optional, "ARFCN")) }, singleLine = true) }
                     item { OutlinedTextField(rsrp, { rsrp = it }, modifier = Modifier.fillMaxWidth(), label = { Text("RSRP / RSSI (dBm)") }, singleLine = true) }
-                    item { OutlinedTextField(rsrq, { rsrq = it }, modifier = Modifier.fillMaxWidth(), label = { Text(context.getString(R.string.field_optional, "RSRQ")) }, singleLine = true) }
-                    item { OutlinedTextField(rssnr, { rssnr = it }, modifier = Modifier.fillMaxWidth(), label = { Text(context.getString(R.string.field_optional, "RSSNR / SINR")) }, singleLine = true) }
+                    item { OutlinedTextField(rsrq, { rsrq = it }, modifier = Modifier.fillMaxWidth(), label = { Text(strings.getString(R.string.field_optional, "RSRQ")) }, singleLine = true) }
+                    item { OutlinedTextField(rssnr, { rssnr = it }, modifier = Modifier.fillMaxWidth(), label = { Text(strings.getString(R.string.field_optional, "RSSNR / SINR")) }, singleLine = true) }
                     item {
                         Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                             Checkbox(checked = registered, onCheckedChange = { registered = it })
-                            Text(context.getString(R.string.field_registered))
+                            Text(strings.getString(R.string.field_registered))
                         }
                     }
                     validationError?.let { message -> item { Text(message, color = MaterialTheme.colorScheme.error) } }
@@ -281,9 +281,9 @@ internal fun EnvironmentCellTowerPage(
             TextButton({
                 runCatching {
                     val mncText = mnc.trim()
-                    require(mncText.isNotEmpty() && mncText.all(Char::isDigit)) { context.getString(R.string.field_number) }
+                    require(mncText.isNotEmpty() && mncText.all(Char::isDigit)) { strings.getString(R.string.field_number) }
                     require(mncDigits == null || mncText.length == mncDigits) {
-                        context.getString(R.string.field_required, requireNotNull(mncDigits))
+                        strings.getString(R.string.field_required, requireNotNull(mncDigits))
                     }
                     CellTower(
                         type = type,
@@ -301,11 +301,11 @@ internal fun EnvironmentCellTowerPage(
                         operatorName = operatorName.trim().takeIf(String::isNotEmpty),
                     )
                 }.mapCatching { onSave(it) }.onFailure {
-                    val message = it.message ?: context.getString(R.string.field_bad_cell)
+                    val message = it.message ?: strings.getString(R.string.field_bad_cell)
                     validationError = message
                 }
-            }) { Text(context.getString(R.string.field_cell_save)) }
+            }) { Text(strings.getString(R.string.field_cell_save)) }
         },
-        dismissButton = { TextButton(onDismiss) { Text(context.getString(R.string.common_cancel)) } },
+        dismissButton = { TextButton(onDismiss) { Text(strings.getString(R.string.common_cancel)) } },
     )
 }

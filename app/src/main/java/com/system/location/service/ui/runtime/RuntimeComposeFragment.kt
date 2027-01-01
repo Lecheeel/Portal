@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
 import com.system.location.service.ui.navigation.setPortalPageContent
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.HorizontalDivider
@@ -68,7 +69,7 @@ private fun RuntimeScreen(sky: @Composable (Boolean, Boolean) -> Unit) {
     val state by remember { ScenarioRuntime.state.displayStates() }
         .collectAsStateWithLifecycle(initialValue = remember { ScenarioRuntime.state.value })
     val context = LocalContext.current
-    val resources = androidx.compose.ui.platform.LocalResources.current
+    val strings = LocalResources.current
     val lifecycleOwner = LocalLifecycleOwner.current
     var environment by remember { mutableStateOf<RuntimeEnvironment?>(null) }
     var environmentCheckFailed by remember { mutableStateOf(false) }
@@ -91,12 +92,12 @@ private fun RuntimeScreen(sky: @Composable (Boolean, Boolean) -> Unit) {
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             item(key = "device") {
-                Text(context.getString(R.string.radio_device), style = MaterialTheme.typography.titleSmall)
+                Text(strings.getString(R.string.radio_device), style = MaterialTheme.typography.titleSmall)
                 Spacer(Modifier.height(8.dp))
                 val env = environment
                 if (env == null) {
                     Text(
-                        if (environmentCheckFailed) context.getString(R.string.radio_check_error) else context.getString(R.string.radio_checking),
+                        if (environmentCheckFailed) strings.getString(R.string.radio_check_error) else strings.getString(R.string.radio_checking),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 } else {
@@ -107,8 +108,8 @@ private fun RuntimeScreen(sky: @Composable (Boolean, Boolean) -> Unit) {
                 }
                 if (backgroundRestricted) {
                     PortalActionRow(
-                        resources.getString(R.string.background_guidance),
-                        resources.getString(R.string.background_restricted_playback),
+                        strings.getString(R.string.background_guidance),
+                        strings.getString(R.string.background_restricted_playback),
                         onClick = { BackgroundGuidance.show(context) },
                     )
                 }

@@ -1,7 +1,7 @@
 package com.system.location.service.ui.environment
 
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -68,18 +68,18 @@ private fun EnvironmentProfileEditor(
     var latitude by rememberSaveable { mutableStateOf(profile.origin?.latitude?.toString().orEmpty()) }
     var longitude by rememberSaveable { mutableStateOf(profile.origin?.longitude?.toString().orEmpty()) }
     var accuracy by rememberSaveable { mutableStateOf(profile.originAccuracyMeters?.toString().orEmpty()) }
-    val context = LocalContext.current
+    val strings = LocalResources.current
     var kind by rememberSaveable { mutableStateOf(EnvironmentDataKind.WIFI) }
     var editIndex by rememberSaveable { mutableStateOf<Int?>(null) }
     val scroll = rememberLazyListState()
-    val kindName = context.getString(kind.labelRes)
+    val kindName = strings.getString(kind.labelRes)
     val labels = when (kind) {
-        EnvironmentDataKind.WIFI -> profile.wifi.map { it.ssid to "${it.bssid} · ${it.rssi} dBm${if (it.connected) " · " + context.getString(R.string.env_connected) else ""}" }
-        EnvironmentDataKind.BLE -> profile.ble.map { it.name.ifBlank { context.getString(R.string.env_beacon) } to "${it.address} · ${it.rssi} dBm" }
+        EnvironmentDataKind.WIFI -> profile.wifi.map { it.ssid to "${it.bssid} · ${it.rssi} dBm${if (it.connected) " · " + strings.getString(R.string.env_connected) else ""}" }
+        EnvironmentDataKind.BLE -> profile.ble.map { it.name.ifBlank { strings.getString(R.string.env_beacon) } to "${it.address} · ${it.rssi} dBm" }
         EnvironmentDataKind.CELL -> profile.cells.map { "${it.type} · ${it.cellId}" to
-            "${it.operatorNumeric ?: "${it.mcc}-${it.mnc}"} · ${it.rsrp} dBm${if (it.registered) " · " + context.getString(R.string.env_registered) else ""}" }
+            "${it.operatorNumeric ?: "${it.mcc}-${it.mnc}"} · ${it.rsrp} dBm${if (it.registered) " · " + strings.getString(R.string.env_registered) else ""}" }
         EnvironmentDataKind.CDMA -> profile.cdmaCells.map { "SID ${it.systemId} · BID ${it.baseStationId}" to
-            "NID ${it.networkId}${if (it.registered) " · " + context.getString(R.string.env_registered) else ""}" }
+            "NID ${it.networkId}${if (it.registered) " · " + strings.getString(R.string.env_registered) else ""}" }
     }
     val limit = when (kind) {
         EnvironmentDataKind.WIFI -> EnvironmentProfile.MAX_WIFI
@@ -90,41 +90,41 @@ private fun EnvironmentProfileEditor(
         profile.cells.size + profile.cdmaCells.size else labels.size
 
     Box {
-        if (editIndex == null) EnvironmentEditorPage(onBack, { Text(if (originalName.isBlank()) context.getString(R.string.env_create) else context.getString(R.string.env_edit)) }, text = {
+        if (editIndex == null) EnvironmentEditorPage(onBack, { Text(if (originalName.isBlank()) strings.getString(R.string.env_create) else strings.getString(R.string.env_edit)) }, text = {
             LazyColumn(Modifier.fillMaxSize(), state = scroll, verticalArrangement = Arrangement.spacedBy(12.dp),
                 contentPadding = PaddingValues(bottom = 16.dp)) {
                 item(key = "identity") {
                     PortalCard {
-                        OutlinedTextField(name, { name = it }, label = { Text(context.getString(R.string.env_name)) },
+                        OutlinedTextField(name, { name = it }, label = { Text(strings.getString(R.string.env_name)) },
                             enabled = originalName.isBlank() && !state.busy, singleLine = true, modifier = Modifier.fillMaxWidth(),
-                            supportingText = { Text(context.getString(R.string.env_filename)) })
-                        Text(context.getString(R.string.env_position), style = MaterialTheme.typography.titleSmall)
-                        Text(context.getString(R.string.env_position_hint),
+                            supportingText = { Text(strings.getString(R.string.env_filename)) })
+                        Text(strings.getString(R.string.env_position), style = MaterialTheme.typography.titleSmall)
+                        Text(strings.getString(R.string.env_position_hint),
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        OutlinedTextField(latitude, { latitude = it }, label = { Text(context.getString(R.string.env_lat)) },
+                        OutlinedTextField(latitude, { latitude = it }, label = { Text(strings.getString(R.string.env_lat)) },
                             singleLine = true, modifier = Modifier.fillMaxWidth())
-                        OutlinedTextField(longitude, { longitude = it }, label = { Text(context.getString(R.string.env_lng)) },
+                        OutlinedTextField(longitude, { longitude = it }, label = { Text(strings.getString(R.string.env_lng)) },
                             singleLine = true, modifier = Modifier.fillMaxWidth())
-                        OutlinedTextField(accuracy, { accuracy = it }, label = { Text(context.getString(R.string.env_accuracy)) },
+                        OutlinedTextField(accuracy, { accuracy = it }, label = { Text(strings.getString(R.string.env_accuracy)) },
                             singleLine = true, modifier = Modifier.fillMaxWidth())
                     }
                 }
                 item(key = "kind") {
                     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         EnvironmentDataKind.entries.forEach { option ->
-                            FilterChip(kind == option, { kind = option }, label = { Text(context.getString(option.labelRes)) })
+                            FilterChip(kind == option, { kind = option }, label = { Text(strings.getString(option.labelRes)) })
                         }
                     }
-                    Text(context.getString(R.string.env_items, kindName, labels.size), style = MaterialTheme.typography.titleMedium)
-                    Text(context.getString(R.string.env_summary, profile.wifi.size, profile.ble.size, profile.cells.size + profile.cdmaCells.size),
+                    Text(strings.getString(R.string.env_items, kindName, labels.size), style = MaterialTheme.typography.titleMedium)
+                    Text(strings.getString(R.string.env_summary, profile.wifi.size, profile.ble.size, profile.cells.size + profile.cdmaCells.size),
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 item(key = "add") {
                     OutlinedButton({ editIndex = -1 }, enabled = !state.busy && count < limit,
-                        modifier = Modifier.fillMaxWidth()) { Text(context.getString(R.string.env_add_kind, kindName)) }
+                        modifier = Modifier.fillMaxWidth()) { Text(strings.getString(R.string.env_add_kind, kindName)) }
                 }
                 if (labels.isEmpty()) item(key = "empty") {
-                    Text(context.getString(R.string.env_empty_kind, kindName), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(strings.getString(R.string.env_empty_kind, kindName), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 items(labels.size, key = { "${kind.name}-$it" }) { index ->
                     PortalCard {
@@ -139,7 +139,7 @@ private fun EnvironmentProfileEditor(
                             })
                         }, enabled = !state.busy) {
                             Icon(painterResource(R.drawable.ic_portal_delete), null, Modifier.size(18.dp))
-                            Text(context.getString(R.string.common_remove), Modifier.padding(start = 6.dp))
+                            Text(strings.getString(R.string.common_remove), Modifier.padding(start = 6.dp))
                         }
                     }
                 }
@@ -147,8 +147,8 @@ private fun EnvironmentProfileEditor(
             }
         }, confirmButton = {
             if (state.busy) CircularProgressIndicator(Modifier.size(22.dp))
-            TextButton({ onSave(name, latitude, longitude, accuracy) }, enabled = !state.busy) { Text(context.getString(R.string.env_save)) }
-        }, dismissButton = { TextButton(onBack, enabled = !state.busy) { Text(context.getString(R.string.env_back)) } })
+            TextButton({ onSave(name, latitude, longitude, accuracy) }, enabled = !state.busy) { Text(strings.getString(R.string.env_save)) }
+        }, dismissButton = { TextButton(onBack, enabled = !state.busy) { Text(strings.getString(R.string.env_back)) } })
 
         editIndex?.let { index ->
             key(kind, index) {
@@ -159,18 +159,18 @@ private fun EnvironmentProfileEditor(
                 }
                 when (kind) {
                     EnvironmentDataKind.WIFI -> EnvironmentWifiApPage(profile.wifi.getOrNull(index), close, { ap -> apply {
-                        require(profile.wifi.withIndex().none { it.index != index && it.value.bssid.equals(ap.bssid, true) }) { context.getString(R.string.env_bssid_exists) }
+                        require(profile.wifi.withIndex().none { it.index != index && it.value.bssid.equals(ap.bssid, true) }) { strings.getString(R.string.env_bssid_exists) }
                         val list = profile.wifi.mapIndexed { i, old -> if (i == index) ap else if (ap.connected) old.copy(connected = false) else old }
                         profile.copy(wifi = if (index < 0) list + ap else list)
                     } })
                     EnvironmentDataKind.BLE -> EnvironmentBleBeaconPage(profile.ble.getOrNull(index), close, { beacon -> apply {
-                        require(profile.ble.withIndex().none { it.index != index && it.value.address.equals(beacon.address, true) }) { context.getString(R.string.env_bt_exists) }
+                        require(profile.ble.withIndex().none { it.index != index && it.value.address.equals(beacon.address, true) }) { strings.getString(R.string.env_bt_exists) }
                         profile.copy(ble = if (index < 0) profile.ble + beacon else profile.ble.mapIndexed { i, old -> if (i == index) beacon else old })
                     } })
                     EnvironmentDataKind.CELL -> EnvironmentCellTowerPage(profile.cells.getOrNull(index), close, { cell -> apply {
                         require(profile.cells.withIndex().none { it.index != index && it.value.let { old ->
                             old.type == cell.type && old.mcc == cell.mcc && old.mnc == cell.mnc && old.areaCode == cell.areaCode && old.cellId == cell.cellId
-                        } }) { context.getString(R.string.env_cell_exists) }
+                        } }) { strings.getString(R.string.env_cell_exists) }
                         val list = profile.cells.mapIndexed { i, old -> if (i == index) cell else if (cell.registered) old.copy(registered = false) else old }
                         profile.copy(cells = if (index < 0) list + cell else list,
                             cdmaCells = if (cell.registered) profile.cdmaCells.map { it.copy(registered = false) } else profile.cdmaCells)
@@ -178,7 +178,7 @@ private fun EnvironmentProfileEditor(
                     EnvironmentDataKind.CDMA -> EnvironmentCdmaTowerPage(profile.cdmaCells.getOrNull(index), close, { cell -> apply {
                         require(profile.cdmaCells.withIndex().none { it.index != index && it.value.let { old ->
                             old.systemId == cell.systemId && old.networkId == cell.networkId && old.baseStationId == cell.baseStationId
-                        } }) { context.getString(R.string.env_cdma_exists) }
+                        } }) { strings.getString(R.string.env_cdma_exists) }
                         val list = profile.cdmaCells.mapIndexed { i, old -> if (i == index) cell else if (cell.registered) old.copy(registered = false) else old }
                         profile.copy(cdmaCells = if (index < 0) list + cell else list,
                             cells = if (cell.registered) profile.cells.map { it.copy(registered = false) } else profile.cells)

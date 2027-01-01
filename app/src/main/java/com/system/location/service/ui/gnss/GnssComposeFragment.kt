@@ -48,6 +48,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.ComposeView
 import com.system.location.service.ui.navigation.setPortalPageContent
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -97,6 +98,7 @@ class GnssComposeFragment : Fragment() {
 private fun GnssScreen(model: GnssViewModel,
     replayModel: com.system.location.service.ui.viewmodel.QuickReplayViewModel) {
     val context = LocalContext.current
+    val strings = LocalResources.current
     val runtime by ScenarioRuntime.state.collectAsStateWithLifecycle()
     var permissionRevision by remember { mutableIntStateOf(0) }
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
@@ -125,7 +127,7 @@ private fun GnssScreen(model: GnssViewModel,
         .toSortedMap().map { (type, count) ->
             val name = constellationName(context, type)
             "$name：$count"
-        }.joinToString("   ").ifEmpty { context.getString(R.string.sat_none) }
+        }.joinToString("   ").ifEmpty { strings.getString(R.string.sat_none) }
 
 
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -141,7 +143,7 @@ private fun GnssScreen(model: GnssViewModel,
                 PortalCard(modifier = Modifier.animateContentSize()) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Icon(painterResource(R.drawable.baseline_satellite_alt_24), null, tint = MaterialTheme.colorScheme.primary)
-                        PortalSectionTitle(context.getString(R.string.sat_chart))
+                        PortalSectionTitle(strings.getString(R.string.sat_chart))
                     }
                     AndroidView(
                         factory = { SatelliteRadarView(it, null) },
@@ -162,27 +164,27 @@ private fun GnssScreen(model: GnssViewModel,
                     if (satellites.isEmpty()) {
                         if (androidx.core.content.ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
                             TextButton({ permissionLauncher.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION)) }) {
-                                Text(context.getString(R.string.sat_permission))
+                                Text(strings.getString(R.string.sat_permission))
                             }
-                        } else TextButton({ permissionRevision++ }) { Text(context.getString(R.string.sat_again)) }
+                        } else TextButton({ permissionRevision++ }) { Text(strings.getString(R.string.sat_again)) }
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        GnssMetric(context.getString(R.string.sat_available), context.getString(R.string.sat_count, inView), Modifier.weight(1f))
-                        GnssMetric(context.getString(R.string.sat_used), context.getString(R.string.sat_count, inUse), Modifier.weight(1f))
+                        GnssMetric(strings.getString(R.string.sat_available), strings.getString(R.string.sat_count, inView), Modifier.weight(1f))
+                        GnssMetric(strings.getString(R.string.sat_used), strings.getString(R.string.sat_count, inUse), Modifier.weight(1f))
                     }
                     Spacer(Modifier.height(PortalSpacing.md))
-                    GnssMetric(context.getString(R.string.sat_average), averageCn0?.let { "%.1f dB-Hz".format(it) } ?: "— dB-Hz", Modifier.fillMaxWidth())
+                    GnssMetric(strings.getString(R.string.sat_average), averageCn0?.let { "%.1f dB-Hz".format(it) } ?: "— dB-Hz", Modifier.fillMaxWidth())
                     Spacer(Modifier.height(PortalSpacing.lg))
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     Spacer(Modifier.height(PortalSpacing.md))
-                    Text(context.getString(R.string.sat_system), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(strings.getString(R.string.sat_system), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.height(PortalSpacing.xs))
                     Text(systems, style = MaterialTheme.typography.bodyMedium)
                 }
             }
             item(key = "control") {
                 PortalCard(modifier = Modifier.animateContentSize()) {
-                    PortalSectionTitle(context.getString(R.string.sat_controls))
+                    PortalSectionTitle(strings.getString(R.string.sat_controls))
                     Spacer(Modifier.height(PortalSpacing.sm))
                     Button(
                         onClick = model::toggle,
@@ -193,7 +195,7 @@ private fun GnssScreen(model: GnssViewModel,
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(painterResource(if (running) R.drawable.baseline_stop_24 else R.drawable.rounded_play_arrow_24), null, Modifier.size(20.dp))
                                 Spacer(Modifier.width(8.dp))
-                                Text(if (running) context.getString(R.string.sat_stop) else context.getString(R.string.sat_start))
+                                Text(if (running) strings.getString(R.string.sat_stop) else strings.getString(R.string.sat_start))
                             }
                         }
                     }
@@ -202,7 +204,7 @@ private fun GnssScreen(model: GnssViewModel,
                     }
                     AnimatedVisibility(visible = !hookReady) {
                         Text(
-                            context.getString(R.string.sat_backend),
+                            strings.getString(R.string.sat_backend),
                             modifier = Modifier.padding(top = PortalSpacing.sm),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -212,24 +214,24 @@ private fun GnssScreen(model: GnssViewModel,
             }
             item(key = "settings") {
                 PortalCard {
-                    PortalSectionTitle(context.getString(R.string.sat_features))
+                    PortalSectionTitle(strings.getString(R.string.sat_features))
                     PortalSwitchRow(
-                        title = context.getString(R.string.sat_fence),
+                        title = strings.getString(R.string.sat_fence),
                         checked = control.geofence,
                         onCheckedChange = if (control.busy || runtime.backend == BackendType.MOCK_PROVIDER) null else ({ enabled: Boolean ->
                             model.setPreference(GnssSetting.GEOFENCE, enabled)
                         }),
                     )
                     PortalSwitchRow(
-                        title = context.getString(R.string.sat_geocode),
-                        subtitle = context.getString(R.string.sat_geocode_hint),
+                        title = strings.getString(R.string.sat_geocode),
+                        subtitle = strings.getString(R.string.sat_geocode_hint),
                         checked = control.fromLocation,
                         onCheckedChange = if (control.busy || runtime.backend == BackendType.MOCK_PROVIDER) null else ({ enabled: Boolean ->
                             model.setPreference(GnssSetting.FROM_LOCATION, enabled)
                         }),
                     )
                     PortalSwitchRow(
-                        title = context.getString(R.string.sat_nmea),
+                        title = strings.getString(R.string.sat_nmea),
                         checked = control.nmea,
                         onCheckedChange = if (control.busy || runtime.backend == BackendType.MOCK_PROVIDER) null else ({ enabled: Boolean ->
                             model.setPreference(GnssSetting.NMEA, enabled)
@@ -239,7 +241,7 @@ private fun GnssScreen(model: GnssViewModel,
             }
             item(key = "requirements") {
                 Text(
-                    context.getString(R.string.sat_data),
+                    strings.getString(R.string.sat_data),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

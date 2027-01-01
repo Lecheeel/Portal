@@ -2,6 +2,7 @@ package com.system.location.service.ui.mock
 
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import com.system.location.service.R
 import android.graphics.Color
 import androidx.compose.animation.AnimatedContent
@@ -294,6 +295,7 @@ private fun RouteEditScreen(
 ) {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val context = LocalContext.current
+    val strings = LocalResources.current
     val draft by model.state.collectAsStateWithLifecycle()
     val actions = RouteEditorActions.from(draft)
     val restoring = actions.restoring
@@ -335,7 +337,7 @@ private fun RouteEditScreen(
                 model.state.value.selecting != current.endpoint || !lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
             ) return@LaunchedEffect
             suggestions = result
-            searchMessage = if (result.isEmpty()) context.getString(R.string.editor_not_found) else null
+            searchMessage = if (result.isEmpty()) strings.getString(R.string.editor_not_found) else null
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {
@@ -343,7 +345,7 @@ private fun RouteEditScreen(
             if (request == current && model.state.value.generation == current.generation &&
                 model.state.value.selecting == current.endpoint &&
                 lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
-            ) searchMessage = error.message ?: context.getString(R.string.editor_search_error)
+            ) searchMessage = error.message ?: strings.getString(R.string.editor_search_error)
         } finally {
             // Never update state after effect disposal or cancellation.
             if (coroutineContext[kotlinx.coroutines.Job]?.isActive == true && request == current &&
@@ -355,19 +357,19 @@ private fun RouteEditScreen(
     if (clearDialog) {
         AlertDialog(
             onDismissRequest = { clearDialog = false },
-            title = { Text(context.getString(R.string.editor_clear_title)) },
-            text = { Text(context.getString(R.string.editor_clear_hint)) },
-            confirmButton = { TextButton(onClick = { cancelSearch(); model.cancel(); clearDialog = false }) { Text(context.getString(R.string.editor_clear)) } },
-            dismissButton = { TextButton(onClick = { clearDialog = false }) { Text(context.getString(R.string.editor_continue)) } },
+            title = { Text(strings.getString(R.string.editor_clear_title)) },
+            text = { Text(strings.getString(R.string.editor_clear_hint)) },
+            confirmButton = { TextButton(onClick = { cancelSearch(); model.cancel(); clearDialog = false }) { Text(strings.getString(R.string.editor_clear)) } },
+            dismissButton = { TextButton(onClick = { clearDialog = false }) { Text(strings.getString(R.string.editor_continue)) } },
         )
     }
     pendingMode?.let { mode ->
         AlertDialog(
             onDismissRequest = { pendingMode = null },
-            title = { Text(context.getString(R.string.editor_change_title)) },
-            text = { Text(context.getString(R.string.editor_clear_hint)) },
-            confirmButton = { TextButton(onClick = { cancelSearch(); model.mode(mode); pendingMode = null }) { Text(context.getString(R.string.editor_change)) } },
-            dismissButton = { TextButton(onClick = { pendingMode = null }) { Text(context.getString(R.string.editor_continue)) } },
+            title = { Text(strings.getString(R.string.editor_change_title)) },
+            text = { Text(strings.getString(R.string.editor_clear_hint)) },
+            confirmButton = { TextButton(onClick = { cancelSearch(); model.mode(mode); pendingMode = null }) { Text(strings.getString(R.string.editor_change)) } },
+            dismissButton = { TextButton(onClick = { pendingMode = null }) { Text(strings.getString(R.string.editor_continue)) } },
         )
     }
 
@@ -381,18 +383,18 @@ private fun RouteEditScreen(
         }
         AlertDialog(
             onDismissRequest = { saveSnapshot = null },
-            title = { Text(context.getString(R.string.editor_confirm, snapshot.points.size)) },
+            title = { Text(strings.getString(R.string.editor_confirm, snapshot.points.size)) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
-                    Text(context.getString(R.string.editor_snapshot), style = MaterialTheme.typography.bodySmall)
+                    Text(strings.getString(R.string.editor_snapshot), style = MaterialTheme.typography.bodySmall)
                     Spacer(Modifier.height(PortalSpacing.sm))
                     OutlinedTextField(
                         value = saveName,
                         onValueChange = { saveName = it },
                         singleLine = true,
-                        label = { Text(context.getString(R.string.editor_name)) },
+                        label = { Text(strings.getString(R.string.editor_name)) },
                         isError = saveName.isBlank(),
-                        supportingText = { if (saveName.isBlank()) Text(context.getString(R.string.library_name_required)) },
+                        supportingText = { if (saveName.isBlank()) Text(strings.getString(R.string.library_name_required)) },
                         modifier = Modifier.fillMaxWidth(),
                     )
                     Spacer(Modifier.height(PortalSpacing.sm))
@@ -409,18 +411,18 @@ private fun RouteEditScreen(
             },
             confirmButton = {
                 Column(horizontalAlignment = Alignment.End) {
-                    TextButton(onClick = { save(false) }, enabled = saveName.isNotBlank()) { Text(context.getString(R.string.common_save)) }
-                    TextButton(onClick = { save(true) }, enabled = saveName.isNotBlank()) { Text(context.getString(R.string.editor_save_start)) }
+                    TextButton(onClick = { save(false) }, enabled = saveName.isNotBlank()) { Text(strings.getString(R.string.common_save)) }
+                    TextButton(onClick = { save(true) }, enabled = saveName.isNotBlank()) { Text(strings.getString(R.string.editor_save_start)) }
                 }
             },
-            dismissButton = { TextButton(onClick = { saveSnapshot = null }) { Text(context.getString(R.string.common_cancel)) } },
+            dismissButton = { TextButton(onClick = { saveSnapshot = null }) { Text(strings.getString(R.string.common_cancel)) } },
         )
     }
 
     if (suggestions.isNotEmpty() && request?.generation == draft.generation && request?.endpoint == draft.selecting) {
         AlertDialog(
             onDismissRequest = { cancelSearch() },
-            title = { Text(context.getString(R.string.home_pick)) },
+            title = { Text(strings.getString(R.string.home_pick)) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     suggestions.forEach { suggestion ->
@@ -442,7 +444,7 @@ private fun RouteEditScreen(
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { cancelSearch() }) { Text(context.getString(R.string.common_cancel)) } },
+            confirmButton = { TextButton(onClick = { cancelSearch() }) { Text(strings.getString(R.string.common_cancel)) } },
         )
     }
 
@@ -474,7 +476,7 @@ private fun RouteEditScreen(
                 onValueChange = { query = it; cancelSearch() },
                 enabled = !restoring,
                 singleLine = true,
-                label = { Text(context.getString(R.string.home_search)) },
+                label = { Text(strings.getString(R.string.home_search)) },
                 modifier = Modifier.weight(1f),
             )
             TextButton(
@@ -485,7 +487,7 @@ private fun RouteEditScreen(
                     searching = true
                     request = EditorSearch(query.trim(), draft.generation, draft.selecting, ++searchAttempt)
                 },
-            ) { Text(if (searching) context.getString(R.string.editor_searching) else context.getString(R.string.action_search)) }
+            ) { Text(if (searching) strings.getString(R.string.editor_searching) else strings.getString(R.string.action_search)) }
         }
         if (searching || planning || restoring) LinearProgressIndicator(Modifier.fillMaxWidth().padding(top = 4.dp))
         searchMessage?.let {
@@ -497,14 +499,14 @@ private fun RouteEditScreen(
                     selected = draft.selecting == Endpoint.START,
                     enabled = !restoring,
                     onClick = { cancelSearch(); model.select(Endpoint.START) },
-                    label = { Text(if (draft.start == null) context.getString(R.string.editor_choose_start) else context.getString(R.string.editor_start_selected)) },
+                    label = { Text(if (draft.start == null) strings.getString(R.string.editor_choose_start) else strings.getString(R.string.editor_start_selected)) },
                 )
                 Spacer(Modifier.padding(4.dp))
                 FilterChip(
                     selected = draft.selecting == Endpoint.END,
                     enabled = !restoring,
                     onClick = { cancelSearch(); model.select(Endpoint.END) },
-                    label = { Text(if (draft.end == null) context.getString(R.string.editor_choose_end) else context.getString(R.string.editor_end_selected)) },
+                    label = { Text(if (draft.end == null) strings.getString(R.string.editor_choose_end) else strings.getString(R.string.editor_end_selected)) },
                 )
             }
         }
@@ -512,9 +514,9 @@ private fun RouteEditScreen(
             transitionSpec = { fadeIn(tween(140)) togetherWith fadeOut(tween(100)) }) { mode ->
             Text(
                 text = when (mode) {
-                    DrawingMode.PLAN -> context.getString(R.string.editor_plan_hint)
-                    DrawingMode.POINTS -> context.getString(R.string.editor_points_hint)
-                    DrawingMode.FREEHAND -> context.getString(R.string.editor_draw_hint)
+                    DrawingMode.PLAN -> strings.getString(R.string.editor_plan_hint)
+                    DrawingMode.POINTS -> strings.getString(R.string.editor_points_hint)
+                    DrawingMode.FREEHAND -> strings.getString(R.string.editor_draw_hint)
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -524,12 +526,12 @@ private fun RouteEditScreen(
     }
     val editorActions: @Composable () -> Unit = {
         PortalCard(modifier = Modifier.padding(12.dp)) {
-            val status = if (restoring) context.getString(R.string.editor_restore) else if (planning) context.getString(R.string.editor_planning)
+            val status = if (restoring) strings.getString(R.string.editor_restore) else if (planning) strings.getString(R.string.editor_planning)
             else draft.statusText(context) ?: if (draft.mode == DrawingMode.PLAN) {
-                context.getString(R.string.editor_endpoints,
-                    if (draft.start == null) context.getString(R.string.editor_unset) else context.getString(R.string.editor_set),
-                    if (draft.end == null) context.getString(R.string.editor_unset) else context.getString(R.string.editor_set))
-            } else context.getString(R.string.editor_draw_start)
+                strings.getString(R.string.editor_endpoints,
+                    if (draft.start == null) strings.getString(R.string.editor_unset) else strings.getString(R.string.editor_set),
+                    if (draft.end == null) strings.getString(R.string.editor_unset) else strings.getString(R.string.editor_set))
+            } else strings.getString(R.string.editor_draw_start)
             AnimatedContent(targetState = status to (draft.phase == DraftPhase.ERROR), label = "route-editor-status",
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                 transitionSpec = { fadeIn(tween(140)) togetherWith fadeOut(tween(100)) }) { (message, failed) ->
@@ -543,20 +545,20 @@ private fun RouteEditScreen(
                         onClick = { cancelSearch(); model.plan() },
                         enabled = actions.canPlan,
                         modifier = Modifier.weight(1f),
-                    ) { Text(if (planning) context.getString(R.string.editor_busy) else context.getString(R.string.editor_plan)) }
+                    ) { Text(if (planning) strings.getString(R.string.editor_busy) else strings.getString(R.string.editor_plan)) }
                 } else {
                     OutlinedButton(
                         onClick = { cancelSearch(); model.undo() },
                         enabled = actions.canUndo,
                         modifier = Modifier.weight(1f),
-                    ) { Text(context.getString(R.string.editor_undo)) }
+                    ) { Text(strings.getString(R.string.editor_undo)) }
                 }
                 OutlinedButton(
                     onClick = { clearDialog = true },
                     enabled = !restoring && hasGeometry,
                     modifier = Modifier.weight(1f),
                 ) {
-                    Text(context.getString(R.string.editor_clear))
+                    Text(strings.getString(R.string.editor_clear))
                 }
             }
             Spacer(Modifier.height(PortalSpacing.sm))
@@ -565,13 +567,13 @@ private fun RouteEditScreen(
                     val current = model.state.value
                     if (RouteEditorActions.from(current).canSave) {
                         saveSnapshot = current.route?.frozen()
-                        saveName = context.getString(if (current.mode == DrawingMode.PLAN) R.string.editor_map_name else R.string.editor_manual_name)
+                        saveName = strings.getString(if (current.mode == DrawingMode.PLAN) R.string.editor_map_name else R.string.editor_manual_name)
                         saveMode = RouteMode.ONCE
                     }
                 },
                 enabled = actions.canSave,
                 modifier = Modifier.fillMaxWidth(),
-            ) { Text(context.getString(R.string.editor_save)) }
+            ) { Text(strings.getString(R.string.editor_save)) }
         }
     }
     val editorMap = remember {

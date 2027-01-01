@@ -1,5 +1,6 @@
 package com.system.location.service.backend.mock
 
+import com.system.location.service.R
 import com.system.location.service.core.backend.*
 import com.system.location.service.core.location.LocationSample
 import com.system.location.service.core.providers.ProviderKind
@@ -18,7 +19,7 @@ interface FusedMockPort {
 }
 
 /** The optional GMS channel may degrade; mandatory providers and cleanup remain authoritative. */
-class FusedMockBackend(private val base: LocationBackend, private val fused: FusedMockPort) : LocationBackend {
+class FusedMockBackend(private val base: LocationBackend, private val fused: FusedMockPort, private val text: MockText = MockText.app) : LocationBackend {
     private var useFused = false
     private var failure: String? = null
     private val providerMixer = ProviderMixer(useSampleAccuracy = true)
@@ -31,7 +32,7 @@ class FusedMockBackend(private val base: LocationBackend, private val fused: Fus
         failure = null
         return try { fused.prepare(); BackendResult.Success }
         catch (cancelled: CancellationException) { throw cancelled }
-        catch (error: Exception) { BackendResult.Failure("GMS_CLEANUP", error.message ?: "GMS 残留清理失败", "恢复 Google Play 服务及模拟位置授权后重试停止") }
+        catch (error: Exception) { BackendResult.Failure("GMS_CLEANUP", error.message ?: text(R.string.gms_cleanup_failed), text(R.string.gms_retry)) }
     }
     override suspend fun start(): BackendResult {
         val result = base.start()
@@ -39,7 +40,7 @@ class FusedMockBackend(private val base: LocationBackend, private val fused: Fus
         useFused = false
         try { fused.start(); useFused = true }
         catch (cancelled: CancellationException) { throw cancelled }
-        catch (error: Exception) { degrade(error, "GMS 通道启动失败，继续使用标准 Provider") }
+        catch (error: Exception) { degrade(error, text(R.string.gms_start_failed)) }
         return BackendResult.Success
     }
     override suspend fun publish(sample: LocationSample, scenarioId: String?): BackendResult {
@@ -50,7 +51,7 @@ class FusedMockBackend(private val base: LocationBackend, private val fused: Fus
             if (providerSample == null) fused.publish(sample) else fused.publish(providerSample)
         }
         catch (cancelled: CancellationException) { throw cancelled }
-        catch (error: Exception) { degrade(error, "GMS 提交失败，继续使用标准 Provider") }
+        catch (error: Exception) { degrade(error, text(R.string.gms_publish_failed)) }
         return BackendResult.Success
     }
     private suspend fun degrade(error: Exception, fallback: String) {
@@ -59,7 +60,7 @@ class FusedMockBackend(private val base: LocationBackend, private val fused: Fus
         // A stale fused mock fix can mask healthy platform providers: disable it on degradation.
         try { fused.stop() }
         catch (cancelled: CancellationException) { throw cancelled }
-        catch (cleanup: Exception) { failure += "; GMS 清理待重试：${cleanup.message}" }
+        catch (cleanup: Exception) { failure += "; " + text(R.string.gms_retry_cleanup, cleanup.message) }
     }
     override suspend fun pause() = base.pause()
     override suspend fun resume() = base.resume()
@@ -68,7 +69,7 @@ class FusedMockBackend(private val base: LocationBackend, private val fused: Fus
         val result = base.stop()
         return try { fused.stop(); result }
         catch (cancelled: CancellationException) { throw cancelled }
-        catch (error: Exception) { BackendResult.Failure("GMS_CLEANUP", error.message ?: "GMS 清理未完成", "恢复 Google Play 服务及模拟位置授权后重试停止") }
+        catch (error: Exception) { BackendResult.Failure("GMS_CLEANUP", error.message ?: text(R.string.gms_cleanup), text(R.string.gms_retry)) }
     }
     override suspend fun release() = stop()
 }

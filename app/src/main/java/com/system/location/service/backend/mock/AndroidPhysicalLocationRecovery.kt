@@ -1,5 +1,6 @@
 package com.system.location.service.backend.mock
 
+import com.system.location.service.R
 import android.annotation.SuppressLint
 import android.content.Context
 import android.location.Location
@@ -31,7 +32,7 @@ class AndroidPhysicalLocationRecovery(
             }
             ensureActive()
             report(if (outcomes.any { it.endsWith(":FRESH") }) "SUCCESS" else "UNKNOWN",
-                "停止后真实定位请求：${outcomes.joinToString()}")
+                MockText.app(R.string.provider_real_request, outcomes.joinToString()))
         }
     }
 

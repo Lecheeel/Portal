@@ -1,5 +1,6 @@
 package com.system.location.service.backend.mock
 
+import com.system.location.service.R
 import android.annotation.SuppressLint
 import android.content.Context
 import com.google.android.gms.common.ConnectionResult
@@ -23,7 +24,7 @@ class AndroidGmsMockPort(context: Context) : FusedMockPort {
     private val session = GmsMockSession(this.context.gmsMockEnabled, { available }, object : GmsOwnership {
         override val pending get() = journal.getBoolean("pending", false)
         override fun record(pending: Boolean) {
-            check(journal.edit().putBoolean("pending", pending).commit()) { "GMS 所有权记录保存失败" }
+            check(journal.edit().putBoolean("pending", pending).commit()) { MockText.app(R.string.gms_record) }
         }
     }, { enabled -> TaskOperation(client.setMockMode(enabled)) }, { sample: ProviderSample ->
         val location = sample.toLocation("fused")

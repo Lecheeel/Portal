@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gms_wait">Waiting to start</string>
+    <string name="gms_optional">Optional GMS channel off. Enable it in settings.</string>
+    <string name="gms_unavailable">Google Play services unavailable on this device</string>
+    <string name="gms_active">Google fused mock location enabled. The target app may not use it.</string>
+    <string name="gms_summary">%1$s; requested=%2$d; coalesced=%3$d; last success (monotonic)=%4$d ms; cleanup pending=%5$s</string>
+    <string name="gms_disabled">GMS channel disabled by user</string>
+    <string name="gms_standard">Google Play services unavailable. Using standard providers.</string>
+    <string name="gms_pending">GMS cleanup incomplete. Retry stopping first.</string>
+    <string name="gms_on">GMS mock enabled</string>
+    <string name="gms_incomplete">GMS startup incomplete: %1$s</string>
+    <string name="gms_timeout">GMS submission timed out. Standard providers remain active.</string>
+    <string name="gms_failed">GMS submission failed: %1$s</string>
+    <string name="gms_retained">Google Play services unavailable. Pending cleanup record kept.</string>
+    <string name="gms_delayed">GMS mode change pending. Keeping deferred cleanup and ownership.</string>
+    <string name="gms_off">GMS mock stopped</string>
+    <string name="gms_op_timeout">GMS operation timed out</string>
+    <string name="gms_cancel">GMS operation failed or canceled</string>
+    <string name="gms_cleanup_failed">Could not clean up previous GMS state</string>
+    <string name="gms_retry">Restore Google Play services and mock location access, then retry stopping.</string>
+    <string name="gms_start_failed">GMS startup failed. Continuing with standard providers.</string>
+    <string name="gms_publish_failed">GMS submission failed. Continuing with standard providers.</string>
+    <string name="gms_retry_cleanup">GMS cleanup needs retry: %1$s</string>
+    <string name="gms_cleanup">GMS cleanup incomplete</string>
+    <string name="gms_record">Could not save GMS ownership record</string>
+    <string name="provider_real_request">Real location requests after stopping: %1$s</string>
+</resources>

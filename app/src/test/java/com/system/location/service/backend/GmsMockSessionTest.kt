@@ -49,7 +49,7 @@ class GmsMockSessionTest {
         fun session() = GmsMockSession(true, { true }, ownership, { mode ->
             modes += mode
             if (mode) enable else disable()
-        }, { publication }, { time }, 20)
+        }, { publication }, { time }, 20, testText)
     }
     private val sample = LocationSample(Wgs84(1.0, 2.0), 10.0, 5f, 0f, 0f, 1, 1)
 
@@ -143,7 +143,7 @@ class GmsMockSessionTest {
             override suspend fun stop() = com.system.location.service.core.backend.BackendResult.Success
             override suspend fun release() = stop()
         }
-        val backend = FusedMockBackend(base, session)
+        val backend = FusedMockBackend(base, session, testText)
         backend.prepare(); backend.start(); backend.publish(sample)
         port.time = 3_000_000_000
         assertEquals(com.system.location.service.core.backend.BackendResult.Success, backend.publish(sample))

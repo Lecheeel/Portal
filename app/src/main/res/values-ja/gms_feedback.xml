@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gms_wait">開始待ち</string>
+    <string name="gms_optional">任意の GMS チャンネルはオフです。設定で有効にしてください。</string>
+    <string name="gms_unavailable">この端末では Google Play 開発者サービスを利用できません</string>
+    <string name="gms_active">Google 融合位置情報の模擬を有効にしました。対象アプリが使用する保証はありません。</string>
+    <string name="gms_summary">%1$s、要求=%2$d、統合スキップ=%3$d、最終成功（単調時刻）=%4$d ms、クリーンアップ待ち=%5$s</string>
+    <string name="gms_disabled">ユーザーが GMS チャンネルを無効にしました</string>
+    <string name="gms_standard">Google Play 開発者サービスが利用できないため標準プロバイダを使います。</string>
+    <string name="gms_pending">GMS のクリーンアップが未完了です。先に停止を再試行してください。</string>
+    <string name="gms_on">GMS 模擬が有効です</string>
+    <string name="gms_incomplete">GMS 起動未完了：%1$s</string>
+    <string name="gms_timeout">GMS への送信がタイムアウトしました。標準プロバイダは継続します。</string>
+    <string name="gms_failed">GMS への送信失敗：%1$s</string>
+    <string name="gms_retained">Google Play 開発者サービスを利用できません。クリーンアップ待ちの記録を保持します。</string>
+    <string name="gms_delayed">GMS モード変更が未完了です。遅延クリーンアップと所有権を保持します。</string>
+    <string name="gms_off">GMS 模擬を停止しました</string>
+    <string name="gms_op_timeout">GMS 操作がタイムアウトしました</string>
+    <string name="gms_cancel">GMS 操作に失敗したかキャンセルされました</string>
+    <string name="gms_cleanup_failed">以前の GMS 状態を解除できません</string>
+    <string name="gms_retry">Google Play 開発者サービスと模擬位置情報の権限を復元して停止を再試行してください。</string>
+    <string name="gms_start_failed">GMS 起動失敗。標準プロバイダを引き続き使用します。</string>
+    <string name="gms_publish_failed">GMS への送信失敗。標準プロバイダを引き続き使用します。</string>
+    <string name="gms_retry_cleanup">GMS クリーンアップの再試行が必要です：%1$s</string>
+    <string name="gms_cleanup">GMS クリーンアップ未完了</string>
+    <string name="gms_record">GMS 所有権の記録を保存できません</string>
+    <string name="provider_real_request">停止後の実際の位置情報要求：%1$s</string>
+</resources>

@@ -33,7 +33,7 @@ class FusedMockBackendTest {
     @Test fun optionalStartupAndPublishFailureDoNotStopStandardProviders() = runBlocking {
         for (onStart in listOf(true, false)) {
             val base = Base(); val fused = Fused().apply { failStart = onStart; failPublish = !onStart }
-            val backend = FusedMockBackend(base, fused)
+            val backend = FusedMockBackend(base, fused, testText)
             backend.prepare(); assertEquals(BackendResult.Success, backend.start())
             repeat(3) { assertEquals(BackendResult.Success, backend.publish(sample)) }
             assertEquals(3, base.published); assertEquals(if (onStart) 0 else 1, fused.published)
@@ -44,7 +44,7 @@ class FusedMockBackendTest {
     }
     @Test fun failedCleanupRetainsPendingStateAndRetriesWithoutStartingNewSession() = runBlocking {
         val base = Base(); val fused = Fused().apply { pending = true; failStop = true }
-        val backend = FusedMockBackend(base, fused)
+        val backend = FusedMockBackend(base, fused, testText)
         assertTrue(backend.prepare() is BackendResult.Failure); assertTrue(fused.pending)
         assertTrue(backend.stop() is BackendResult.Failure); assertEquals(1, base.stopped)
         fused.failStop = false
@@ -52,7 +52,7 @@ class FusedMockBackendTest {
         assertEquals(BackendResult.Success, backend.release())
     }
     @Test fun standardFailureIsAuthoritativeAndSkipsFusedPublishing() = runBlocking {
-        val base = Base(); val fused = Fused(); val backend = FusedMockBackend(base, fused)
+        val base = Base(); val fused = Fused(); val backend = FusedMockBackend(base, fused, testText)
         backend.prepare(); backend.start(); base.fail = true
         assertTrue(backend.publish(sample) is BackendResult.Failure); assertEquals(0, fused.published)
         backend.stop(); assertEquals(1, base.stopped); assertFalse(fused.pending)

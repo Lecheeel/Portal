@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="gms_wait">等待啟動</string>
+    <string name="gms_optional">可選 GMS 通道已關閉，在設定中啟用</string>
+    <string name="gms_unavailable">此裝置沒有可用的 Google Play 服務</string>
+    <string name="gms_active">Google 融合定位 Mock 已啟用；不代表目標 App 採用</string>
+    <string name="gms_summary">%1$s；已請求=%2$d；合併跳過=%3$d；最近成功單調時間=%4$dms；待清理=%5$s</string>
+    <string name="gms_disabled">使用者關閉 GMS 通道</string>
+    <string name="gms_standard">Google Play 服務不可用，使用標準 Provider</string>
+    <string name="gms_pending">GMS 清理尚未完成，先重試停止</string>
+    <string name="gms_on">GMS Mock 已啟用</string>
+    <string name="gms_incomplete">GMS 啟動未完成：%1$s</string>
+    <string name="gms_timeout">GMS 提交超時，標準 Provider 繼續執行</string>
+    <string name="gms_failed">GMS 提交失敗：%1$s</string>
+    <string name="gms_retained">Google Play 服務不可用，保留待清理記錄</string>
+    <string name="gms_delayed">GMS 模式操作仍未完成，保留遲到清理和所有權</string>
+    <string name="gms_off">GMS Mock 已停止</string>
+    <string name="gms_op_timeout">GMS 操作超時</string>
+    <string name="gms_cancel">GMS 操作失敗或取消</string>
+    <string name="gms_cleanup_failed">GMS 殘留清理失敗</string>
+    <string name="gms_retry">恢復 Google Play 服務及模擬位置授權後重試停止</string>
+    <string name="gms_start_failed">GMS 通道啟動失敗，繼續使用標準 Provider</string>
+    <string name="gms_publish_failed">GMS 提交失敗，繼續使用標準 Provider</string>
+    <string name="gms_retry_cleanup">GMS 清理待重試：%1$s</string>
+    <string name="gms_cleanup">GMS 清理未完成</string>
+    <string name="gms_record">GMS 所有權記錄儲存失敗</string>
+    <string name="provider_real_request">停止後真實定位請求：%1$s</string>
+</resources>

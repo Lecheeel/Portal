@@ -64,16 +64,16 @@ class SettingsComposeFragment : Fragment() {
     private val revision = MutableStateFlow(0)
     private var updateRequest = 0L
     private val exportDiagnostics = registerForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
-        val appContext = context?.applicationContext
+        val appContext = context
         if (uri != null && appContext != null) lifecycleScope.launch {
             runCatching {
                 val report = ScenarioRuntime.diagnosticReport()
                 withContext(Dispatchers.IO) {
                     appContext.contentResolver.openOutputStream(uri, "wt")?.bufferedWriter()?.use { it.write(report) }
-                        ?: error("无法写入日志")
+                        ?: error(appContext.getString(R.string.dialog_write_failed))
                 }
-                Toast.makeText(appContext, "诊断日志已导出", Toast.LENGTH_SHORT).show()
-            }.onFailure { Toast.makeText(appContext, it.message ?: "日志导出失败", Toast.LENGTH_LONG).show() }
+                Toast.makeText(appContext, appContext.getString(R.string.dialog_export_ok), Toast.LENGTH_SHORT).show()
+            }.onFailure { Toast.makeText(appContext, it.message ?: appContext.getString(R.string.dialog_export_failed), Toast.LENGTH_LONG).show() }
         }
     }
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -83,17 +83,17 @@ class SettingsComposeFragment : Fragment() {
             val context = requireContext()
             when (result.getString("purpose")) {
                 "sensors" -> {
-                    if (selected.size > 128) { showToast("最多选择 128 个应用"); return@setFragmentResultListener }
+                    if (selected.size > 128) { showToast(getString(R.string.dialog_app_limit)); return@setFragmentResultListener }
                     context.sensorTargetPackages = selected
                 }
                 "battery" -> {
-                    if (selected.size > 128) { showToast("最多选择 128 个应用"); return@setFragmentResultListener }
+                    if (selected.size > 128) { showToast(getString(R.string.dialog_app_limit)); return@setFragmentResultListener }
                     context.batteryTargetPackages = selected
                 }
                 "policy", "excluded", "point" -> {
                     val existing = runCatching {
                         readRoutingSettings(context.routingJson)
-                    }.getOrElse { showToast("原有应用规则无法读取，未覆盖配置"); return@setFragmentResultListener }
+                    }.getOrElse { showToast(getString(R.string.dialog_read_rules)); return@setFragmentResultListener }
                     val next = runCatching {
                         when (result.getString("purpose")) {
                             "policy" -> existing.withPolicies(
@@ -103,7 +103,7 @@ class SettingsComposeFragment : Fragment() {
                             else -> existing.withPointAssignments(
                                 com.system.location.service.core.geo.Wgs84(result.getDouble("latitude"), result.getDouble("longitude")), selected)
                         }
-                    }.getOrElse { showToast("规则无效或超过应用数量限制，未修改配置"); return@setFragmentResultListener }
+                    }.getOrElse { showToast(getString(R.string.dialog_invalid_rules)); return@setFragmentResultListener }
                     context.routingJson = Json.encodeToString(RoutingConfig.serializer(), next)
                 }
                 else -> return@setFragmentResultListener
@@ -163,14 +163,14 @@ class SettingsComposeFragment : Fragment() {
                     onRouteEndPosition = ::showRouteEndPosition,
                     onAppRouting = ::showAppRouting,
                     onPolicy = { contents, allow, packages ->
-                        openAppSelection("policy", if (allow) "白名单" else "黑名单", packages, Bundle().apply {
+                        openAppSelection("policy", if (allow) getString(R.string.policy_allow) else getString(R.string.policy_deny), packages, Bundle().apply {
                             putStringArrayList("contents", ArrayList(contents.map { it.name }))
                             putBoolean("allowOnly", allow)
                         })
                     },
                     onSensorTargets = {
                         val context = requireContext()
-                        openAppSelection("sensors", "传感器目标应用", context.sensorTargetPackages)
+                        openAppSelection("sensors", getString(R.string.dialog_sensor_targets), context.sensorTargetPackages)
                     },
                     onEditSensorPackages = {
                         findNavController().navigate(R.id.nav_sensor_packages, Bundle().apply {
@@ -187,7 +187,7 @@ class SettingsComposeFragment : Fragment() {
                         startActivity(Intent(requireContext(), com.system.location.service.ui.diagnostics.LocationProbeActivity::class.java))
                     },
                     onConfigChanged = ::applyConfigNowWithToast,
-                    onRestartRequired = { showToast("已保存，停止后重新启动场景生效") },
+                    onRestartRequired = { showToast(getString(R.string.dialog_restart)) },
                     refresh = ::refresh,
                 )
                 numberSetting?.let { setting ->
@@ -219,49 +219,49 @@ class SettingsComposeFragment : Fragment() {
         val context = requireContext()
         when (setting) {
             NumberSetting.ALTITUDE -> {
-                val value = raw.toDoubleOrNull() ?: error("海拔高度不合法")
-                require(value in 0.0..10_000.0) { "海拔需在 0–10000 米之间" }
+                val value = raw.toDoubleOrNull() ?: error(getString(R.string.dialog_altitude_invalid))
+                require(value in 0.0..10_000.0) { getString(R.string.dialog_altitude_limit) }
                 context.altitude = value
                 refresh()
             }
             NumberSetting.ACCURACY -> {
-                val value = raw.toFloatOrNull() ?: error("精度不合法")
-                require(value > 0f && value <= 1_000f) { "精度需大于 0 且不超过 1000 米" }
+                val value = raw.toFloatOrNull() ?: error(getString(R.string.dialog_accuracy_invalid))
+                require(value > 0f && value <= 1_000f) { getString(R.string.dialog_accuracy_limit) }
                 context.accuracy = value
                 refresh()
             }
             NumberSetting.INTERVAL -> {
-                val value = raw.toIntOrNull() ?: error("上报间隔不合法")
-                require(value in 50..1_000) { "上报间隔需在 50–1000 ms 之间" }
+                val value = raw.toIntOrNull() ?: error(getString(R.string.dialog_interval_invalid))
+                require(value in 50..1_000) { getString(R.string.dialog_interval_limit) }
                 context.reportDuration = value
                 refresh()
             }
             NumberSetting.SPEED -> {
-                val value = raw.toDoubleOrNull() ?: error("速度不合法")
+                val value = raw.toDoubleOrNull() ?: error(getString(R.string.dialog_speed_invalid))
                 require(value in 0.0..com.system.location.service.core.location.LocationSanitizer.MAX_SPEED_MPS) {
-                    "速度需在 0–1000 米/秒之间"
+                    getString(R.string.dialog_speed_limit)
                 }
                 lifecycleScope.launch {
                     val accepted = ScenarioRuntime.setSpeed(value).await()
-                    showToast(if (accepted) "速度已更新" else "速度更新失败，请重试")
+                    showToast(if (accepted) getString(R.string.dialog_speed_updated) else getString(R.string.dialog_speed_failed))
                 }
             }
             NumberSetting.SATELLITES -> {
-                val value = raw.toIntOrNull() ?: error("数量不合法")
-                require(value in 0..128) { "卫星数量需在 0–128 之间；0 表示自动生成" }
+                val value = raw.toIntOrNull() ?: error(getString(R.string.dialog_count_invalid))
+                require(value in 0..128) { getString(R.string.dialog_count_limit) }
                 context.minSatelliteCount = value
                 refresh()
                 applyConfigNowWithToast()
             }
             NumberSetting.BATTERY_LEVEL -> {
-                val value = raw.toIntOrNull() ?: error("电量不合法")
-                require(value in 0..100) { "电量需在 0–100 之间" }
+                val value = raw.toIntOrNull() ?: error(getString(R.string.dialog_level_invalid))
+                require(value in 0..100) { getString(R.string.dialog_level_limit) }
                 context.batterySimulationLevel = value
                 refresh()
                 applyConfigNowWithToast()
             }
         }
-    }.exceptionOrNull()?.let { it.message ?: "输入不合法" }
+    }.exceptionOrNull()?.let { it.message ?: getString(R.string.dialog_invalid) }
 
     private fun requestBatteryScope() = requestAppScope(requireContext().batteryTargetPackages)
 
@@ -293,7 +293,7 @@ class SettingsComposeFragment : Fragment() {
     private fun showMapProvider() {
         val context = requireContext()
         val selected = context.mapProvider
-        showPortalChoiceDialog(context, "地图服务",
+        showPortalChoiceDialog(context, getString(R.string.setup_maps),
             com.system.location.service.maps.MapProvider.entries.map { getString(it.labelRes) }, selected.ordinal) { which ->
             val next = com.system.location.service.maps.MapProvider.entries[which]
             if (next != selected) {
@@ -304,8 +304,8 @@ class SettingsComposeFragment : Fragment() {
                         else R.string.map_privacy_message), buttons = {
                         TextButton(onClick = {
                             runCatching { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(next.privacyPolicyUrl))) }
-                        }) { Text("查看政策") }
-                        TextButton(onClick = { dialog.dismiss() }) { Text("取消") }
+                        }) { Text(getString(R.string.map_privacy_policy)) }
+                        TextButton(onClick = { dialog.dismiss() }) { Text(getString(R.string.common_cancel)) }
                         TextButton(onClick = {
                             runCatching {
                                 if (next == com.system.location.service.maps.MapProvider.TENCENT)
@@ -314,8 +314,8 @@ class SettingsComposeFragment : Fragment() {
                                 context.mapProvider = next
                                 dialog.dismiss()
                                 requireActivity().recreate()
-                            }.onFailure { showToast(it.message ?: "切换失败") }
-                        }) { Text("同意并切换") }
+                            }.onFailure { showToast(it.message ?: getString(R.string.dialog_switch_failed)) }
+                        }) { Text(getString(R.string.dialog_switch)) }
                     })
                 }.show()
             }
@@ -327,8 +327,8 @@ class SettingsComposeFragment : Fragment() {
         val existing = runCatching {
             readRoutingSettings(context.routingJson)
         }.getOrNull()
-        if (existing == null) { showToast("原有应用规则无法读取，未覆盖配置"); return }
-        openAppSelection("excluded", "分应用排除", existing.deniedPackages)
+        if (existing == null) { showToast(getString(R.string.dialog_read_rules)); return }
+        openAppSelection("excluded", getString(R.string.dialog_exclude), existing.deniedPackages)
     }
 
     private fun showAppPoint() {
@@ -348,12 +348,12 @@ class SettingsComposeFragment : Fragment() {
             .onSuccess {
                 refresh()
                 showToast(when {
-                    SdkPrivacy.crashReportingPendingRestart -> "重启应用后开启崩溃报告"
-                    enabled -> "崩溃报告已开启"
-                    else -> "崩溃报告已关闭"
+                    SdkPrivacy.crashReportingPendingRestart -> getString(R.string.dialog_reporting_restart)
+                    enabled -> getString(R.string.dialog_reporting_on)
+                    else -> getString(R.string.dialog_reporting_off)
                 })
             }
-            .onFailure { showToast(it.message ?: "无法修改崩溃报告设置") }
+            .onFailure { showToast(it.message ?: getString(R.string.dialog_reporting_failed)) }
     }
 
     private fun showUpdateChannel() {
@@ -365,9 +365,9 @@ class SettingsComposeFragment : Fragment() {
             runCatching { UpdateChecker.setChannel(next) }
                 .onSuccess {
                     refresh()
-                    showToast("更新通道已切换")
+                    showToast(getString(R.string.dialog_channel_changed))
                     (activity as? MainActivity)?.onUpdateChannelChanged()
-                }.onFailure { showToast(it.message ?: "无法保存更新通道") }
+                }.onFailure { showToast(it.message ?: getString(R.string.dialog_channel_failed)) }
         }
     }
 
@@ -389,8 +389,8 @@ class SettingsComposeFragment : Fragment() {
             if (!isAdded || request != updateRequest) return@launch
             when (result) {
                 is UpdateChecker.Result.UpdateAvailable -> UpdateDialogFragment.show(requireActivity().supportFragmentManager, result.info)
-                is UpdateChecker.Result.UpToDate -> showToast("当前已是最新版本")
-                is UpdateChecker.Result.Error -> showToast("检查更新失败：${result.message}")
+                is UpdateChecker.Result.UpToDate -> showToast(getString(R.string.dialog_current))
+                is UpdateChecker.Result.Error -> showToast(getString(R.string.dialog_update_failed, result.message))
             }
         }
     }
@@ -398,7 +398,7 @@ class SettingsComposeFragment : Fragment() {
     private fun applyConfigNowWithToast() {
         lifecycleScope.launch {
             val applied = withContext(Dispatchers.IO) { ScenarioRuntime.applyConfigNow() }
-            showToast(if (applied) "配置已应用" else "已保存，下次启动场景生效")
+            showToast(if (applied) getString(R.string.dialog_applied) else getString(R.string.dialog_saved))
         }
     }
 }

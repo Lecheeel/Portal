@@ -1,5 +1,8 @@
 package com.system.location.service.ui.settings
 
+import androidx.annotation.StringRes
+import androidx.compose.ui.res.stringResource
+import com.system.location.service.R
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
@@ -18,13 +21,18 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 
-internal enum class NumberSetting(val title: String, val unit: String, val range: String, val decimal: Boolean = true) {
-    ALTITUDE("设置海拔高度", "米", "0–10000 米"),
-    ACCURACY("设置精度", "米", "大于 0 且不超过 1000 米"),
-    INTERVAL("设置上报间隔", "毫秒", "50–1000 毫秒，整数", false),
-    SPEED("设置速度", "米/秒", "0–1000 米/秒"),
-    SATELLITES("可见卫星下限", "颗", "0–128，整数；0 表示按所选模式和目标天空自动生成", false),
-    BATTERY_LEVEL("设置应用报告电量", "%", "0–100%，整数", false),
+internal enum class NumberSetting(
+    @StringRes val title: Int,
+    @StringRes val unit: Int,
+    @StringRes val range: Int,
+    val decimal: Boolean = true,
+) {
+    ALTITUDE(R.string.number_altitude, R.string.unit_meter, R.string.number_altitude_hint),
+    ACCURACY(R.string.number_accuracy, R.string.unit_meter, R.string.number_accuracy_hint),
+    INTERVAL(R.string.number_interval, R.string.unit_millisecond, R.string.number_interval_hint, false),
+    SPEED(R.string.number_speed, R.string.unit_mps, R.string.number_speed_hint),
+    SATELLITES(R.string.number_satellites, R.string.unit_satellite, R.string.number_satellites_hint, false),
+    BATTERY_LEVEL(R.string.number_level, R.string.unit_percent, R.string.number_level_hint, false),
 }
 
 /** The draft belongs to this dialog; only an explicit successful save changes preferences. */
@@ -34,7 +42,10 @@ internal fun NumberSettingDialog(
     initial: String,
     onDismiss: () -> Unit,
     onSave: (String) -> String?,
-) = NumberSettingDialog(setting.title, "数值（${setting.unit}）", setting.range, setting.decimal, initial, onDismiss, onSave)
+) = NumberSettingDialog(
+    stringResource(setting.title), stringResource(R.string.number_value, stringResource(setting.unit)),
+    stringResource(setting.range), setting.decimal, initial, onDismiss, onSave,
+)
 
 @Composable
 internal fun NumberSettingDialog(
@@ -70,8 +81,8 @@ internal fun NumberSettingDialog(
             TextButton(onClick = {
                 error = onSave(input.text.trim())
                 if (error == null) onDismiss()
-            }) { Text("保存") }
+            }) { Text(stringResource(R.string.common_save)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) } },
     )
 }

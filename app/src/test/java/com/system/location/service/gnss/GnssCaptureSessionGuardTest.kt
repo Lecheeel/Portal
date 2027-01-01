@@ -6,7 +6,7 @@ import org.junit.Test
 class GnssCaptureSessionGuardTest {
     private val stopped = GnssCaptureSystemState("system-instance", 12, false)
     private fun guard(remote: GnssCaptureSystemState? = stopped, required: Boolean = true) =
-        GnssCaptureSessionGuard(7, false, required, remote)
+        GnssCaptureSessionGuard(7, false, required, remote) { it.toString() }
     private fun rejects(block: () -> Unit) {
         assertThrows(IllegalStateException::class.java) { block() }
     }
@@ -14,7 +14,7 @@ class GnssCaptureSessionGuardTest {
     @Test fun knownStoppedStateIsRequiredForHookBackendsAndActiveStatesAreRejected() {
         rejects { guard(null) }
         rejects { guard(stopped.copy(active = true)) }
-        rejects { GnssCaptureSessionGuard(7, true, true, stopped) }
+        rejects { GnssCaptureSessionGuard(7, true, true, stopped) { it.toString() } }
         val session = guard()
         session.checkLocal(7, false)
         session.checkSystem(stopped)

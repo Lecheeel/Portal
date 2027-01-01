@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="collect_read">Reading cell data…</string>
+    <string name="collect_wifi">Scanning Wi-Fi…</string>
+    <string name="collect_ble">Scanning Bluetooth advertisements…</string>
+    <string name="collect_service">System location service unavailable</string>
+    <string name="collect_location">Turn on device location first</string>
+    <string name="collect_fresh">Could not get a recent non-mock location with valid accuracy. Try again where reception is better.</string>
+    <string name="collect_duration">Capture duration must be 30–300 seconds</string>
+    <string name="collect_stop">Stop simulation before recording real satellites.</string>
+    <string name="collect_permission">Satellite capture requires precise location access.</string>
+    <string name="collect_running">Satellite capture already in progress</string>
+    <string name="collect_rejected">System rejected satellite status registration</string>
+    <string name="collect_discard">Simulation started during capture. Recording discarded.</string>
+    <string name="collect_mock">Mock location received during capture. Recording discarded.</string>
+    <string name="collect_frames">No satellite status frames (%1$d measurement batches, %2$d navigation messages). %3$s. Check reception and device location, then record again.</string>
+    <string name="collect_time">Device time moved backward during capture. Record again.</string>
+    <string name="collect_system">System simulation status unavailable. Update and reload the module before recording.</string>
+    <string name="collect_check">Could not confirm system simulation stopped. Check the backend connection and record again.</string>
+    <string name="collect_system_stop">Stop system simulation before recording real satellites.</string>
+    <string name="collect_changed">System simulation status changed or became unavailable. Recording discarded.</string>
+</resources>

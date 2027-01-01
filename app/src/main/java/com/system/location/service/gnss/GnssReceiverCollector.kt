@@ -1,5 +1,7 @@
 package com.system.location.service.gnss
 
+import androidx.core.content.ContextCompat
+import com.system.location.service.R
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
@@ -32,25 +34,26 @@ class GnssReceiverCollector(
     private val simulationActive: () -> Boolean = { ScenarioRuntime.state.value.isActive },
 ) {
     private val context = context.applicationContext
+    private val localized get() = ContextCompat.getContextForLanguage(context)
 
     @Suppress("MissingPermission", "DEPRECATION")
     suspend fun capture(durationMillis: Long = 60_000L, onProgress: (Int) -> Unit = {}): GnssCapture =
         withContext(Dispatchers.Main.immediate) {
-            require(durationMillis in 30_000L..300_000L) { "采集窗口必须为 30–300 秒" }
+            require(durationMillis in 30_000L..300_000L) { localized.getString(R.string.collect_duration) }
             ScenarioRuntime.awaitInitialized()
-            check(!simulationActive()) { "请先停止模拟，再采集真实卫星" }
+            check(!simulationActive()) { localized.getString(R.string.collect_stop) }
             check(context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
-                "真实卫星采集需要精确位置权限"
+                localized.getString(R.string.collect_permission)
             }
-            val manager = checkNotNull(context.getSystemService(LocationManager::class.java)) { "定位服务不可用" }
-            check(manager.isProviderEnabled(LocationManager.GPS_PROVIDER)) { "请先开启系统定位" }
+            val manager = checkNotNull(context.getSystemService(LocationManager::class.java)) { localized.getString(R.string.collect_service) }
+            check(manager.isProviderEnabled(LocationManager.GPS_PROVIDER)) { localized.getString(R.string.collect_location) }
             val localGeneration = ScenarioRuntime.controller.startGeneration
             val systemState = readSystemState(manager, initialize = true)
             fun localActive() = ScenarioRuntime.state.value.isActive || simulationActive()
             val session = GnssCaptureSessionGuard(localGeneration, localActive(),
-                ScenarioRuntime.state.value.backend != BackendType.MOCK_PROVIDER, systemState)
+                ScenarioRuntime.state.value.backend != BackendType.MOCK_PROVIDER, systemState, localized::getString)
             session.checkLocal(ScenarioRuntime.controller.startGeneration, localActive())
-            check(capturing.compareAndSet(false, true)) { "已有卫星采集任务" }
+            check(capturing.compareAndSet(false, true)) { localized.getString(R.string.collect_running) }
 
             val frames = mutableListOf<GnssObservationFrame>()
             val measurements = mutableListOf<GnssMeasurementBatch>()
@@ -216,7 +219,7 @@ class GnssReceiverCollector(
                     notes += "GNSS 驱动：${manager.gnssHardwareModelName ?: "未提供"}；硬件年份=${manager.gnssYearOfHardware}（0 表示未提供 2016 年及以后的年份）"
                 }.onFailure { notes += "GNSS 驱动信息读取失败：${it.javaClass.simpleName}" }
                 statusRegistered = manager.registerGnssStatusCallback(statusCallback, handler)
-                check(statusRegistered) { "系统拒绝注册卫星状态监听" }
+                check(statusRegistered) { localized.getString(R.string.collect_rejected) }
                 measurementRegistered = runCatching {
                     manager.registerGnssMeasurementsCallback(measurementCallback, handler)
                 }.onFailure { notes += "原始测量不可用：${it.javaClass.simpleName}" }.getOrDefault(false)
@@ -230,7 +233,7 @@ class GnssReceiverCollector(
                 var lastSystemCheck = SystemClock.elapsedRealtime()
                 while (SystemClock.elapsedRealtime() - elapsedStart < durationMillis) {
                     delay(250L)
-                    check(accepts()) { "采集期间启动了模拟，已废弃本次采集" }
+                    check(accepts()) { localized.getString(R.string.collect_discard) }
                     if (SystemClock.elapsedRealtime() - lastSystemCheck >= 1_000L) {
                         session.checkSystem(readSystemState(manager, initialize = false))
                         lastSystemCheck = SystemClock.elapsedRealtime()
@@ -241,10 +244,9 @@ class GnssReceiverCollector(
                 accepting = false
                 session.checkSystem(readSystemState(manager, initialize = systemState == null))
                 session.checkLocal(ScenarioRuntime.controller.startGeneration, localActive())
-                check(!contaminated) { "采集期间收到模拟定位，已废弃本次采集" }
+                check(!contaminated) { localized.getString(R.string.collect_mock) }
                 check(frames.isNotEmpty()) {
-                    "未收到卫星状态帧（测量批次 ${measurements.size}、导航电文 ${navigation.size}）；" +
-                        "${notes.joinToString("；")}" + "。请检查接收环境和系统定位后重新采集"
+                    localized.getString(R.string.collect_frames, measurements.size, navigation.size, notes.joinToString("; "))
                 }
                 // A nonempty acquisition window can contain only zero-CN0 rows. Return
                 // that evidence so the repository can archive it without promoting it
@@ -254,7 +256,7 @@ class GnssReceiverCollector(
                 }
                 check(System.currentTimeMillis() >= frames.last().capturedAtMillis &&
                     frames.zipWithNext().all { (a, b) -> a.capturedAtMillis <= b.capturedAtMillis }) {
-                    "采集期间系统时间倒退，请重新采集"
+                    localized.getString(R.string.collect_time)
                 }
                 GnssCapture(deviceModel = "${Build.MANUFACTURER} ${Build.MODEL}", osVersion = "${Build.VERSION.RELEASE} / API ${Build.VERSION.SDK_INT}",
                     startedAtMillis = started, endedAtMillis = System.currentTimeMillis(), frames = frames.toList(),
@@ -287,7 +289,7 @@ class GnssReceiverCollector(
             val active = status.get("is_start")
             check(status.getString("hook_scope") == "SYSTEM_SERVER" && instance is String &&
                 instance.isNotBlank() && instance.length <= 256 && generation is Long && generation >= 0 && active is Boolean) {
-                "系统未提供可核对的模拟状态，请更新并重新加载模块后采集"
+                localized.getString(R.string.collect_system)
             }
             GnssCaptureSystemState(instance, generation, active)
         }

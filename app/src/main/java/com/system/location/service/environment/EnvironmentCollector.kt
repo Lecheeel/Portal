@@ -1,5 +1,6 @@
 package com.system.location.service.environment
 
+import com.system.location.service.R
 import android.Manifest
 import android.bluetooth.BluetoothManager
 import android.bluetooth.le.ScanCallback
@@ -42,6 +43,7 @@ import kotlin.coroutines.resume
  * is best-effort: denied permission or a ROM-specific SecurityException does not fail the capture.
  */
 class EnvironmentCollector(private val context: Context) {
+    private val localized get() = ContextCompat.getContextForLanguage(context)
 
     internal suspend fun capture(
         origin: Wgs84? = null,
@@ -53,15 +55,15 @@ class EnvironmentCollector(private val context: Context) {
         onProgress: (String) -> Unit = {},
     ): EnvironmentProfile {
         val cells = if (CaptureData.CELLS in selection) {
-            onProgress("正在读取蜂窝小区…")
+            onProgress(localized.getString(R.string.collect_read))
             captureCells(originElapsedRealtimeNanos)
         } else CellCapture(emptyList(), emptyList())
         val wifi = if (CaptureData.WIFI in selection) {
-            onProgress("正在扫描 Wi-Fi…")
+            onProgress(localized.getString(R.string.collect_wifi))
             captureWifi(originElapsedRealtimeNanos)
         } else emptyList()
         val ble = if (CaptureData.BLUETOOTH in selection || CaptureData.BEACONS in selection) {
-            onProgress("正在扫描蓝牙广播…")
+            onProgress(localized.getString(R.string.collect_ble))
             captureBle(originElapsedRealtimeNanos, selection)
         } else emptyList()
         return EnvironmentProfile(

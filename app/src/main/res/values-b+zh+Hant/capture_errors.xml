@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="collect_read">正在讀取蜂窩小區…</string>
+    <string name="collect_wifi">正在掃描 Wi-Fi…</string>
+    <string name="collect_ble">正在掃描藍芽廣播…</string>
+    <string name="collect_service">系統定位服務不可用</string>
+    <string name="collect_location">請先開啟系統定位</string>
+    <string name="collect_fresh">未取得新鮮、非模擬且帶有效精度的定位，請移至訊號良好處重試</string>
+    <string name="collect_duration">採集視窗必須為 30–300 秒</string>
+    <string name="collect_stop">請先停止模擬，再採集真實衛星</string>
+    <string name="collect_permission">真實衛星採集需要精確位置權限</string>
+    <string name="collect_running">已有衛星採集任務</string>
+    <string name="collect_rejected">系統拒絕註冊衛星狀態監聽</string>
+    <string name="collect_discard">採集期間啟動了模擬，已廢棄本次採集</string>
+    <string name="collect_mock">採集期間收到模擬定位，已廢棄本次採集</string>
+    <string name="collect_frames">未收到衛星狀態幀（測量批次 %1$d、導航電文 %2$d）；%3$s。請檢查接收環境和系統定位後重新採集</string>
+    <string name="collect_time">採集期間系統時間倒退，請重新採集</string>
+    <string name="collect_system">系統未提供可核對的模擬狀態，請更新並重新載入模組後採集</string>
+    <string name="collect_check">無法確認系統模擬已停止，請檢查後端連線後重新採集</string>
+    <string name="collect_system_stop">請先停止系統模擬，再採集真實衛星</string>
+    <string name="collect_changed">採集期間系統模擬狀態發生變化或無法確認，已廢棄本次採集</string>
+</resources>

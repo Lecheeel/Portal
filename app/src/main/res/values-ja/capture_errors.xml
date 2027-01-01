@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="collect_read">セル情報を読み込み中…</string>
+    <string name="collect_wifi">Wi-Fi をスキャン中…</string>
+    <string name="collect_ble">Bluetooth 広告をスキャン中…</string>
+    <string name="collect_service">システムの位置情報サービスを利用できません</string>
+    <string name="collect_location">先に端末の位置情報をオンにしてください</string>
+    <string name="collect_fresh">有効な精度を持つ最新の実測位置を取得できません。電波の良い場所で再試行してください。</string>
+    <string name="collect_duration">記録時間は 30～300 秒にしてください</string>
+    <string name="collect_stop">衛星を実測する前にシミュレーションを停止してください。</string>
+    <string name="collect_permission">衛星の実測には正確な位置情報へのアクセスが必要です。</string>
+    <string name="collect_running">すでに衛星を記録中です</string>
+    <string name="collect_rejected">システムが衛星状態の監視登録を拒否しました</string>
+    <string name="collect_discard">記録中にシミュレーションが開始されたため記録を破棄しました。</string>
+    <string name="collect_mock">記録中に模擬位置を受信したため記録を破棄しました。</string>
+    <string name="collect_frames">衛星状態フレームを受信できません（測定 %1$d バッチ、航法メッセージ %2$d 件）。%3$s。受信環境と端末の位置情報を確認し、再度記録してください。</string>
+    <string name="collect_time">記録中に端末の時刻が戻りました。再度記録してください。</string>
+    <string name="collect_system">システムの模擬状態を確認できません。モジュールを更新して再読み込みしてから記録してください。</string>
+    <string name="collect_check">システムの模擬停止を確認できません。バックエンドの接続を確認して再度記録してください。</string>
+    <string name="collect_system_stop">衛星を実測する前にシステムのシミュレーションを停止してください。</string>
+    <string name="collect_changed">システムの模擬状態が変わったか確認できなくなったため記録を破棄しました。</string>
+</resources>

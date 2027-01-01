@@ -1,5 +1,7 @@
 package com.system.location.service.environment
 
+import androidx.core.content.ContextCompat
+import com.system.location.service.R
 import android.content.Context
 import android.location.Location
 import android.location.LocationManager
@@ -19,13 +21,14 @@ data class EnvironmentCaptureOrigin(
 )
 
 class EnvironmentCaptureLocation(private val context: Context) {
+    private val localized get() = ContextCompat.getContextForLanguage(context)
     @Suppress("MissingPermission")
     suspend fun current(): EnvironmentCaptureOrigin {
         val manager = context.getSystemService(LocationManager::class.java)
-            ?: error("系统定位服务不可用")
+            ?: error(localized.getString(R.string.collect_service))
         val providers = listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)
             .filter { provider -> runCatching { manager.isProviderEnabled(provider) }.getOrDefault(false) }
-        check(providers.isNotEmpty()) { "请先开启系统定位" }
+        check(providers.isNotEmpty()) { localized.getString(R.string.collect_location) }
 
         for (provider in providers) {
             val location = withTimeoutOrNull(LOCATION_TIMEOUT_MILLIS) { request(manager, provider) }
@@ -38,7 +41,7 @@ class EnvironmentCaptureLocation(private val context: Context) {
                 )
             }
         }
-        error("未取得新鲜、非模拟且带有效精度的定位，请移至信号良好处重试")
+        error(localized.getString(R.string.collect_fresh))
     }
 
     private suspend fun request(manager: LocationManager, provider: String): Location? =

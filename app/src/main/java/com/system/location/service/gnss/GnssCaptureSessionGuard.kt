@@ -1,5 +1,7 @@
 package com.system.location.service.gnss
 
+import com.system.location.service.R
+
 internal data class GnssCaptureSystemState(val instance: String, val generation: Long, val active: Boolean) {
     init { require(instance.isNotBlank() && instance.length <= 256 && generation >= 0) }
 }
@@ -10,19 +12,20 @@ internal class GnssCaptureSessionGuard(
     localActive: Boolean,
     systemRequired: Boolean,
     private val systemState: GnssCaptureSystemState?,
+    private val label: (Int) -> String,
 ) {
     init {
         require(localStartGeneration >= 0)
-        check(!localActive) { "请先停止模拟，再采集真实卫星" }
-        check(!systemRequired || systemState != null) { "无法确认系统模拟已停止，请检查后端连接后重新采集" }
-        check(systemState?.active != true) { "请先停止系统模拟，再采集真实卫星" }
+        check(!localActive) { label(R.string.collect_stop) }
+        check(!systemRequired || systemState != null) { label(R.string.collect_check) }
+        check(systemState?.active != true) { label(R.string.collect_system_stop) }
     }
 
     fun checkLocal(generation: Long, active: Boolean) {
-        check(!active && generation == localStartGeneration) { "采集期间启动过模拟，已废弃本次采集" }
+        check(!active && generation == localStartGeneration) { label(R.string.collect_discard) }
     }
 
     fun checkSystem(current: GnssCaptureSystemState?) {
-        check(current == systemState) { "采集期间系统模拟状态发生变化或无法确认，已废弃本次采集" }
+        check(current == systemState) { label(R.string.collect_changed) }
     }
 }

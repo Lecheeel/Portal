@@ -44,6 +44,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
 import com.system.location.service.ui.navigation.setPortalPageContent
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -169,6 +170,7 @@ private fun MapKeyScreen(
     var providerName by rememberSaveable { mutableStateOf(MapProvider.AMAP.name) }
     val provider = MapProvider.valueOf(providerName)
     val context = LocalContext.current
+    val strings = LocalResources.current
     var custom by remember(provider) { mutableStateOf(false) }
     var keyText by remember(providerName) { mutableStateOf("") }
     var visible by remember(providerName) { mutableStateOf(false) }
@@ -178,7 +180,7 @@ private fun MapKeyScreen(
 
     fun submit(value: String) {
         error = submitMapKeyChange(
-            fallback = context.getString(R.string.map_save_key_error),
+            fallback = strings.getString(R.string.map_save_key_error),
             change = { onSave(provider, value) },
             onSuccess = { revision++ },
         )
@@ -202,7 +204,7 @@ private fun MapKeyScreen(
                 MapProvider.TENCENT -> com.system.location.service.maps.TencentKeyPolicy.normalize(keyText)
             }
         }.exceptionOrNull()?.let {
-            context.getString(R.string.map_key_invalid, context.getString(provider.labelRes))
+            strings.getString(R.string.map_key_invalid, strings.getString(provider.labelRes))
         }
     }
     val consoleUrl = when (provider) {
@@ -222,8 +224,8 @@ private fun MapKeyScreen(
         ) {
             item(key = "intro") {
                 PortalSectionTitle(
-                    context.getString(R.string.nav_map_key),
-                    context.getString(R.string.map_key_intro),
+                    strings.getString(R.string.nav_map_key),
+                    strings.getString(R.string.map_key_intro),
                 )
             }
             item(key = "provider") {
@@ -232,7 +234,7 @@ private fun MapKeyScreen(
                         FilterChip(
                             selected = provider == entry,
                             onClick = { providerName = entry.name },
-                            label = { Text(context.getString(entry.labelRes)) },
+                            label = { Text(strings.getString(entry.labelRes)) },
                         )
                     }
                 }
@@ -241,17 +243,17 @@ private fun MapKeyScreen(
                 Column {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         FilterChip(selected = !custom, onClick = { custom = false; visible = false; error = null },
-                            label = { Text(context.getString(R.string.map_builtin)) })
+                            label = { Text(strings.getString(R.string.map_builtin)) })
                         FilterChip(selected = custom, onClick = { custom = true; error = null },
-                            label = { Text(context.getString(R.string.map_custom)) })
+                            label = { Text(strings.getString(R.string.map_custom)) })
                     }
                     if (!custom) {
                         if (status == R.string.map_custom) {
                             Button(onClick = {
-                                error = submitMapKeyChange(context.getString(R.string.map_save_key_error),
+                                error = submitMapKeyChange(strings.getString(R.string.map_save_key_error),
                                     { onUseBuiltIn(provider) }, { revision++ })
-                            }) { Text(context.getString(R.string.map_use_builtin)) }
-                        } else if (status == R.string.map_unconfigured) Text(context.getString(R.string.map_no_builtin))
+                            }) { Text(strings.getString(R.string.map_use_builtin)) }
+                        } else if (status == R.string.map_unconfigured) Text(strings.getString(R.string.map_no_builtin))
                         error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                     }
                 }
@@ -260,12 +262,12 @@ private fun MapKeyScreen(
             item(key = "key") {
                 PortalCard {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(context.getString(R.string.map_current, status?.let { context.getString(it) }.orEmpty()), style = MaterialTheme.typography.bodyMedium)
+                        Text(strings.getString(R.string.map_current, status?.let { strings.getString(it) }.orEmpty()), style = MaterialTheme.typography.bodyMedium)
                         Spacer(Modifier.width(12.dp))
-                        AssistChip(onClick = { onOpen(consoleUrl) }, label = { Text(context.getString(R.string.map_apply_key)) })
+                        AssistChip(onClick = { onOpen(consoleUrl) }, label = { Text(strings.getString(R.string.map_apply_key)) })
                     }
                     Text(
-                        if (provider == MapProvider.AMAP) context.getString(R.string.map_amap_key) else context.getString(R.string.map_tencent_key),
+                        if (provider == MapProvider.AMAP) strings.getString(R.string.map_amap_key) else strings.getString(R.string.map_tencent_key),
                         style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier.padding(top = 12.dp),
                     )
@@ -274,15 +276,15 @@ private fun MapKeyScreen(
                         onValueChange = { keyText = it.trim(); error = null },
                         modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                         singleLine = true,
-                        label = { Text(context.getString(R.string.map_key_label, context.getString(provider.labelRes))) },
-                        placeholder = { Text(context.getString(R.string.map_key_placeholder)) },
+                        label = { Text(strings.getString(R.string.map_key_label, strings.getString(provider.labelRes))) },
+                        placeholder = { Text(strings.getString(R.string.map_key_placeholder)) },
                         isError = validation != null,
                         supportingText = validation?.let { { Text(it) } },
                         visualTransformation = if (visible) VisualTransformation.None
                         else PasswordVisualTransformation(),
                         trailingIcon = {
                             TextButton(onClick = { visible = !visible }) {
-                                Text(if (visible) context.getString(R.string.common_hide) else context.getString(R.string.common_show))
+                                Text(if (visible) strings.getString(R.string.common_hide) else strings.getString(R.string.common_show))
                             }
                         },
                     )
@@ -294,9 +296,9 @@ private fun MapKeyScreen(
                         Button(
                             enabled = keyText.isNotBlank() && validation == null,
                             onClick = { submit(keyText) },
-                        ) { Text(context.getString(R.string.map_save_apply)) }
+                        ) { Text(strings.getString(R.string.map_save_apply)) }
                         if (keyText.isNotBlank()) {
-                            TextButton(onClick = { submit("") }) { Text(context.getString(R.string.map_clear_custom)) }
+                            TextButton(onClick = { submit("") }) { Text(strings.getString(R.string.map_clear_custom)) }
                         }
                     }
                     error?.let {
@@ -307,9 +309,9 @@ private fun MapKeyScreen(
                     Text(
                         when (provider) {
                             MapProvider.AMAP ->
-                                context.getString(R.string.map_amap_effect)
+                                strings.getString(R.string.map_amap_effect)
                             MapProvider.TENCENT ->
-                                context.getString(R.string.map_tencent_effect)
+                                strings.getString(R.string.map_tencent_effect)
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -319,21 +321,21 @@ private fun MapKeyScreen(
             }
             item(key = "application-info") {
                 PortalCard {
-                    PortalSectionTitle(context.getString(R.string.map_info), context.getString(R.string.map_console, context.getString(provider.labelRes)))
-                    KeyInfoRow(context.getString(R.string.map_package), packageName) { onCopy(context.getString(R.string.map_package), packageName) }
+                    PortalSectionTitle(strings.getString(R.string.map_info), strings.getString(R.string.map_console, strings.getString(provider.labelRes)))
+                    KeyInfoRow(strings.getString(R.string.map_package), packageName) { onCopy(strings.getString(R.string.map_package), packageName) }
                     val sha1Value = sha1
                     if (sha1Value.isNullOrBlank()) {
                         Text(
-                            context.getString(R.string.map_signature_failed),
+                            strings.getString(R.string.map_signature_failed),
                             color = MaterialTheme.colorScheme.error,
                             style = MaterialTheme.typography.bodySmall,
                         )
                     } else {
                         sha1Value.lines().filter(String::isNotBlank).forEachIndexed { index, line ->
                             val label = when {
-                                provider == MapProvider.TENCENT -> context.getString(R.string.map_signature_optional)
+                                provider == MapProvider.TENCENT -> strings.getString(R.string.map_signature_optional)
                                 index == 0 -> "SHA1"
-                                else -> context.getString(R.string.map_signature_index, index + 1)
+                                else -> strings.getString(R.string.map_signature_index, index + 1)
                             }
                             KeyInfoRow(label, line) { onCopy("SHA1", line) }
                         }
@@ -344,29 +346,29 @@ private fun MapKeyScreen(
                     ) {
                         TextButton(onClick = {
                             val info = buildString {
-                                appendLine(context.getString(R.string.map_package_value, packageName))
+                                appendLine(strings.getString(R.string.map_package_value, packageName))
                                 if (provider == MapProvider.AMAP) {
                                     append("SHA1：\n")
                                     append(sha1.orEmpty())
                                 } else {
-                                    append(context.getString(R.string.map_signature_note))
+                                    append(strings.getString(R.string.map_signature_note))
                                 }
                             }
-                            onCopy(context.getString(R.string.map_info), info)
-                        }) { Text(context.getString(R.string.map_copy_info)) }
-                        TextButton(onClick = { onOpen(docsUrl) }) { Text(context.getString(R.string.map_docs)) }
+                            onCopy(strings.getString(R.string.map_info), info)
+                        }) { Text(strings.getString(R.string.map_copy_info)) }
+                        TextButton(onClick = { onOpen(docsUrl) }) { Text(strings.getString(R.string.map_docs)) }
                     }
                 }
             }
             item(key = "steps") {
                 PortalCard {
-                    PortalSectionTitle(context.getString(R.string.map_steps))
+                    PortalSectionTitle(strings.getString(R.string.map_steps))
                     Text(
                         when (provider) {
                             MapProvider.AMAP ->
-                                context.getString(R.string.map_amap_steps)
+                                strings.getString(R.string.map_amap_steps)
                             MapProvider.TENCENT ->
-                                context.getString(R.string.map_tencent_steps)
+                                strings.getString(R.string.map_tencent_steps)
                         },
                         style = MaterialTheme.typography.bodyMedium,
                     )

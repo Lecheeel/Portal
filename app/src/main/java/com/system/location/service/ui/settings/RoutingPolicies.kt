@@ -1,6 +1,6 @@
 package com.system.location.service.ui.settings
 
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import com.system.location.service.R
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -31,10 +31,10 @@ private val RouteContent.labelRes get() = when (this) {
 @Composable
 internal fun RoutingPolicies(raw: String, enabled: Boolean,
     onSelect: (Set<RouteContent>, Boolean, Set<String>) -> Unit) {
-    val context = LocalContext.current
+    val strings = LocalResources.current
     val config = remember(raw) { runCatching { readRoutingSettings(raw) }.getOrNull() }
     if (config == null) {
-        Text(context.getString(R.string.policy_failed), color = MaterialTheme.colorScheme.error)
+        Text(strings.getString(R.string.policy_failed), color = MaterialTheme.colorScheme.error)
         return
     }
     var editing by rememberSaveable { mutableStateOf(false) }
@@ -43,59 +43,59 @@ internal fun RoutingPolicies(raw: String, enabled: Boolean,
     var source by rememberSaveable { mutableStateOf<RouteContent?>(null) }
     var apps by rememberSaveable { mutableStateOf(false) }
     PortalCard {
-        PortalSectionTitle(context.getString(R.string.policy_title), if (!enabled) context.getString(R.string.step_supported_modes) else context.getString(R.string.policy_detail))
+        PortalSectionTitle(strings.getString(R.string.policy_title), if (!enabled) strings.getString(R.string.step_supported_modes) else strings.getString(R.string.policy_detail))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(!apps, { apps = false }, label = { Text(context.getString(R.string.policy_by_rule)) })
-            FilterChip(apps, { apps = true }, label = { Text(context.getString(R.string.policy_by_app)) })
+            FilterChip(!apps, { apps = false }, label = { Text(strings.getString(R.string.policy_by_rule)) })
+            FilterChip(apps, { apps = true }, label = { Text(strings.getString(R.string.policy_by_app)) })
         }
         if (apps) {
             val packages = remember(config) { (config.policies.values.flatMap { it.packages } + config.deniedPackages).distinct().sorted() }
             var query by rememberSaveable { mutableStateOf("") }
-            OutlinedTextField(query, { query = it }, singleLine = true, label = { Text(context.getString(R.string.policy_search)) })
+            OutlinedTextField(query, { query = it }, singleLine = true, label = { Text(strings.getString(R.string.policy_search)) })
             Column(Modifier.heightIn(max = 260.dp).verticalScroll(rememberScrollState())) {
                 packages.filter { it.contains(query, ignoreCase = true) }.forEach { pkg ->
                     Text(pkg, style = MaterialTheme.typography.titleSmall)
-                    Text(if (pkg in config.deniedPackages) context.getString(R.string.pref_exclusions) else config.policies.entries
-                        .filter { pkg in it.value.packages }.joinToString { "${context.getString(it.key.labelRes)} · ${if (it.value.allowOnly) context.getString(R.string.policy_allow) else context.getString(R.string.policy_deny)}" },
+                    Text(if (pkg in config.deniedPackages) strings.getString(R.string.pref_exclusions) else config.policies.entries
+                        .filter { pkg in it.value.packages }.joinToString { "${strings.getString(it.key.labelRes)} · ${if (it.value.allowOnly) strings.getString(R.string.policy_allow) else strings.getString(R.string.policy_deny)}" },
                         style = MaterialTheme.typography.bodySmall)
                 }
-                if (packages.isEmpty()) Text(context.getString(R.string.policy_empty))
+                if (packages.isEmpty()) Text(strings.getString(R.string.policy_empty))
             }
         } else {
             config.policies.entries.groupBy({ it.value }, { it.key }).forEach { (policy, contents) ->
-                PortalActionRow(contents.joinToString { context.getString(it.labelRes) },
-                    context.getString(R.string.policy_count, if (policy.allowOnly) context.getString(R.string.policy_allow) else context.getString(R.string.policy_deny), policy.packages.size), enabled = enabled,
+                PortalActionRow(contents.joinToString { strings.getString(it.labelRes) },
+                    strings.getString(R.string.policy_count, if (policy.allowOnly) strings.getString(R.string.policy_allow) else strings.getString(R.string.policy_deny), policy.packages.size), enabled = enabled,
                     onClick = {
                         source = contents.first(); allow = policy.allowOnly
                         types = ArrayList(contents); editing = true
                     })
             }
         }
-        Button(onClick = { source = null; types = arrayListOf(); allow = true; editing = true }, enabled = enabled) { Text(context.getString(R.string.policy_configure)) }
+        Button(onClick = { source = null; types = arrayListOf(); allow = true; editing = true }, enabled = enabled) { Text(strings.getString(R.string.policy_configure)) }
     }
-    if (editing && enabled) AlertDialog(onDismissRequest = { editing = false }, title = { Text(context.getString(R.string.policy_types)) }, text = {
+    if (editing && enabled) AlertDialog(onDismissRequest = { editing = false }, title = { Text(strings.getString(R.string.policy_types)) }, text = {
         Column(Modifier.verticalScroll(rememberScrollState())) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(allow, { allow = true }, label = { Text(context.getString(R.string.policy_allow)) })
-                FilterChip(!allow, { allow = false }, label = { Text(context.getString(R.string.policy_deny)) })
+                FilterChip(allow, { allow = true }, label = { Text(strings.getString(R.string.policy_allow)) })
+                FilterChip(!allow, { allow = false }, label = { Text(strings.getString(R.string.policy_deny)) })
             }
-            Text(if (allow) context.getString(R.string.policy_allow_hint) else context.getString(R.string.policy_deny_hint))
+            Text(if (allow) strings.getString(R.string.policy_allow_hint) else strings.getString(R.string.policy_deny_hint))
             RouteContent.entries.forEach { type ->
                 Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(type in types, role = Role.Checkbox) {
                     types = ArrayList(types).apply { if (it) add(type) else remove(type) }
                 }, verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(type in types, null)
                     Spacer(Modifier.width(8.dp))
-                    val label = context.getString(type.labelRes)
-                    Text(if (type in config.policies) context.getString(R.string.policy_configured, label) else label)
+                    val label = strings.getString(type.labelRes)
+                    Text(if (type in config.policies) strings.getString(R.string.policy_configured, label) else label)
                 }
             }
-            Text(context.getString(R.string.policy_save_hint), style = MaterialTheme.typography.bodySmall)
+            Text(strings.getString(R.string.policy_save_hint), style = MaterialTheme.typography.bodySmall)
         }
     }, confirmButton = {
         TextButton(enabled = types.isNotEmpty(), onClick = {
             editing = false
             onSelect(types.toSet(), allow, source?.let { config.policies[it]?.packages }.orEmpty())
-        }) { Text(context.getString(R.string.nav_choose_app)) }
-    }, dismissButton = { TextButton(onClick = { editing = false }) { Text(context.getString(R.string.common_cancel)) } })
+        }) { Text(strings.getString(R.string.nav_choose_app)) }
+    }, dismissButton = { TextButton(onClick = { editing = false }) { Text(strings.getString(R.string.common_cancel)) } })
 }

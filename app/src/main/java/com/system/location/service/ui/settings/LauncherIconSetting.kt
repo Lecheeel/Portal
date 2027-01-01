@@ -12,6 +12,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
@@ -21,19 +22,20 @@ import com.system.location.service.designsystem.components.PortalActionRow
 @Composable
 internal fun LauncherIconSetting(modifier: Modifier = Modifier) {
     val context = LocalContext.current
+    val strings = LocalResources.current
     var selected by remember { mutableStateOf(LauncherIcon.current(context)) }
     var showPicker by rememberSaveable { mutableStateOf(false) }
     var draft by rememberSaveable { mutableStateOf(selected.name) }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
-    PortalActionRow(context.getString(R.string.icon_title), context.getString(selected.labelRes), onClick = {
+    PortalActionRow(strings.getString(R.string.icon_title), strings.getString(selected.labelRes), onClick = {
         selected = LauncherIcon.current(context)
         draft = selected.name
         error = null
         showPicker = true
-    }, modifier = modifier, status = context.getString(R.string.icon_refresh))
+    }, modifier = modifier, status = strings.getString(R.string.icon_refresh))
     if (showPicker) AlertDialog(
         onDismissRequest = { showPicker = false },
-        title = { Text(context.getString(R.string.icon_title)) },
+        title = { Text(strings.getString(R.string.icon_title)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 LauncherIcon.entries.forEach { icon ->
@@ -48,11 +50,11 @@ internal fun LauncherIconSetting(modifier: Modifier = Modifier) {
                                 Image(painterResource(icon.preview), contentDescription = null, modifier = Modifier.requiredSize(96.dp))
                             }
                         }
-                        Text(context.getString(icon.labelRes), modifier = Modifier.weight(1f))
+                        Text(strings.getString(icon.labelRes), modifier = Modifier.weight(1f))
                         RadioButton(selected = draft == icon.name, onClick = null)
                     }
                 }
-                Text(context.getString(R.string.icon_hint),
+                Text(strings.getString(R.string.icon_hint),
                     style = MaterialTheme.typography.bodySmall)
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             }
@@ -60,8 +62,8 @@ internal fun LauncherIconSetting(modifier: Modifier = Modifier) {
         confirmButton = { TextButton(onClick = {
             runCatching { LauncherIcon.select(context, LauncherIcon.valueOf(draft)) }
                 .onSuccess { selected = LauncherIcon.current(context); showPicker = false }
-                .onFailure { error = context.getString(R.string.icon_error) }
-        }) { Text(context.getString(R.string.action_apply_color)) } },
-        dismissButton = { TextButton(onClick = { showPicker = false }) { Text(context.getString(R.string.common_cancel)) } },
+                .onFailure { error = strings.getString(R.string.icon_error) }
+        }) { Text(strings.getString(R.string.action_apply_color)) } },
+        dismissButton = { TextButton(onClick = { showPicker = false }) { Text(strings.getString(R.string.common_cancel)) } },
     )
 }

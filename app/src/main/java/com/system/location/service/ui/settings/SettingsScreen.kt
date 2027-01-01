@@ -18,6 +18,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -160,6 +161,7 @@ internal fun SettingsScreen(
         return
     }
     val context = LocalContext.current
+    val strings = LocalResources.current
     val nextScene = stringResource(R.string.pref_next)
     val applyWhileRunning = stringResource(R.string.pref_live)
     // Lazy item lambdas are memoized. Capture immutable values that change with the
@@ -172,8 +174,8 @@ internal fun SettingsScreen(
             reportDuration = context.reportDuration,
             speed = context.speed,
             minSatelliteCount = context.minSatelliteCount,
-            mapProviderLabel = context.getString(context.mapProvider.labelRes),
-            updateChannelLabel = if (UpdateChecker.currentChannel() == UpdateChannel.BETA) "Beta" else context.getString(R.string.update_channel_stable),
+            mapProviderLabel = strings.getString(context.mapProvider.labelRes),
+            updateChannelLabel = if (UpdateChecker.currentChannel() == UpdateChannel.BETA) "Beta" else strings.getString(R.string.update_channel_stable),
             smoothRouteMotion = context.smoothRouteMotion,
             routeEndPosition = context.routeEndPosition,
             physicalNoise = context.physicalNoise,
@@ -204,14 +206,14 @@ internal fun SettingsScreen(
     val runtime by ScenarioRuntime.state.collectAsStateWithLifecycle()
     val backend = runtime.backend
     val sensorTargets = remember(context, revision, preferencesRevision) { context.sensorTargetPackages }
-    val routingSummary by produceState(context.getString(R.string.pref_loading_rules) to context.getString(R.string.pref_loading_rules), preferencesRevision, category) {
+    val routingSummary by produceState(strings.getString(R.string.pref_loading_rules) to strings.getString(R.string.pref_loading_rules), preferencesRevision, category) {
         if (category == SettingsCategory.APPS) value = withContext(Dispatchers.IO) {
             runCatching { readRoutingSettings(context.routingJson) }.fold(
                 onSuccess = { rules ->
-                    context.getString(R.string.pref_excluded_count, rules.deniedPackages.size) to
-                        context.getString(R.string.pref_fixed_count, rules.routes.count { it.point != null })
+                    strings.getString(R.string.pref_excluded_count, rules.deniedPackages.size) to
+                        strings.getString(R.string.pref_fixed_count, rules.routes.count { it.point != null })
                 },
-                onFailure = { context.getString(R.string.pref_read_rules_failed) to context.getString(R.string.pref_read_rules_failed) },
+                onFailure = { strings.getString(R.string.pref_read_rules_failed) to strings.getString(R.string.pref_read_rules_failed) },
             )
         }
     }
@@ -229,10 +231,10 @@ internal fun SettingsScreen(
             ) {
                 if (category == null) {
                     item(key = "mode") {
-                        PortalSettingGroup(context.getString(R.string.runtime_mode_title), 1) { _, row ->
-                            PortalActionRow(context.getString(R.string.setup_modes_title), backend.displayLabel(), onMode, modifier = row,
+                        PortalSettingGroup(strings.getString(R.string.runtime_mode_title), 1) { _, row ->
+                            PortalActionRow(strings.getString(R.string.setup_modes_title), backend.displayLabel(), onMode, modifier = row,
                                 enabled = !runtime.isActive,
-                                status = if (runtime.isActive) context.getString(R.string.pref_stop_first) else null)
+                                status = if (runtime.isActive) strings.getString(R.string.pref_stop_first) else null)
                         }
                     }
                     item(key = "directory") {
@@ -242,28 +244,28 @@ internal fun SettingsScreen(
                 }
                 if (category == SettingsCategory.LOCATION) {
                     item(key = "maps") {
-                        PortalSettingGroup(context.getString(R.string.setup_maps), 2) { index, rowModifier ->
-                            if (index == 0) PortalActionRow(context.getString(R.string.pref_map_provider), values.mapProviderLabel, onMapProvider, modifier = rowModifier, status = context.getString(R.string.pref_map_reload))
-                            else PortalActionRow(context.getString(R.string.nav_map_key), runCatching {
+                        PortalSettingGroup(strings.getString(R.string.setup_maps), 2) { index, rowModifier ->
+                            if (index == 0) PortalActionRow(strings.getString(R.string.pref_map_provider), values.mapProviderLabel, onMapProvider, modifier = rowModifier, status = strings.getString(R.string.pref_map_reload))
+                            else PortalActionRow(strings.getString(R.string.nav_map_key), runCatching {
                                 val amap = if (MapProvider.AMAP.usesCustomKey(context)) com.system.location.service.maps.AMapKeySettings.customKey(context) else null
                                 val tencent = if (MapProvider.TENCENT.usesCustomKey(context)) com.system.location.service.maps.TencentKeySettings.customKey(context) else null
                                 when {
-                                    amap != null && tencent != null -> context.getString(R.string.pref_both_keys)
-                                    amap != null -> context.getString(R.string.pref_amap_key)
-                                    tencent != null -> context.getString(R.string.pref_tencent_key)
-                                    else -> context.getString(R.string.pref_default_keys)
+                                    amap != null && tencent != null -> strings.getString(R.string.pref_both_keys)
+                                    amap != null -> strings.getString(R.string.pref_amap_key)
+                                    tencent != null -> strings.getString(R.string.pref_tencent_key)
+                                    else -> strings.getString(R.string.pref_default_keys)
                                 }
-                            }.getOrElse { context.getString(R.string.pref_key_error) }, onMapKeys, modifier = rowModifier)
+                            }.getOrElse { strings.getString(R.string.pref_key_error) }, onMapKeys, modifier = rowModifier)
                         }
                     }
                     item(key = "location") {
                         val parameters = listOf(
-                            Triple(context.getString(R.string.altitude), context.getString(R.string.pref_meters, values.altitude), onEditAltitude),
-                            Triple(context.getString(R.string.accuracy), context.getString(R.string.pref_meters, values.accuracy), onEditAccuracy),
-                            Triple(context.getString(R.string.item_report_duration_title), "${values.reportDuration} ms", onEditReportInterval),
+                            Triple(strings.getString(R.string.altitude), strings.getString(R.string.pref_meters, values.altitude), onEditAltitude),
+                            Triple(strings.getString(R.string.accuracy), strings.getString(R.string.pref_meters, values.accuracy), onEditAccuracy),
+                            Triple(strings.getString(R.string.item_report_duration_title), "${values.reportDuration} ms", onEditReportInterval),
                         )
                         Column {
-                            PortalSettingGroup(context.getString(R.string.ui_settings_basic), parameters.size) { index, rowModifier ->
+                            PortalSettingGroup(strings.getString(R.string.ui_settings_basic), parameters.size) { index, rowModifier ->
                                 val (title, value, edit) = parameters[index]
                                 PortalActionRow(title, value, edit, modifier = rowModifier, status = nextScene)
                             }
@@ -272,29 +274,29 @@ internal fun SettingsScreen(
                 }
                 if (category == SettingsCategory.MOTION) {
                     item(key = "motion") {
-                        PortalSettingGroup(context.getString(R.string.ui_settings_motion), 5) { index, rowModifier ->
+                        PortalSettingGroup(strings.getString(R.string.ui_settings_motion), 5) { index, rowModifier ->
                             when (index) {
-                                0 -> PortalActionRow(context.getString(R.string.rocker_speed), context.getString(R.string.pref_mps, values.speed), onEditSpeed, status = context.getString(R.string.pref_on_save),
+                                0 -> PortalActionRow(strings.getString(R.string.rocker_speed), strings.getString(R.string.pref_mps, values.speed), onEditSpeed, status = strings.getString(R.string.pref_on_save),
                                     modifier = rowModifier,
                                 )
                                 1 -> PortalSwitchRow(
-                                    title = context.getString(R.string.smooth_route_motion),
+                                    title = strings.getString(R.string.smooth_route_motion),
                                     status = nextScene,
-                                    subtitle = context.getString(R.string.pref_smooth_hint),
+                                    subtitle = strings.getString(R.string.pref_smooth_hint),
                                     checked = values.smoothRouteMotion,
                                     onCheckedChange = { context.smoothRouteMotion = it; refresh() },
                                     modifier = rowModifier,
                                 )
                                 2 -> PortalActionRow(
-                                    title = context.getString(R.string.pref_end),
+                                    title = strings.getString(R.string.pref_end),
                                     status = stringResource(routeEndPositionLabel(values.routeEndPosition)),
                                     onClick = onRouteEndPosition,
                                     modifier = rowModifier,
                                 )
                                 3 -> PortalSwitchRow(
-                                    title = context.getString(R.string.physical_noise),
+                                    title = strings.getString(R.string.physical_noise),
                                     status = applyWhileRunning,
-                                    subtitle = context.getString(R.string.pref_drift_hint),
+                                    subtitle = strings.getString(R.string.pref_drift_hint),
                                     checked = values.physicalNoise,
                                     onCheckedChange = hookAction { context.physicalNoise = it },
                                     modifier = rowModifier,
@@ -309,36 +311,36 @@ internal fun SettingsScreen(
                 }
                 if (category == SettingsCategory.ADVANCED) {
                     item(key = "channels") {
-                        PortalSettingGroup(context.getString(R.string.ui_settings_channels), 4) { index, rowModifier ->
+                        PortalSettingGroup(strings.getString(R.string.ui_settings_channels), 4) { index, rowModifier ->
                             when (index) {
                                 0 -> PortalSwitchRow(
-                                    title = context.getString(R.string.capability_google),
+                                    title = strings.getString(R.string.capability_google),
                                     status = nextScene,
-                                    subtitle = context.getString(R.string.pref_google_hint),
+                                    subtitle = strings.getString(R.string.pref_google_hint),
                                     checked = values.gmsMockEnabled,
                                     onCheckedChange = { context.gmsMockEnabled = it; onRestartRequired(); refresh() },
                                     modifier = rowModifier,
                                 )
                                 1 -> PortalSwitchRow(
-                                    title = context.getString(R.string.pref_fused),
+                                    title = strings.getString(R.string.pref_fused),
                                     status = nextScene,
-                                    subtitle = context.getString(R.string.pref_fused_hint),
+                                    subtitle = strings.getString(R.string.pref_fused_hint),
                                     checked = values.platformFusedEnabled,
                                     onCheckedChange = { context.platformFusedEnabled = it; onRestartRequired(); refresh() },
                                     modifier = rowModifier,
                                 )
                                 2 -> PortalSwitchRow(
-                                    title = context.getString(R.string.pref_burst),
+                                    title = strings.getString(R.string.pref_burst),
                                     status = nextScene,
-                                    subtitle = context.getString(R.string.pref_burst_hint),
+                                    subtitle = strings.getString(R.string.pref_burst_hint),
                                     checked = values.startupBurstEnabled,
                                     onCheckedChange = { context.startupBurstEnabled = it; refresh() },
                                     modifier = rowModifier,
                                 )
                                 3 -> PortalSwitchRow(
-                                    title = context.getString(R.string.pref_local_flag),
+                                    title = strings.getString(R.string.pref_local_flag),
                                     status = nextScene,
-                                    subtitle = context.getString(R.string.pref_local_flag_hint),
+                                    subtitle = strings.getString(R.string.pref_local_flag_hint),
                                     checked = values.experimentalClearMockFlag,
                                     onCheckedChange = { context.experimentalClearMockFlag = it; refresh() },
                                     modifier = rowModifier,
@@ -423,33 +425,33 @@ internal fun SettingsScreen(
                 if (category == SettingsCategory.SYSTEM) {
                     item(key = "environment-settings") {
                         val key = com.system.location.service.ui.home.CELL_SUGGESTIONS
-                        PortalSwitchRow(context.getString(R.string.pref_cells), context.getString(R.string.pref_cells_hint),
-                            status = if (!context.sharedPrefs.contains(key)) context.getString(R.string.pref_first_start) else null,
+                        PortalSwitchRow(strings.getString(R.string.pref_cells), strings.getString(R.string.pref_cells_hint),
+                            status = if (!context.sharedPrefs.contains(key)) strings.getString(R.string.pref_first_start) else null,
                             checked = context.sharedPrefs.getBoolean(key, false),
                             onCheckedChange = if (hooksEnabled) { checked ->
                                 context.sharedPrefs.edit().putBoolean(key, checked).apply(); refresh()
                             } else null)
-                        PortalActionRow(context.getString(R.string.pref_environment), context.getString(R.string.pref_environment_hint), { onOpenTools(R.id.nav_environment) },
-                            enabled = hooksEnabled, status = if (hooksEnabled) null else context.getString(R.string.pref_system_required))
+                        PortalActionRow(strings.getString(R.string.pref_environment), strings.getString(R.string.pref_environment_hint), { onOpenTools(R.id.nav_environment) },
+                            enabled = hooksEnabled, status = if (hooksEnabled) null else strings.getString(R.string.pref_system_required))
                     }
                     item(key = "system-hooks") {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(context.getString(R.string.pref_system_hint), style = MaterialTheme.typography.bodySmall,
+                            Text(strings.getString(R.string.pref_system_hint), style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            PortalSettingGroup(context.getString(R.string.nav_carrier), 2) { index, rowModifier ->
+                            PortalSettingGroup(strings.getString(R.string.nav_carrier), 2) { index, rowModifier ->
                                 if (index == 0) {
                                     PortalSwitchRow(
-                                        title = context.getString(R.string.nav_carrier),
+                                        title = strings.getString(R.string.nav_carrier),
                                         status = applyWhileRunning,
-                                        subtitle = context.getString(R.string.pref_carrier_hint),
+                                        subtitle = strings.getString(R.string.pref_carrier_hint),
                                         checked = values.carrierIdentityEnabled,
                                         onCheckedChange = hookAction { context.carrierIdentityEnabled = it },
                                         modifier = rowModifier,
                                     )
                                 } else {
                                     PortalActionRow(
-                                        title = context.getString(R.string.pref_edit_carrier),
-                                        subtitle = context.getString(R.string.pref_edit_carrier_hint),
+                                        title = strings.getString(R.string.pref_edit_carrier),
+                                        subtitle = strings.getString(R.string.pref_edit_carrier_hint),
                                         onClick = onCarrierIdentity, enabled = hooksEnabled,
                                         modifier = rowModifier,
                                     )
@@ -458,9 +460,9 @@ internal fun SettingsScreen(
                             val controls: List<@Composable (Modifier) -> Unit> = listOf(
                                 { rowModifier ->
                                     PortalSwitchRow(
-                                        title = context.getString(R.string.pref_sim_ready),
+                                        title = strings.getString(R.string.pref_sim_ready),
                                         status = applyWhileRunning,
-                                        subtitle = context.getString(R.string.pref_sim_hint),
+                                        subtitle = strings.getString(R.string.pref_sim_hint),
                                         checked = values.simReady,
                                         onCheckedChange = hookAction { context.simReady = it },
                                         modifier = rowModifier,
@@ -468,7 +470,7 @@ internal fun SettingsScreen(
                                 },
                                 { rowModifier ->
                                     PortalSwitchRow(
-                                        title = context.getString(R.string.pref_cdma),
+                                        title = strings.getString(R.string.pref_cdma),
                                         status = applyWhileRunning,
                                         checked = values.needDowngradeToCdma,
                                         onCheckedChange = hookAction { context.needDowngradeToCdma = it },
@@ -477,9 +479,9 @@ internal fun SettingsScreen(
                                 },
                                 { rowModifier ->
                                     PortalSwitchRow(
-                                        title = context.getString(R.string.pref_wifi),
+                                        title = strings.getString(R.string.pref_wifi),
                                         status = applyWhileRunning,
-                                        subtitle = context.getString(R.string.pref_wifi_hint),
+                                        subtitle = strings.getString(R.string.pref_wifi_hint),
                                         checked = values.mockWifiEnabled,
                                         onCheckedChange = hookAction { context.mockWifiEnabled = it },
                                         modifier = rowModifier,
@@ -495,12 +497,12 @@ internal fun SettingsScreen(
                 if (category == SettingsCategory.ADVANCED) {
                     item(key = "advanced-hooks") {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(context.getString(R.string.pref_system_hint), style = MaterialTheme.typography.bodySmall,
+                            Text(strings.getString(R.string.pref_system_hint), style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                             val controls: List<@Composable (Modifier) -> Unit> = listOf(
                                 { rowModifier ->
                                     PortalSwitchRow(
-                                        title = context.getString(R.string.debug),
+                                        title = strings.getString(R.string.debug),
                                         status = applyWhileRunning,
                                         checked = values.debug,
                                         onCheckedChange = hookAction { context.debug = it },
@@ -509,7 +511,7 @@ internal fun SettingsScreen(
                                 },
                                 { rowModifier ->
                                     PortalSwitchRow(
-                                        title = context.getString(R.string.pref_single),
+                                        title = strings.getString(R.string.pref_single),
                                         status = applyWhileRunning,
                                         checked = !values.disableGetCurrentLocation,
                                         onCheckedChange = hookAction { context.disableGetCurrentLocation = !it },
@@ -518,7 +520,7 @@ internal fun SettingsScreen(
                                 },
                                 { rowModifier ->
                                     PortalSwitchRow(
-                                        title = context.getString(R.string.rll),
+                                        title = strings.getString(R.string.rll),
                                         status = applyWhileRunning,
                                         checked = !values.disableRegisterLocationListener,
                                         onCheckedChange = hookAction { context.disableRegisterLocationListener = !it },
@@ -527,7 +529,7 @@ internal fun SettingsScreen(
                                 },
                                 { rowModifier ->
                                     PortalSwitchRow(
-                                        title = context.getString(R.string.dfused),
+                                        title = strings.getString(R.string.dfused),
                                         status = applyWhileRunning,
                                         checked = values.disableFusedProvider,
                                         onCheckedChange = hookAction { context.disableFusedProvider = it },
@@ -536,9 +538,9 @@ internal fun SettingsScreen(
                                 },
                                 { rowModifier ->
                                     PortalSwitchRow(
-                                        title = context.getString(R.string.pref_mock_flag),
+                                        title = strings.getString(R.string.pref_mock_flag),
                                         status = applyWhileRunning,
-                                        subtitle = context.getString(R.string.pref_mock_flag_hint),
+                                        subtitle = strings.getString(R.string.pref_mock_flag_hint),
                                         checked = values.hideMock,
                                         onCheckedChange = hookAction { context.hideMock = it },
                                         modifier = rowModifier,
@@ -546,9 +548,9 @@ internal fun SettingsScreen(
                                 },
                                 { rowModifier ->
                                     PortalSwitchRow(
-                                        title = context.getString(R.string.pref_paths),
-                                        status = context.getString(R.string.pref_restart_target),
-                                        subtitle = context.getString(R.string.pref_paths_hint),
+                                        title = strings.getString(R.string.pref_paths),
+                                        status = strings.getString(R.string.pref_restart_target),
+                                        subtitle = strings.getString(R.string.pref_paths_hint),
                                         checked = values.antiDetectEnabled,
                                         onCheckedChange = hookAction { context.antiDetectEnabled = it },
                                         modifier = rowModifier,
@@ -556,9 +558,9 @@ internal fun SettingsScreen(
                                 },
                                 { rowModifier ->
                                     PortalSwitchRow(
-                                        title = context.getString(R.string.pref_stack),
+                                        title = strings.getString(R.string.pref_stack),
                                         status = applyWhileRunning,
-                                        subtitle = context.getString(R.string.pref_stack_hint),
+                                        subtitle = strings.getString(R.string.pref_stack_hint),
                                         checked = values.stackTraceCleanEnabled,
                                         onCheckedChange = hookAction { context.stackTraceCleanEnabled = it },
                                         modifier = rowModifier,
@@ -566,9 +568,9 @@ internal fun SettingsScreen(
                                 },
                                 { rowModifier ->
                                     PortalSwitchRow(
-                                        title = context.getString(R.string.pref_interval),
+                                        title = strings.getString(R.string.pref_interval),
                                         status = applyWhileRunning,
-                                        subtitle = context.getString(R.string.pref_interval_hint),
+                                        subtitle = strings.getString(R.string.pref_interval_hint),
                                         checked = values.loopBroadcastlocation,
                                         onCheckedChange = hookAction { context.loopBroadcastlocation = it },
                                         modifier = rowModifier,
@@ -583,19 +585,19 @@ internal fun SettingsScreen(
                 }
                 if (category == SettingsCategory.GNSS) {
                     item(key = "satellite-settings") {
-                        PortalActionRow(context.getString(R.string.nav_satellites), context.getString(R.string.pref_satellite_hint), { onOpenTools(R.id.nav_satellite_settings) })
+                        PortalActionRow(strings.getString(R.string.nav_satellites), strings.getString(R.string.pref_satellite_hint), { onOpenTools(R.id.nav_satellite_settings) })
                     }
                     item(key = "gnss-policy") {
                         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Text(context.getString(R.string.pref_system_hint), style = MaterialTheme.typography.bodySmall,
+                            Text(strings.getString(R.string.pref_system_hint), style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                             GnssPolicyControls(enabled = hooksEnabled, onChanged = { refresh(); onConfigChanged() })
-                            PortalSettingGroup(context.getString(R.string.pref_satellites), 1) { _, rowModifier ->
+                            PortalSettingGroup(strings.getString(R.string.pref_satellites), 1) { _, rowModifier ->
                                 PortalActionRow(
-                                    title = context.getString(R.string.pref_min_satellites),
+                                    title = strings.getString(R.string.pref_min_satellites),
                                     status = applyWhileRunning,
-                                    subtitle = if (values.minSatelliteCount == 0) context.getString(R.string.pref_satellite_auto)
-                                        else context.getString(R.string.pref_satellite_limit, values.minSatelliteCount),
+                                    subtitle = if (values.minSatelliteCount == 0) strings.getString(R.string.pref_satellite_auto)
+                                        else strings.getString(R.string.pref_satellite_limit, values.minSatelliteCount),
                                     onClick = onEditSatelliteCount,
                                     enabled = hooksEnabled,
                                     modifier = rowModifier,
@@ -607,12 +609,12 @@ internal fun SettingsScreen(
                 }
                 if (category == SettingsCategory.APPS) {
                     item(key = "apps") {
-                        PortalSettingGroup(context.getString(R.string.pref_global_rules), 2) { index, rowModifier ->
+                        PortalSettingGroup(strings.getString(R.string.pref_global_rules), 2) { index, rowModifier ->
                             when (index) {
-                                0 -> PortalActionRow(context.getString(R.string.pref_exclusions), context.getString(R.string.pref_exclusions_hint, routingSummary.first), onAppRouting, enabled = hooksEnabled, status = applyWhileRunning,
+                                0 -> PortalActionRow(strings.getString(R.string.pref_exclusions), strings.getString(R.string.pref_exclusions_hint, routingSummary.first), onAppRouting, enabled = hooksEnabled, status = applyWhileRunning,
                                     modifier = rowModifier,
                                 )
-                                1 -> PortalActionRow(context.getString(R.string.pref_fixed), context.getString(R.string.pref_fixed_hint, routingSummary.second), onAppPoint, enabled = hooksEnabled, status = applyWhileRunning,
+                                1 -> PortalActionRow(strings.getString(R.string.pref_fixed), strings.getString(R.string.pref_fixed_hint, routingSummary.second), onAppPoint, enabled = hooksEnabled, status = applyWhileRunning,
                                     modifier = rowModifier,
                                 )
                             }
@@ -621,22 +623,22 @@ internal fun SettingsScreen(
                 }
                 if (category == SettingsCategory.PRIVACY) {
                     item(key = "privacy") {
-                        PortalSettingGroup(context.getString(R.string.settings_background_privacy), 2) { index, rowModifier ->
+                        PortalSettingGroup(strings.getString(R.string.settings_background_privacy), 2) { index, rowModifier ->
                             when (index) {
                                 0 -> PortalSwitchRow(
-                                    title = context.getString(R.string.crash_reporting_title),
+                                    title = strings.getString(R.string.crash_reporting_title),
                                     status = when {
-                                        values.crashReportingPendingRestart -> context.getString(R.string.pref_restart_portal)
-                                        values.crashReportingEnabled -> context.getString(R.string.permission_granted)
-                                        values.crashReporting -> context.getString(R.string.pref_enable_saved)
-                                        else -> context.getString(R.string.runtime_disabled)
+                                        values.crashReportingPendingRestart -> strings.getString(R.string.pref_restart_portal)
+                                        values.crashReportingEnabled -> strings.getString(R.string.permission_granted)
+                                        values.crashReporting -> strings.getString(R.string.pref_enable_saved)
+                                        else -> strings.getString(R.string.runtime_disabled)
                                     },
-                                    subtitle = context.getString(R.string.pref_crash_hint),
+                                    subtitle = strings.getString(R.string.pref_crash_hint),
                                     checked = values.crashReporting,
                                     onCheckedChange = onCrashReporting,
                                     modifier = rowModifier,
                                 )
-                                1 -> PortalActionRow(context.getString(R.string.setup_background), context.getString(R.string.pref_background_hint), onBackgroundGuidance,
+                                1 -> PortalActionRow(strings.getString(R.string.setup_background), strings.getString(R.string.pref_background_hint), onBackgroundGuidance,
                                     modifier = rowModifier,
                                 )
                             }
@@ -645,17 +647,17 @@ internal fun SettingsScreen(
                 }
                 if (category == SettingsCategory.UPDATES) {
                     item(key = "appearance") {
-                        PortalSettingGroup(context.getString(R.string.appearance_title), 1) { _, rowModifier ->
+                        PortalSettingGroup(strings.getString(R.string.appearance_title), 1) { _, rowModifier ->
                             LauncherIconSetting(rowModifier)
                         }
                     }
                     item(key = "updates") {
-                        PortalSettingGroup(context.getString(R.string.pref_version, UpdateChecker.parseLocalVersion().versionName), 2) { index, rowModifier ->
+                        PortalSettingGroup(strings.getString(R.string.pref_version, UpdateChecker.parseLocalVersion().versionName), 2) { index, rowModifier ->
                             when (index) {
-                                0 -> PortalActionRow(context.getString(R.string.pref_check_updates), onClick = onCheckUpdate,
+                                0 -> PortalActionRow(strings.getString(R.string.pref_check_updates), onClick = onCheckUpdate,
                                     modifier = rowModifier,
                                 )
-                                1 -> PortalActionRow(context.getString(R.string.update_channel_label), values.updateChannelLabel, onUpdateChannel, status = context.getString(R.string.pref_update_hint),
+                                1 -> PortalActionRow(strings.getString(R.string.update_channel_label), values.updateChannelLabel, onUpdateChannel, status = strings.getString(R.string.pref_update_hint),
                                     modifier = rowModifier,
                                 )
                             }

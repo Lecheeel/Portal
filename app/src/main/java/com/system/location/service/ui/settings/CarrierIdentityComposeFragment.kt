@@ -13,6 +13,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
@@ -64,6 +65,7 @@ class CarrierIdentityComposeFragment : Fragment() {
         setPortalPageContent(this@CarrierIdentityComposeFragment) {
             PortalTheme {
                 val context = LocalContext.current
+                val strings = LocalResources.current
                 val initial = remember { loadConfig(context) }
                 CarrierIdentityScreen(
                     context = context,
@@ -74,7 +76,7 @@ class CarrierIdentityComposeFragment : Fragment() {
                     onAddApps = { selected ->
                         findNavController().navigate(R.id.nav_app_selection, Bundle().apply {
                             putString("purpose", "carrier")
-                            putString("title", context.getString(R.string.carrier_select_apps))
+                            putString("title", strings.getString(R.string.carrier_select_apps))
                             putStringArrayList("selected", ArrayList(selected.sorted()))
                         })
                     },

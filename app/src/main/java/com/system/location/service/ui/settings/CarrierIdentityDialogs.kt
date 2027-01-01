@@ -2,7 +2,7 @@ package com.system.location.service.ui.settings
 
 import androidx.compose.ui.res.stringResource
 import java.util.Locale
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import com.system.location.service.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -57,8 +57,8 @@ internal fun CountryPickerDialog(
     onDismiss: () -> Unit,
     onSelect: (CarrierCountry) -> Unit,
 ) {
-    val context = LocalContext.current
-    val locale = context.resources.configuration.locales[0]
+    val strings = LocalResources.current
+    val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
     var query by remember { mutableStateOf("") }
     val localized = remember(locale) {
         CarrierCountries.all.map { it.copy(displayName = it.localizedName(locale)) }
@@ -71,10 +71,10 @@ internal fun CountryPickerDialog(
     }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(context.getString(R.string.carrier_choose_country)) },
+        title = { Text(strings.getString(R.string.carrier_choose_country)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(query, { query = it }, label = { Text(context.getString(R.string.carrier_search_country)) }, singleLine = true)
+                OutlinedTextField(query, { query = it }, label = { Text(strings.getString(R.string.carrier_search_country)) }, singleLine = true)
                 LazyColumn(Modifier.height(420.dp)) {
                     items(countries, key = { it.iso }) { country ->
                         TextButton(
@@ -83,7 +83,7 @@ internal fun CountryPickerDialog(
                         ) {
                             Text(
                                 "${country.displayName} (${country.iso})" +
-                                    if (country.iso == selected) " · " + context.getString(R.string.carrier_current) else "",
+                                    if (country.iso == selected) " · " + strings.getString(R.string.carrier_current) else "",
                                 Modifier.fillMaxWidth(),
                             )
                         }

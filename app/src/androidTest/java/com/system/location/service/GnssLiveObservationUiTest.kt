@@ -23,6 +23,24 @@ class GnssLiveObservationUiTest {
         return dump.substringAfter("    gps provider:").substringBefore("GNSS_KPI_START")
     }
 
+    @Test fun overviewObservesWhileResumedAndReleasesGpsOnExit() {
+        acceptSelectedMapForUiTest()
+        grantUiPermissions()
+        assertFalse(ScenarioRuntime.state.value.isActive)
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            compose.openPage(scenario, R.id.nav_runtime)
+            compose.scrollTo(hasTestTag("dashboard-sky")).assertIsDisplayed()
+            compose.waitUntil(5_000) { gpsState().contains("com.system.location.service") }
+            scenario.moveToState(androidx.lifecycle.Lifecycle.State.CREATED)
+            compose.waitUntil(5_000) { !gpsState().contains("com.system.location.service") }
+            scenario.moveToState(androidx.lifecycle.Lifecycle.State.RESUMED)
+            compose.waitUntil(5_000) { gpsState().contains("com.system.location.service") }
+            compose.openPage(scenario, R.id.nav_settings)
+            compose.waitUntil(5_000) { !gpsState().contains("com.system.location.service") }
+            assertFalse(ScenarioRuntime.state.value.isActive)
+        }
+    }
+
     @Test fun realObservationStartsWithoutSimulationAndReleasesRequestsWhenHidden() {
         acceptSelectedMapForUiTest()
         grantUiPermissions()

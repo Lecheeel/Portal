@@ -295,6 +295,9 @@ internal fun HomeScreen(
 
     var bottomPanelHeight by remember { mutableStateOf(0) }
     val density = androidx.compose.ui.platform.LocalDensity.current
+    val mapTopInset = with(density) {
+        (72.dp + WindowInsets.safeDrawing.asPaddingValues().calculateTopPadding()).roundToPx()
+    }
     val mapBottomInset = bottomPanelHeight + with(density) {
         (24.dp + WindowInsets.safeDrawing.asPaddingValues().calculateBottomPadding()).roundToPx()
     }
@@ -304,7 +307,7 @@ internal fun HomeScreen(
             factory = { ctx -> createMap(ctx) },
             update = {
                 it.visibility = if (location.mapVisible) View.VISIBLE else View.INVISIBLE
-                (it as PortalMapView).setBottomObstruction(mapBottomInset)
+                (it as PortalMapView).setControlInsets(mapTopInset, mapBottomInset)
             },
             modifier = Modifier.fillMaxSize(),
         )

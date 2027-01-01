@@ -49,7 +49,7 @@ class PortalFlowsUiTest {
 
     @Test fun nearbyStationsExplainHowToSelectATarget() {
         withStations(NearbyCellsController.UiState(mode = NearbyCellsController.Mode.AUTO)) {
-            compose.onNodeWithText("在地图上选择目标位置后查看附近基站").assertIsDisplayed().assertHasNoClickAction()
+            compose.onNodeWithText("在地图上选择目标位置后查看目标基站").assertIsDisplayed().assertHasNoClickAction()
         }
     }
 
@@ -80,7 +80,9 @@ class PortalFlowsUiTest {
             compose.scrollToText("步频").assertIsDisplayed().assertHasNoClickAction()
             compose.scrollToText("无线环境").assertIsDisplayed().assertHasNoClickAction()
             captureUi("dashboard-full")
-            compose.scrollToText("附近基站").assertIsDisplayed()
+            compose.scrollToText("卫星分布（实时）").assertIsDisplayed()
+            compose.scrollToText("目标基站").assertIsDisplayed()
+            compose.onNodeWithTag("dashboard-sky").assertIsDisplayed()
             compose.onNodeWithText("模拟目标天空").assertDoesNotExist()
             captureUi("portal-overview")
             scenario.onActivity { it.openDrawer() }

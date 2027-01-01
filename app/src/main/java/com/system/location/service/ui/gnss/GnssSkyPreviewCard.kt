@@ -9,7 +9,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
-import com.system.location.service.core.gnss.ReceiverGnssFrame
 import kotlin.math.cos
 import kotlin.math.sin
 import androidx.compose.material3.MaterialTheme
@@ -22,23 +21,35 @@ import androidx.compose.material3.HorizontalDivider
 import com.system.location.service.ui.viewmodel.GnssSkyPreviewViewModel
 
 @Composable
-internal fun GnssSkyPreviewCard(model: GnssSkyPreviewViewModel) {
-    val state by model.state.collectAsStateWithLifecycle()
-    val frame = state.frame ?: return
+internal fun GnssSkyPreviewCard(model: GnssSkyPreviewViewModel, active: Boolean, system: Boolean) {
+    val predict = active && system
+    val frame = if (predict) model.state.collectAsStateWithLifecycle().value.frame else null
+    val observation = if (predict) null else observeSatellites(active)
+    val points = remember(frame, observation) {
+        frame?.satellites?.map { SkyPoint(it.azimuthDeg, it.elevationDeg, it.usedInFix, it.constellation.toString()) }
+            ?: observation?.satellites.orEmpty().map {
+                SkyPoint(it.azimuth, it.elevation, it.usedInFix, constellationName(it.constellationType))
+            }
+    }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         HorizontalDivider()
-        Text("卫星分布（预测）", style = MaterialTheme.typography.titleSmall)
-        SkyPlot(frame)
-        Text(frame.satellites.groupingBy { it.constellation }.eachCount().entries
-            .joinToString("    ") { "${it.key} ${it.value}" }.ifEmpty { "当前无可见卫星" },
+        Text(if (predict) "卫星分布（预测）" else "卫星分布（实时）", style = MaterialTheme.typography.titleSmall)
+        SkyPlot(points, if (predict) "跟踪 ${frame?.trackedSatelliteCount ?: "未知"}" else null,
+            frame?.geometry?.dop?.let { "HDOP %.2f".format(it.hdop) })
+        Text(points.groupingBy { it.constellation }.eachCount().entries
+            .joinToString("    ") { "${it.key} ${it.value}" }.ifEmpty {
+                observation?.message ?: if (frame == null) "暂无目标位置的卫星预测数据" else "当前无可见卫星"
+            },
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
+private data class SkyPoint(val azimuthDeg: Float, val elevationDeg: Float, val usedInFix: Boolean, val constellation: String)
+
 @Composable
-private fun SkyPlot(frame: ReceiverGnssFrame) {
+private fun SkyPlot(satellites: List<SkyPoint>, tracking: String?, accuracy: String?) {
     val colors = MaterialTheme.colorScheme
-    val points = remember(frame.satellites) { frame.satellites.sortedBy { it.usedInFix } }
+    val points = remember(satellites) { satellites.sortedBy { it.usedInFix } }
     val used = points.count { it.usedInFix }
     BoxWithConstraints(Modifier.fillMaxWidth().testTag("dashboard-sky")) {
         val compact = maxWidth < 264.dp * LocalDensity.current.fontScale
@@ -63,10 +74,10 @@ private fun SkyPlot(frame: ReceiverGnssFrame) {
         }
         val summary: @Composable () -> Unit = {
             Column {
-                Text("可见 ${points.size}  ·  跟踪 ${frame.trackedSatelliteCount ?: "未知"}", style = MaterialTheme.typography.titleSmall)
+                Text(listOfNotNull("可见 ${points.size}", tracking).joinToString("  ·  "), style = MaterialTheme.typography.titleSmall)
                 Text("● 在用 $used", color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
                 Text("○ 未参与定位 ${points.size - used}", color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-                frame.geometry.dop?.let { Text("HDOP %.2f".format(it.hdop), style = MaterialTheme.typography.labelMedium) }
+                accuracy?.let { Text(it, style = MaterialTheme.typography.labelMedium) }
             }
         }
         if (compact) {

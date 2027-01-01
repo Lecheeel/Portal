@@ -31,7 +31,6 @@ internal fun RadioDashboard() {
     val context = LocalContext.current
     val revision = preferenceRevision()
     val steps = remember(revision) { StepSimulationPreferences.read(context.sharedPrefs.all) }
-    val cells by NearbyCellsController.state.collectAsStateWithLifecycle()
     val replay by produceState<Result<RadioCounts>?>(null, revision) {
         value = null
         if (context.environmentSourceMode == "REPLAY") value = withContext(Dispatchers.Default) {
@@ -89,6 +88,13 @@ internal fun RadioDashboard() {
                 Detail("每格 Wi-Fi 热点", "${context.environmentApCount} 个")
             }
         }
+    }
+}
+
+@Composable
+internal fun StationDashboard() {
+    val cells by NearbyCellsController.state.collectAsStateWithLifecycle()
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         HorizontalDivider()
         NearbyStations(cells)
     }
@@ -142,8 +148,8 @@ internal fun NearbyStations(state: NearbyCellsController.UiState) {
         state.choices.isEmpty() -> if (state.issue == null) "未找到基站" else "查询失败"
         else -> "候选（${state.choices.size} 个）"
     }
-    SectionHeading(R.drawable.rocker_cell_tower, "附近基站", status)
-    if (status == null) Text("在地图上选择目标位置后查看附近基站", Modifier.padding(start = 24.dp),
+    SectionHeading(R.drawable.rocker_cell_tower, "目标基站", status)
+    if (status == null) Text("在地图上选择目标位置后查看目标基站", Modifier.padding(start = 24.dp),
         style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     val serving = stations.firstOrNull() ?: return
     val operator = serving.operatorName ?: serving.operatorNumeric ?: "${serving.mcc}/${serving.mnc}"

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notify_channel">Scenario playback</string>
+    <string name="notify_scenario">Location scenario running</string>
+    <string name="notify_detail">Open Portal for status. Stopping resets the location backend.</string>
+    <string name="notify_stop">Stop</string>
+    <string name="notify_service">LocationService background location</string>
+    <string name="notify_locating">Getting location in the background</string>
+    <string name="overlay_settings_failed">Could not open settings. Grant permission manually.</string>
+    <string name="overlay_permission_required">Allow display over other apps.</string>
+</resources>

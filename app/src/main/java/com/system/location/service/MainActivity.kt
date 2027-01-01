@@ -241,8 +241,8 @@ class MainActivity : AppCompatActivity() {
             mNotification = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 val notificationUtils = NotificationUtils(this@MainActivity)
                 val builder = notificationUtils.getAndroidChannelNotification(
-                    "LocationService后台定位服务",
-                    "正在后台定位"
+                    getString(R.string.notify_service),
+                    getString(R.string.notify_locating)
                 )
                 builder.build()
             } else {
@@ -254,9 +254,9 @@ class MainActivity : AppCompatActivity() {
                 builder.setContentIntent(PendingIntent.getActivity(
                     this@MainActivity, 0, nfIntent, PendingIntent.FLAG_IMMUTABLE
                 ))
-                    .setContentTitle("LocationService后台定位服务")
+                    .setContentTitle(getString(R.string.notify_service))
                     .setSmallIcon(R.mipmap.ic_launcher)
-                    .setContentText("正在后台定位")
+                    .setContentText(getString(R.string.notify_locating))
                     .setWhen(System.currentTimeMillis())
 
                 builder.build()
@@ -274,13 +274,13 @@ class MainActivity : AppCompatActivity() {
                 startActivity(intent)
             }.onFailure {
                 Log.e("MainActivity", "requestSettingCanDrawOverlays: ", it)
-                Toast.makeText(this, "跳转失败，请手动去设置授权", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, getString(R.string.overlay_settings_failed), Toast.LENGTH_LONG).show()
             }
             finish()
         }
 
         if (!OverlayUtils.hasOverlayPermissions(this)) {
-            Toast.makeText(this, "请授予悬浮窗权限", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, getString(R.string.overlay_permission_required), Toast.LENGTH_LONG).show()
             requestSettingCanDrawOverlays()
             return false
         }

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notify_channel">シナリオ再生</string>
+    <string name="notify_scenario">位置情報シナリオを実行中</string>
+    <string name="notify_detail">アプリで状態を確認できます。停止時に位置情報のバックエンドをリセットします。</string>
+    <string name="notify_stop">停止</string>
+    <string name="notify_service">LocationService バックグラウンド位置情報</string>
+    <string name="notify_locating">バックグラウンドで位置情報を取得中</string>
+    <string name="overlay_settings_failed">設定を開けません。手動で権限を許可してください。</string>
+    <string name="overlay_permission_required">他のアプリの上に重ねて表示する権限を許可してください。</string>
+</resources>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notify_channel">场景播放</string>
+    <string name="notify_scenario">定位场景运行中</string>
+    <string name="notify_detail">打开应用查看状态；停止后清理定位后端</string>
+    <string name="notify_stop">停止</string>
+    <string name="notify_service">LocationService后台定位服务</string>
+    <string name="notify_locating">正在后台定位</string>
+    <string name="overlay_settings_failed">跳转失败，请手动去设置授权</string>
+    <string name="overlay_permission_required">请授予悬浮窗权限</string>
+</resources>

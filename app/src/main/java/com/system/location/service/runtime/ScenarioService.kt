@@ -7,6 +7,7 @@ import android.os.IBinder
 import android.os.PowerManager
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
+import androidx.core.content.ContextCompat
 import com.system.location.service.MainActivity
 import com.system.location.service.R
 import com.system.location.service.core.backend.BackendType
@@ -32,14 +33,15 @@ class ScenarioService : Service() {
     internal fun reschedule() { scheduleChanges.trySend(Unit) }
     override fun onCreate() {
         super.onCreate()
+        val localized = ContextCompat.getContextForLanguage(this)
         val notifications = getSystemService(NotificationManager::class.java)
-        notifications.createNotificationChannel(NotificationChannel(CHANNEL, "场景播放", NotificationManager.IMPORTANCE_LOW))
+        notifications.createNotificationChannel(NotificationChannel(CHANNEL, localized.getString(R.string.notify_channel), NotificationManager.IMPORTANCE_LOW))
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         val stop = PendingIntent.getService(this, 1, Intent(this, ScenarioService::class.java).setAction(STOP), PendingIntent.FLAG_IMMUTABLE)
         val notification = NotificationCompat.Builder(this, CHANNEL)
-            .setSmallIcon(R.drawable.baseline_play_24).setContentTitle("定位场景运行中")
-            .setContentText("打开应用查看状态；停止后清理定位后端")
-            .setContentIntent(open).addAction(R.drawable.baseline_stop_24, "停止", stop).setOngoing(true).build()
+            .setSmallIcon(R.drawable.baseline_play_24).setContentTitle(localized.getString(R.string.notify_scenario))
+            .setContentText(localized.getString(R.string.notify_detail))
+            .setContentIntent(open).addAction(R.drawable.baseline_stop_24, localized.getString(R.string.notify_stop), stop).setOngoing(true).build()
         try {
             ServiceCompat.startForeground(this, 201, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
             wakeLock = getSystemService(PowerManager::class.java)

@@ -120,9 +120,9 @@ class Rocker(private val context: Context) {
     fun setPlaybackState(phase: RuntimePhase, route: Boolean,
         holdingPosition: com.system.location.service.core.runtime.RouteEndPosition? = null) {
         canMove = phase == RuntimePhase.RUNNING && !route
-        status = if (phase == RuntimePhase.HOLDING) {
-            if (holdingPosition == com.system.location.service.core.runtime.RouteEndPosition.START) "停留在起点" else "停留在终点"
-        } else context.getString(when (phase) {
+        status = androidx.core.content.ContextCompat.getString(context, when (phase) {
+            RuntimePhase.HOLDING -> if (holdingPosition == com.system.location.service.core.runtime.RouteEndPosition.START)
+                R.string.phase_start else R.string.phase_end
             RuntimePhase.RUNNING -> if (route) R.string.overlay_route_running else R.string.overlay_running
             RuntimePhase.PAUSED -> R.string.overlay_paused
             else -> R.string.overlay_idle

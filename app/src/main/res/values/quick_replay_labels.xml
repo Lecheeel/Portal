@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="replay_selected">Selected environment</string>
+    <string name="replay_procedural">Generated</string>
+    <string name="replay_auto">Automatic</string>
+    <string name="replay_off">Off</string>
+    <string name="replay_recent">Latest capture</string>
+    <string name="replay_sky">Sky at target</string>
+    <string name="replay_title">Quick replay</string>
+    <string name="replay_environment">Environment replay</string>
+    <string name="replay_disable_environment">Turn off environment simulation</string>
+    <string name="replay_no_environments">No saved environments</string>
+    <string name="replay_refresh">Refresh list</string>
+    <string name="replay_satellites">Satellite replay</string>
+    <string name="replay_disable_satellites">Turn off satellite simulation</string>
+    <string name="replay_sky_hint">Sky at target (no capture needed)</string>
+    <string name="replay_system_hint">Environment and satellite replay require System mode.</string>
+    <string name="replay_apply_now">Changes apply immediately.</string>
+    <string name="replay_apply_later">Replay starts with location simulation.</string>
+    <string name="replay_area">Environments replay only near the saved or captured location.</string>
+    <string name="replay_capture_hint">Satellite replay uses data from the recorded place and time.</string>
+    <string name="replay_now">Replay now</string>
+    <string name="replay_manage">Manage environment and satellites</string>
+    <string name="replay_list_failed">Could not load environments. Try again.</string>
+    <string name="replay_need_capture">Capture satellite data first.</string>
+    <string name="replay_bad_capture">Capture unusable. Record again: %1$s</string>
+    <string name="replay_applied">Replay settings applied</string>
+    <string name="replay_problem">Settings saved. %1$s</string>
+    <string name="replay_module_error">Saved but could not apply. Check the system module connection.</string>
+    <string name="replay_saved">Saved. Starts with Xposed or Native location simulation.</string>
+    <string name="replay_failed">Could not set up replay</string>
+</resources>

@@ -1,5 +1,6 @@
 package com.system.location.service.ui.mock
 
+import androidx.compose.ui.res.stringResource
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -98,7 +99,7 @@ private fun SimulationScreen(
                 containerColor = MaterialTheme.colorScheme.background,
                 divider = {},
             ) {
-                listOf("环境", "卫星").forEachIndexed { index, title ->
+                listOf(stringResource(R.string.environment_tools_title), stringResource(R.string.simulation_satellite_tab)).forEachIndexed { index, title ->
                     Tab(
                         selected = selected == index,
                         onClick = {

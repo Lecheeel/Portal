@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="replay_selected">已选环境</string>
+    <string name="replay_procedural">程序生成</string>
+    <string name="replay_auto">自动</string>
+    <string name="replay_off">关闭</string>
+    <string name="replay_recent">最近采集</string>
+    <string name="replay_sky">目标天空</string>
+    <string name="replay_title">快捷回放</string>
+    <string name="replay_environment">回放环境</string>
+    <string name="replay_disable_environment">关闭环境模拟</string>
+    <string name="replay_no_environments">暂无已保存环境</string>
+    <string name="replay_refresh">刷新列表</string>
+    <string name="replay_satellites">回放卫星</string>
+    <string name="replay_disable_satellites">关闭卫星模拟</string>
+    <string name="replay_sky_hint">目标天空（无需采集）</string>
+    <string name="replay_system_hint">环境和卫星回放需要 System 模式。</string>
+    <string name="replay_apply_now">选择后立即应用。</string>
+    <string name="replay_apply_later">选择后随定位启动。</string>
+    <string name="replay_area">环境仅在录入或采集地点附近回放。</string>
+    <string name="replay_capture_hint">卫星回放使用采集地点与时段的数据。</string>
+    <string name="replay_now">立即回放</string>
+    <string name="replay_manage">管理环境 / 卫星</string>
+    <string name="replay_list_failed">环境列表读取失败，请重试</string>
+    <string name="replay_need_capture">尚无卫星采集，请先采集</string>
+    <string name="replay_bad_capture">采集已不可用，请重新采集：%1$s</string>
+    <string name="replay_applied">回放设置已应用</string>
+    <string name="replay_problem">设置已保存；%1$s</string>
+    <string name="replay_module_error">设置已保存，应用失败，请检查系统模块连接</string>
+    <string name="replay_saved">已保存，随 Xposed / Native 定位启动</string>
+    <string name="replay_failed">回放设置失败</string>
+</resources>

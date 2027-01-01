@@ -1,5 +1,6 @@
 package com.system.location.service.ui.mock
 
+import com.system.location.service.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -58,64 +59,65 @@ internal fun QuickReplayCard(
     }
     val environmentLabel = remember(revision) {
         when {
-            context.environmentSourceMode == "REPLAY" -> context.replayEnvironmentName.ifEmpty { "已选环境" }
-            context.environmentSourceMode == "PROCEDURAL" -> "程序生成"
-            else -> "自动"
+            context.environmentSourceMode == "REPLAY" -> context.replayEnvironmentName.ifEmpty { context.getString(R.string.replay_selected) }
+            context.environmentSourceMode == "PROCEDURAL" -> context.getString(R.string.replay_procedural)
+            else -> context.getString(R.string.replay_auto)
         }
     }
-    val satelliteLabel = remember(revision) {
-        if (!context.gnssReplayOnStart) "关闭"
+    val satelliteLabelRes = remember(revision) {
+        if (!context.gnssReplayOnStart) R.string.replay_off
         else when (context.sharedPrefs.getString("gnssSimulationMode", "AUTONOMOUS")) {
-            "REPLAY" -> "最近采集"
-            "AUTO" -> "自动"
-            "OFF" -> "关闭"
-            else -> "目标天空"
+            "REPLAY" -> R.string.replay_recent
+            "AUTO" -> R.string.replay_auto
+            "OFF" -> R.string.replay_off
+            else -> R.string.replay_sky
         }
     }
+    val satelliteLabel = context.getString(satelliteLabelRes)
     var picker by rememberSaveable { mutableStateOf<String?>(null) }
     PortalCard {
         Column(verticalArrangement = Arrangement.spacedBy(PortalSpacing.sm)) {
-            PortalSectionTitle("快捷回放")
+            PortalSectionTitle(context.getString(R.string.replay_title))
             if (state.busy || state.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
             if (environment) Box {
-                PortalActionRow("回放环境", environmentLabel, { picker = "environment" }, enabled = !state.busy && runtime.backend != BackendType.MOCK_PROVIDER)
+                PortalActionRow(context.getString(R.string.replay_environment), environmentLabel, { picker = "environment" }, enabled = !state.busy && runtime.backend != BackendType.MOCK_PROVIDER)
                 DropdownMenu(expanded = picker == "environment", onDismissRequest = { picker = null }) {
-                    DropdownMenuItem(text = { Text("关闭环境模拟") }, onClick = { picker = null; model.disableEnvironment() })
-                    DropdownMenuItem(text = { Text("程序生成") }, onClick = { picker = null; model.environment("") })
+                    DropdownMenuItem(text = { Text(context.getString(R.string.replay_disable_environment)) }, onClick = { picker = null; model.disableEnvironment() })
+                    DropdownMenuItem(text = { Text(context.getString(R.string.replay_procedural)) }, onClick = { picker = null; model.environment("") })
                     state.names.forEach { name ->
                         DropdownMenuItem(text = { Text(name) }, onClick = { picker = null; model.environment(name) })
                     }
-                    if (state.names.isEmpty() && !state.loading) DropdownMenuItem(text = { Text("暂无已保存环境") }, onClick = {}, enabled = false)
-                    DropdownMenuItem(text = { Text("刷新列表") }, onClick = { picker = null; scope.launch { model.refresh() } })
+                    if (state.names.isEmpty() && !state.loading) DropdownMenuItem(text = { Text(context.getString(R.string.replay_no_environments)) }, onClick = {}, enabled = false)
+                    DropdownMenuItem(text = { Text(context.getString(R.string.replay_refresh)) }, onClick = { picker = null; scope.launch { model.refresh() } })
                 }
             }
             if (satellite) Box {
-                PortalActionRow("回放卫星", satelliteLabel, { picker = "satellite" }, enabled = !state.busy && runtime.backend != BackendType.MOCK_PROVIDER)
+                PortalActionRow(context.getString(R.string.replay_satellites), satelliteLabel, { picker = "satellite" }, enabled = !state.busy && runtime.backend != BackendType.MOCK_PROVIDER)
                 DropdownMenu(expanded = picker == "satellite", onDismissRequest = { picker = null }) {
-                    DropdownMenuItem(text = { Text("关闭卫星模拟") }, onClick = { picker = null; model.satellite(null) })
-                    DropdownMenuItem(text = { Text("目标天空（无需采集）") }, onClick = { picker = null; model.satellite(GnssSimulationMode.AUTONOMOUS) })
-                    DropdownMenuItem(text = { Text("最近采集") }, onClick = { picker = null; model.satellite(GnssSimulationMode.REPLAY) })
+                    DropdownMenuItem(text = { Text(context.getString(R.string.replay_disable_satellites)) }, onClick = { picker = null; model.satellite(null) })
+                    DropdownMenuItem(text = { Text(context.getString(R.string.replay_sky_hint)) }, onClick = { picker = null; model.satellite(GnssSimulationMode.AUTONOMOUS) })
+                    DropdownMenuItem(text = { Text(context.getString(R.string.replay_recent)) }, onClick = { picker = null; model.satellite(GnssSimulationMode.REPLAY) })
                 }
             }
             Text(
-                if (runtime.backend == BackendType.MOCK_PROVIDER) "环境和卫星回放需要 System 模式。"
-                else if (runtime.isActive) "选择后立即应用。" else "选择后随定位启动。",
+                if (runtime.backend == BackendType.MOCK_PROVIDER) context.getString(R.string.replay_system_hint)
+                else if (runtime.isActive) context.getString(R.string.replay_apply_now) else context.getString(R.string.replay_apply_later),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             if (environment && context.environmentSourceMode == "REPLAY" && context.mockWifiEnabled) {
-                Text("环境仅在录入或采集地点附近回放。", style = MaterialTheme.typography.bodySmall,
+                Text(context.getString(R.string.replay_area), style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            if (satellite && satelliteLabel == "最近采集") Text("卫星回放使用采集地点与时段的数据。",
+            if (satellite && satelliteLabelRes == R.string.replay_recent) Text(context.getString(R.string.replay_capture_hint),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (runtime.isActive && runtime.backend != BackendType.MOCK_PROVIDER) Button(
                 onClick = model::replay, enabled = !state.busy, modifier = Modifier.fillMaxWidth(),
-            ) { Text("立即回放") }
-            onManage?.let { PortalActionRow("管理环境 / 卫星", onClick = it) }
+            ) { Text(context.getString(R.string.replay_now)) }
+            onManage?.let { PortalActionRow(context.getString(R.string.replay_manage), onClick = it) }
             state.message?.let { Text(it, style = MaterialTheme.typography.bodySmall,
                 color = if (state.failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant) }
             if (state.failed && !state.busy) {
-                TextButton(onClick = { scope.launch { model.refresh() } }) { Text("重试") }
+                TextButton(onClick = { scope.launch { model.refresh() } }) { Text(context.getString(R.string.nearby_cells_retry)) }
             }
         }
     }

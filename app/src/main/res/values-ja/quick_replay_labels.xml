@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="replay_selected">選択中の環境</string>
+    <string name="replay_procedural">自動生成</string>
+    <string name="replay_auto">自動</string>
+    <string name="replay_off">オフ</string>
+    <string name="replay_recent">直近の記録</string>
+    <string name="replay_sky">対象地点の空</string>
+    <string name="replay_title">クイック再生</string>
+    <string name="replay_environment">環境の再生</string>
+    <string name="replay_disable_environment">環境シミュレーションをオフ</string>
+    <string name="replay_no_environments">保存した環境がありません</string>
+    <string name="replay_refresh">リストを更新</string>
+    <string name="replay_satellites">衛星の再生</string>
+    <string name="replay_disable_satellites">衛星シミュレーションをオフ</string>
+    <string name="replay_sky_hint">対象地点の空（記録不要）</string>
+    <string name="replay_system_hint">環境と衛星の再生には System モードが必要です。</string>
+    <string name="replay_apply_now">選択するとすぐに反映されます。</string>
+    <string name="replay_apply_later">位置シミュレーションと同時に開始します。</string>
+    <string name="replay_area">環境は登録・記録した場所の周辺でのみ再生されます。</string>
+    <string name="replay_capture_hint">衛星の再生には記録した場所と時間帯のデータを使用します。</string>
+    <string name="replay_now">今すぐ再生</string>
+    <string name="replay_manage">環境と衛星を管理</string>
+    <string name="replay_list_failed">環境リストを読み込めません。再試行してください。</string>
+    <string name="replay_need_capture">先に衛星データを記録してください。</string>
+    <string name="replay_bad_capture">この記録は使用できません。再度記録してください：%1$s</string>
+    <string name="replay_applied">再生設定を適用しました</string>
+    <string name="replay_problem">設定を保存しました。%1$s</string>
+    <string name="replay_module_error">保存しましたが適用できません。システムモジュールの接続を確認してください。</string>
+    <string name="replay_saved">保存しました。Xposed または Native の位置シミュレーションと同時に開始します。</string>
+    <string name="replay_failed">再生を設定できません</string>
+</resources>

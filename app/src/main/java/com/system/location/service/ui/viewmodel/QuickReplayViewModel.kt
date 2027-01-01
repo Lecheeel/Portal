@@ -1,5 +1,7 @@
 package com.system.location.service.ui.viewmodel
 
+import androidx.core.content.ContextCompat
+import com.system.location.service.R
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -30,6 +32,7 @@ data class QuickReplayState(
 
 /** Activity-owned so accepting a choice survives closing the map sheet or changing tabs. */
 class QuickReplayViewModel(application: Application) : AndroidViewModel(application) {
+    private val localized get() = ContextCompat.getContextForLanguage(context)
     private val context get() = getApplication<Application>()
     private val mutableState = MutableStateFlow(QuickReplayState())
     val state = mutableState.asStateFlow()
@@ -41,7 +44,7 @@ class QuickReplayViewModel(application: Application) : AndroidViewModel(applicat
             mutableState.value = state.value.copy(names = names, message = null, failed = false)
         } catch (cancelled: CancellationException) { throw cancelled }
         catch (_: Exception) {
-            mutableState.value = state.value.copy(message = "环境列表读取失败，请重试", failed = true)
+            mutableState.value = state.value.copy(message = localized.getString(R.string.replay_list_failed), failed = true)
         } finally {
             mutableState.value = state.value.copy(loading = false)
         }
@@ -75,11 +78,11 @@ class QuickReplayViewModel(application: Application) : AndroidViewModel(applicat
     fun satellite(mode: GnssSimulationMode?) {
         change {
             if (mode == GnssSimulationMode.REPLAY) {
-                val capture = GnssCaptureRepository(context).load() ?: error("尚无卫星采集，请先采集")
+                val capture = GnssCaptureRepository(context).load() ?: error(localized.getString(R.string.replay_need_capture))
                 val quality = withContext(Dispatchers.Default) {
                     GnssCaptureValidator.validate(capture, System.currentTimeMillis())
                 }
-                check(quality.eligible) { "采集已不可用，请重新采集：${quality.issues.joinToString("；")}" }
+                check(quality.eligible) { localized.getString(R.string.replay_bad_capture, quality.issues.joinToString(", ")) }
             }
             context.sharedPrefs.edit().apply {
                 putBoolean("gnssReplayOnStart", mode != null)
@@ -102,14 +105,14 @@ class QuickReplayViewModel(application: Application) : AndroidViewModel(applicat
                 val applied = ScenarioRuntime.applyReplaySettings().await()
                 val sourceProblem = if (!applied) withContext(Dispatchers.IO) { context.gnssReplayProblem() } else null
                 mutableState.value = state.value.copy(message = when {
-                    applied -> "回放设置已应用"
-                    sourceProblem != null -> "设置已保存；$sourceProblem"
+                    applied -> localized.getString(R.string.replay_applied)
+                    sourceProblem != null -> localized.getString(R.string.replay_problem, sourceProblem)
                     active && ScenarioRuntime.state.value.backend != BackendType.MOCK_PROVIDER ->
-                        "设置已保存，应用失败，请检查系统模块连接"
-                    else -> "已保存，随 Xposed / Native 定位启动"
+                        localized.getString(R.string.replay_module_error)
+                    else -> localized.getString(R.string.replay_saved)
                 })
             } catch (cancelled: CancellationException) { throw cancelled }
-            catch (error: Exception) { mutableState.value = state.value.copy(message = error.message ?: "回放设置失败", failed = true) }
+            catch (error: Exception) { mutableState.value = state.value.copy(message = error.message ?: localized.getString(R.string.replay_failed), failed = true) }
             finally { mutableState.value = state.value.copy(busy = false) }
         }
     }

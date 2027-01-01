@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="replay_selected">已選環境</string>
+    <string name="replay_procedural">程式生成</string>
+    <string name="replay_auto">自動</string>
+    <string name="replay_off">關閉</string>
+    <string name="replay_recent">最近採集</string>
+    <string name="replay_sky">目標天空</string>
+    <string name="replay_title">快捷回放</string>
+    <string name="replay_environment">回放環境</string>
+    <string name="replay_disable_environment">關閉環境模擬</string>
+    <string name="replay_no_environments">暫無已儲存環境</string>
+    <string name="replay_refresh">重新整理列表</string>
+    <string name="replay_satellites">回放衛星</string>
+    <string name="replay_disable_satellites">關閉衛星模擬</string>
+    <string name="replay_sky_hint">目標天空（無需採集）</string>
+    <string name="replay_system_hint">環境和衛星迴放需要 System 模式。</string>
+    <string name="replay_apply_now">選取後立即套用。</string>
+    <string name="replay_apply_later">選擇後隨定位啟動。</string>
+    <string name="replay_area">環境僅在錄入或採集地點附近回放。</string>
+    <string name="replay_capture_hint">衛星迴放使用採集地點與時段的資料。</string>
+    <string name="replay_now">立即回放</string>
+    <string name="replay_manage">管理環境 / 衛星</string>
+    <string name="replay_list_failed">環境列表讀取失敗，請重試</string>
+    <string name="replay_need_capture">尚無衛星採集，請先採集</string>
+    <string name="replay_bad_capture">採集已不可用，請重新採集：%1$s</string>
+    <string name="replay_applied">已套用回放設定</string>
+    <string name="replay_problem">設定已儲存；%1$s</string>
+    <string name="replay_module_error">已儲存，但無法套用。請檢查系統模組連線。</string>
+    <string name="replay_saved">已儲存，隨 Xposed / Native 定位啟動</string>
+    <string name="replay_failed">回放設定失敗</string>
+</resources>

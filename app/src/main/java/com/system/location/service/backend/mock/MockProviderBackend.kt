@@ -1,5 +1,6 @@
 package com.system.location.service.backend.mock
 
+import com.system.location.service.R
 import com.system.location.service.core.backend.*
 import com.system.location.service.core.location.LocationSample
 import com.system.location.service.core.providers.ProviderKind
@@ -21,10 +22,12 @@ interface MockProviderPort {
     fun flushRealLocation() {}
 }
 
-class MissingMockProviderException(provider: String, cause: Exception? = null) : IllegalStateException("模拟 Provider 丢失: $provider", cause)
-class MockAuthorizationException(operation: String) : SecurityException("模拟位置授权已失效（$operation）；请恢复授权后重新启动场景")
+class MissingMockProviderException(provider: String, cause: Exception? = null, text: MockText = MockText.app) :
+    IllegalStateException(text(R.string.provider_missing, provider), cause)
+class MockAuthorizationException(operation: String, text: MockText = MockText.app) :
+    SecurityException(text(R.string.provider_revoked, operation))
 
-class MockProviderBackend(private val port: MockProviderPort) : LocationBackend {
+class MockProviderBackend(private val port: MockProviderPort, private val text: MockText = MockText.app) : LocationBackend {
     enum class Phase { IDLE, PREPARED, RUNNING, PAUSED, STOPPED, ERROR }
     var phase = Phase.IDLE
         private set
@@ -36,25 +39,25 @@ class MockProviderBackend(private val port: MockProviderPort) : LocationBackend 
     override val type = BackendType.MOCK_PROVIDER
     override suspend fun diagnose() = listOf(
         BackendDiagnostic("MOCK_PERMISSION", if (port.permissionGranted()) "AVAILABLE" else "REQUIRES_ACTION",
-            "标准模拟位置授权；Provider 状态：$phase", "在开发者选项中选择本应用"),
-        BackendDiagnostic("PROVIDER_OWNERSHIP", "INFO", "待清理 Provider：${port.pendingProviders().joinToString().ifEmpty { "无" }}"),
-        BackendDiagnostic("PROVIDER_RECOVERY", "INFO", "本次会话重新注册次数：$recoveryCount（仅恢复明确丢失的 Provider；最多3次）")) +
+            text(R.string.provider_phase, phase), text(R.string.provider_choose)),
+        BackendDiagnostic("PROVIDER_OWNERSHIP", "INFO", text(R.string.provider_pending, port.pendingProviders().joinToString().ifEmpty { text(R.string.provider_none) })),
+        BackendDiagnostic("PROVIDER_RECOVERY", "INFO", text(R.string.provider_recovery, recoveryCount))) +
         optionalFailures.map { BackendDiagnostic("OPTIONAL_${it.key.uppercase()}", "UNAVAILABLE", it.value) } + port.diagnostics()
     override val capabilities get() = Capability.entries.associateWith {
         when (it) {
             Capability.STANDARD_MOCK -> CapabilityStatus(
                 if (runCatching { port.permissionGranted() }.getOrDefault(false)) Availability.AVAILABLE else Availability.REQUIRES_ACTION,
-                "仅 Android 标准模拟位置；请在开发者选项中选择本应用为模拟位置信息应用")
-            Capability.BACKGROUND_PLAYBACK -> CapabilityStatus(Availability.AVAILABLE, "定位前台服务；受系统电源策略影响")
-            Capability.GMS_FUSED -> CapabilityStatus(Availability.UNAVAILABLE, "未集成 GMS mock API，不能保证 Google 融合定位采纳标准 Provider")
-            else -> CapabilityStatus(Availability.UNAVAILABLE, "标准 Mock Provider 不提供 Hook 能力")
+                text(R.string.provider_standard))
+            Capability.BACKGROUND_PLAYBACK -> CapabilityStatus(Availability.AVAILABLE, text(R.string.provider_foreground))
+            Capability.GMS_FUSED -> CapabilityStatus(Availability.UNAVAILABLE, text(R.string.provider_gms))
+            else -> CapabilityStatus(Availability.UNAVAILABLE, text(R.string.provider_hooks))
         }
     }
 
     override suspend fun prepare(): BackendResult {
-        if (phase in setOf(Phase.RUNNING, Phase.PAUSED)) return failure("PREPARE", "请先停止运行中的场景")
+        if (phase in setOf(Phase.RUNNING, Phase.PAUSED)) return failure("PREPARE", text(R.string.provider_stop))
         return guarded("PREPARE") {
-            if (!port.permissionGranted()) return@guarded failure("CHECK_MOCK_PERMISSION", "未获得标准模拟位置授权")
+            if (!port.permissionGranted()) return@guarded failure("CHECK_MOCK_PERMISSION", text(R.string.provider_permission))
             owned += port.pendingProviders()
             if (owned.isNotEmpty()) {
                 val cleanup = cleanup()
@@ -66,9 +69,9 @@ class MockProviderBackend(private val port: MockProviderPort) : LocationBackend 
     }
 
     override suspend fun start(): BackendResult {
-        if (phase != Phase.PREPARED) return failure("START_PROVIDER", "后端尚未准备完成")
+        if (phase != Phase.PREPARED) return failure("START_PROVIDER", text(R.string.provider_not_ready))
         return guarded("START_PROVIDER") {
-            requireAuthorization("启动 Provider")
+            requireAuthorization { text(R.string.provider_start) }
             for (provider in listOf("gps", "network")) {
                 // Track attempted registration too: a platform operation may fail after allocating.
                 owned += provider
@@ -79,7 +82,7 @@ class MockProviderBackend(private val port: MockProviderPort) : LocationBackend 
             for (provider in port.optionalProviders().filter { it == "fused" }) {
                 try { owned += provider; port.register(provider); port.enable(provider, true) }
                 catch (error: Exception) {
-                    optionalFailures[provider] = "可选通道启动失败：${error.message}；GPS/Network 继续运行"
+                    optionalFailures[provider] = text(R.string.provider_optional_start, error.message)
                     // Retain ownership on cleanup failure so stop can retry it.
                     runCatching { port.remove(provider) }.onSuccess { owned.remove(provider) }
                 }
@@ -92,22 +95,22 @@ class MockProviderBackend(private val port: MockProviderPort) : LocationBackend 
     }
 
     override suspend fun publish(sample: LocationSample, scenarioId: String?): BackendResult {
-        if (phase !in setOf(Phase.RUNNING, Phase.PAUSED)) return failure("PUBLISH", "Provider 未启动")
+        if (phase !in setOf(Phase.RUNNING, Phase.PAUSED)) return failure("PUBLISH", text(R.string.provider_inactive))
         return guarded("PUBLISH") {
-            requireAuthorization("提交位置")
+            requireAuthorization { text(R.string.provider_publish) }
             val fix = if (phase == Phase.PAUSED) sample.copy(speed = 0f) else sample
             owned.toList().filterNot { it in optionalFailures }.forEach { provider ->
-                requireAuthorization("提交 $provider 前")
+                requireAuthorization { text(R.string.provider_submit_before, provider) }
                 try {
                     val providerFix = providerMixer.mix(fix)[providerKind(provider)]
                     if (providerFix == null) port.publish(provider, fix)
                     else publishWithRecovery(provider, providerFix)
-                    requireAuthorization("提交 $provider 后")
+                    requireAuthorization { text(R.string.provider_submit_after, provider) }
                 }
                 catch (error: Exception) {
                     if (error is MockAuthorizationException) throw error
                     if (provider != "fused") throw error
-                    optionalFailures[provider] = "可选通道提交失败：${error.message}；GPS/Network 继续运行"
+                    optionalFailures[provider] = text(R.string.provider_optional_publish, error.message)
                     runCatching { port.remove(provider) }.onSuccess { owned.remove(provider) }
                 }
             }
@@ -134,12 +137,12 @@ class MockProviderBackend(private val port: MockProviderPort) : LocationBackend 
         }
     }
     override suspend fun pause(): BackendResult {
-        if (phase != Phase.RUNNING) return failure("PAUSE", "场景不在运行状态")
+        if (phase != Phase.RUNNING) return failure("PAUSE", text(R.string.provider_paused))
         phase = Phase.PAUSED
         return BackendResult.Success
     }
     override suspend fun resume(): BackendResult {
-        if (phase != Phase.PAUSED) return failure("RESUME", "场景尚未暂停")
+        if (phase != Phase.PAUSED) return failure("RESUME", text(R.string.provider_running))
         phase = Phase.RUNNING
         return BackendResult.Success
     }
@@ -148,8 +151,8 @@ class MockProviderBackend(private val port: MockProviderPort) : LocationBackend 
         return cleanup()
     }
     override suspend fun release(): BackendResult = stop()
-    private fun requireAuthorization(operation: String) {
-        if (!port.permissionGranted()) throw MockAuthorizationException(operation)
+    private inline fun requireAuthorization(operation: () -> String) {
+        if (!port.permissionGranted()) throw MockAuthorizationException(operation(), text)
     }
 
     private inline fun guarded(stage: String, action: () -> BackendResult): BackendResult = try { action() }
@@ -157,7 +160,7 @@ class MockProviderBackend(private val port: MockProviderPort) : LocationBackend 
         val cleanup = cleanup()
         phase = Phase.ERROR
         failure(if (error is MockAuthorizationException) "MOCK_PERMISSION_REVOKED" else stage, (error.message ?: error.javaClass.simpleName) +
-            if (cleanup is BackendResult.Failure) "; 清理未完成: ${cleanup.reason}" else "")
+            if (cleanup is BackendResult.Failure) "; " + text(R.string.provider_cleanup, cleanup.reason) else "")
     }
     private fun cleanup(): BackendResult {
         val errors = mutableListOf<String>()
@@ -175,5 +178,5 @@ class MockProviderBackend(private val port: MockProviderPort) : LocationBackend 
         return if (errors.isEmpty()) BackendResult.Success else failure("CLEANUP_PROVIDER", errors.joinToString("; "))
     }
     private fun failure(stage: String, reason: String) = BackendResult.Failure(stage, reason,
-        "开发者选项 → 选择模拟位置信息应用 → LocationService；恢复授权后重试停止/启动")
+        text(R.string.provider_recover))
 }

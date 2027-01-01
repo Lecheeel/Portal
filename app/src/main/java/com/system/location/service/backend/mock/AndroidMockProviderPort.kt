@@ -1,5 +1,6 @@
 package com.system.location.service.backend.mock
 
+import com.system.location.service.R
 import android.annotation.SuppressLint
 import android.app.AppOpsManager
 import android.content.Context
@@ -23,6 +24,7 @@ import com.system.location.service.ext.platformFusedEnabled
 
 /** Standard mock APIs, with an opt-in local reflection experiment before submission. */
 class AndroidMockProviderPort(context: Context) : MockProviderPort {
+    private val text = MockText.app
     private val context = context.applicationContext
     private val manager = context.getSystemService(LocationManager::class.java)
     private val journal = context.getSharedPreferences("mock_provider_ownership", Context.MODE_PRIVATE)
@@ -34,24 +36,24 @@ class AndroidMockProviderPort(context: Context) : MockProviderPort {
         val enabled = context.experimentalClearMockFlag
         val outcome = lastFlagOutcome
         return listOf(BackendDiagnostic("PLATFORM_FUSED", if (context.platformFusedEnabled) "EXPERIMENTAL" else "DISABLED",
-            "系统 fused Test Provider：${if (context.platformFusedEnabled) "已选择，实际状态见所有权及异常记录" else "已关闭"}；与 Google 融合定位通道独立"), BackendDiagnostic("MOCK_FLAG_EXPERIMENT",
+            text(R.string.provider_fused, if (context.platformFusedEnabled) text(R.string.provider_selected) else text(R.string.provider_disabled))), BackendDiagnostic("MOCK_FLAG_EXPERIMENT",
             if (!enabled) "DISABLED" else if (outcome == null) "PENDING" else if (outcome.invoked) "LOCAL_ONLY" else "UNAVAILABLE",
-            if (!enabled) "提交前反射清除实验已关闭" else outcome?.detail ?: "实验已开启，等待定位提交",
-            "Android 可能重新标记 mock；不能据此判断高德是否接受定位"))
+            if (!enabled) text(R.string.provider_experiment_off) else outcome?.detail ?: text(R.string.provider_waiting),
+            text(R.string.provider_notice)))
     }
     override fun permissionGranted() = context.getSystemService(AppOpsManager::class.java)
         .unsafeCheckOpNoThrow(AppOpsManager.OPSTR_MOCK_LOCATION, Process.myUid(), context.packageName) == AppOpsManager.MODE_ALLOWED
     override fun pendingProviders(): Set<String> = journal.getStringSet("providers", emptySet())!!.toSet()
     private fun record(providers: Set<String>) {
-        check(journal.edit().putStringSet("providers", providers).commit()) { "无法保存 Provider 清理记录" }
+        check(journal.edit().putStringSet("providers", providers).commit()) { text(R.string.provider_journal) }
     }
-    private fun requireAuthorization(operation: String) {
-        if (!permissionGranted()) throw MockAuthorizationException(operation)
+    private inline fun requireAuthorization(operation: () -> String) {
+        if (!permissionGranted()) throw MockAuthorizationException(operation(), text)
     }
     @Suppress("DEPRECATION")
     @SuppressLint("WrongConstant") // The legacy overload defines these values in Criteria.
     override fun register(provider: String) {
-        requireAuthorization("注册 $provider 前")
+        requireAuthorization { text(R.string.provider_register_before, provider) }
         record(pendingProviders() + provider)
         val requiresNetwork = provider == LocationManager.NETWORK_PROVIDER
         val requiresSatellite = provider == LocationManager.GPS_PROVIDER
@@ -68,12 +70,12 @@ class AndroidMockProviderPort(context: Context) : MockProviderPort {
                 /* supportsAltitude = */ true, /* supportsSpeed = */ true, /* supportsBearing = */ true,
                 Criteria.POWER_LOW, Criteria.ACCURACY_FINE)
         }
-        requireAuthorization("注册 $provider 后")
+        requireAuthorization { text(R.string.provider_register_after, provider) }
     }
     override fun enable(provider: String, enabled: Boolean) {
-        requireAuthorization("设置 $provider 前")
+        requireAuthorization { text(R.string.provider_set_before, provider) }
         manager.setTestProviderEnabled(provider, enabled)
-        requireAuthorization("设置 $provider 后")
+        requireAuthorization { text(R.string.provider_set_after, provider) }
     }
     override fun publish(provider: String, sample: LocationSample) {
         val kind = when (provider) {
@@ -87,7 +89,7 @@ class AndroidMockProviderPort(context: Context) : MockProviderPort {
         publish(provider, providerSample)
     }
     override fun publish(provider: String, sample: ProviderSample) {
-        requireAuthorization("提交 $provider 前")
+        requireAuthorization { text(R.string.provider_submit_before, provider) }
         val location = sample.toLocation(provider)
         val enabled = context.experimentalClearMockFlag
         if (enabled) {
@@ -106,14 +108,14 @@ class AndroidMockProviderPort(context: Context) : MockProviderPort {
             if (listOf("not a test provider", "doesn't exist", "does not exist", "unknown provider").any { message.contains(it) }) throw MissingMockProviderException(provider, error)
             throw error
         }
-        requireAuthorization("提交 $provider 后")
+        requireAuthorization { text(R.string.provider_submit_after, provider) }
     }
     override fun remove(provider: String) {
-        requireAuthorization("清理 $provider 前")
+        requireAuthorization { text(R.string.provider_clean_before, provider) }
         try { manager.removeTestProvider(provider) }
         catch (_: IllegalArgumentException) { /* Already removed by Android; cleanup is idempotent. */ }
         // A denied/no-op removal must not discard the durable cleanup obligation.
-        requireAuthorization("清理 $provider 后")
+        requireAuthorization { text(R.string.provider_clean_after, provider) }
         record(pendingProviders() - provider)
     }
 

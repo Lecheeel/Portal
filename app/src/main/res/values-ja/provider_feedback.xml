@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="provider_missing">模擬プロバイダがありません：%1$s</string>
+    <string name="provider_revoked">模擬位置情報の権限が失効しました（%1$s）。権限を戻してシナリオを再開してください。</string>
+    <string name="provider_phase">標準の模擬位置情報権限。プロバイダの状態：%1$s</string>
+    <string name="provider_choose">開発者向けオプションでこのアプリを選択してください。</string>
+    <string name="provider_pending">クリーンアップ待ちのプロバイダ：%1$s</string>
+    <string name="provider_none">なし</string>
+    <string name="provider_recovery">今回の再登録回数：%1$d（消失を確認したプロバイダのみ、最大 3 回）</string>
+    <string name="provider_standard">Android 標準の模擬位置情報のみです。開発者向けオプションでこのアプリを仮の現在地情報アプリに指定してください。</string>
+    <string name="provider_foreground">位置情報フォアグラウンドサービス。システムの電源管理の影響を受けます</string>
+    <string name="provider_gms">GMS mock API が未統合のため Google の融合位置情報が標準プロバイダを使用する保証はありません。</string>
+    <string name="provider_hooks">標準の模擬プロバイダはフックに対応していません</string>
+    <string name="provider_stop">先に実行中のシナリオを停止してください。</string>
+    <string name="provider_permission">標準の模擬位置情報権限がありません</string>
+    <string name="provider_not_ready">バックエンドの準備ができていません</string>
+    <string name="provider_start">プロバイダの起動</string>
+    <string name="provider_optional_start">任意チャンネルの起動失敗：%1$s。GPS とネットワークは継続します。</string>
+    <string name="provider_inactive">プロバイダが起動していません</string>
+    <string name="provider_publish">位置の送信</string>
+    <string name="provider_optional_publish">任意チャンネルの送信失敗：%1$s。GPS とネットワークは継続します。</string>
+    <string name="provider_paused">シナリオは実行中ではありません</string>
+    <string name="provider_running">シナリオは一時停止していません</string>
+    <string name="provider_cleanup">クリーンアップ未完了：%1$s</string>
+    <string name="provider_recover">開発者向けオプション → 仮の現在地情報アプリを選択 → LocationService。権限を戻して停止または開始を再試行してください。</string>
+    <string name="provider_journal">プロバイダのクリーンアップ記録を保存できません</string>
+    <string name="provider_fused">システムの fused テストプロバイダ：%1$s。Google 融合位置情報とは独立しています。</string>
+    <string name="provider_selected">選択済み。実際の状態は所有権とエラーの記録を参照してください。</string>
+    <string name="provider_disabled">オフ</string>
+    <string name="provider_experiment_off">送信前のリフレクション実験はオフです</string>
+    <string name="provider_waiting">実験はオンです。位置の送信待ちです。</string>
+    <string name="provider_notice">Android が模擬フラグを再設定する場合があります。高徳地図が位置を受け入れたかは判断できません。</string>
+    <string name="provider_register_before">%1$s の登録前</string>
+    <string name="provider_register_after">%1$s の登録後</string>
+    <string name="provider_set_before">%1$s の設定前</string>
+    <string name="provider_set_after">%1$s の設定後</string>
+    <string name="provider_submit_before">%1$s の送信前</string>
+    <string name="provider_submit_after">%1$s の送信後</string>
+    <string name="provider_clean_before">%1$s のクリーンアップ前</string>
+    <string name="provider_clean_after">%1$s のクリーンアップ後</string>
+</resources>

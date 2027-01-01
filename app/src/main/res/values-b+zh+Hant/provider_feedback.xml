@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="provider_missing">模擬 Provider 丟失: %1$s</string>
+    <string name="provider_revoked">模擬位置授權已失效（%1$s）；請恢復授權後重新啟動場景</string>
+    <string name="provider_phase">標準模擬位置授權；Provider 狀態：%1$s</string>
+    <string name="provider_choose">在開發者選項中選擇本應用</string>
+    <string name="provider_pending">待清理 Provider：%1$s</string>
+    <string name="provider_none">無</string>
+    <string name="provider_recovery">本次會話重新註冊次數：%1$d（僅恢復明確丟失的 Provider；最多3次）</string>
+    <string name="provider_standard">僅 Android 標準模擬位置；請在開發者選項中選擇本應用為模擬位置資訊應用</string>
+    <string name="provider_foreground">定位前臺服務；受系統電源策略影響</string>
+    <string name="provider_gms">未整合 GMS mock API，不能保證 Google 融合定位採納標準 Provider</string>
+    <string name="provider_hooks">標準 Mock Provider 不提供 Hook 能力</string>
+    <string name="provider_stop">請先停止執行中的場景</string>
+    <string name="provider_permission">未獲得標準模擬位置授權</string>
+    <string name="provider_not_ready">後端尚未準備完成</string>
+    <string name="provider_start">啟動 Provider</string>
+    <string name="provider_optional_start">可選通道啟動失敗：%1$s；GPS/Network 繼續執行</string>
+    <string name="provider_inactive">Provider 未啟動</string>
+    <string name="provider_publish">提交位置</string>
+    <string name="provider_optional_publish">可選通道提交失敗：%1$s；GPS/Network 繼續執行</string>
+    <string name="provider_paused">場景不在執行狀態</string>
+    <string name="provider_running">場景尚未暫停</string>
+    <string name="provider_cleanup">清理未完成: %1$s</string>
+    <string name="provider_recover">開發者選項 → 選擇模擬位置資訊應用 → LocationService；恢復授權後重試停止/啟動</string>
+    <string name="provider_journal">無法儲存 Provider 清理記錄</string>
+    <string name="provider_fused">系統 fused Test Provider：%1$s；與 Google 融合定位通道獨立</string>
+    <string name="provider_selected">已選擇，實際狀態見所有權及異常記錄</string>
+    <string name="provider_disabled">已關閉</string>
+    <string name="provider_experiment_off">提交前反射清除實驗已關閉</string>
+    <string name="provider_waiting">實驗已開啟，等待定位提交</string>
+    <string name="provider_notice">Android 可能重新標記 mock；不能據此判斷高德是否接受定位</string>
+    <string name="provider_register_before">註冊 %1$s 前</string>
+    <string name="provider_register_after">註冊 %1$s 後</string>
+    <string name="provider_set_before">設定 %1$s 前</string>
+    <string name="provider_set_after">設定 %1$s 後</string>
+    <string name="provider_submit_before">提交 %1$s 前</string>
+    <string name="provider_submit_after">提交 %1$s 後</string>
+    <string name="provider_clean_before">清理 %1$s 前</string>
+    <string name="provider_clean_after">清理 %1$s 後</string>
+</resources>

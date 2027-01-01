@@ -1,5 +1,6 @@
 package com.system.location.service.backend
 
+import com.system.location.service.backend.mock.MockText
 import com.system.location.service.backend.mock.*
 import com.system.location.service.core.backend.BackendResult
 import com.system.location.service.core.backend.BackendDiagnostic
@@ -9,6 +10,8 @@ import com.system.location.service.core.providers.ProviderSample
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Test
+
+internal val testText = MockText { id, args -> "$id: ${args.joinToString()}" }
 
 class MockProviderBackendTest {
     private class Port : MockProviderPort {
@@ -43,7 +46,7 @@ class MockProviderBackendTest {
             if (enabled) this.enabled += provider else this.enabled -= provider
         }
         override fun publish(provider: String, sample: LocationSample) {
-            if (missing == provider) { if (!missingAlways) missing = null; throw MissingMockProviderException(provider) }
+            if (missing == provider) { if (!missingAlways) missing = null; throw MissingMockProviderException(provider, text = testText) }
             if (failPublish) throw SecurityException("mock authorization revoked")
             fixes += provider to sample
             afterPublish?.invoke(provider)
@@ -53,7 +56,7 @@ class MockProviderBackendTest {
             publish(provider, sample.sample)
         }
         override fun remove(provider: String) {
-            if (rejectUnauthorizedCleanup && !allowed) throw MockAuthorizationException("cleanup")
+            if (rejectUnauthorizedCleanup && !allowed) throw MockAuthorizationException("cleanup", testText)
             if (failRemove) throw SecurityException("cleanup denied")
             registered -= provider
         }
@@ -62,7 +65,7 @@ class MockProviderBackendTest {
     private val sample = LocationSample(Wgs84(25.123456789123, 119.12345678912), 15.0, 2f, 3f, 45f, 1, 1)
     @Test fun stoppingTheTestProviderFlushesTheRealProviderCache() = runBlocking {
         val port = Port()
-        val backend = MockProviderBackend(port)
+        val backend = MockProviderBackend(port, testText)
         backend.prepare(); backend.start()
         assertEquals(BackendResult.Success, backend.stop())
         assertEquals(1, port.flushes)
@@ -70,7 +73,7 @@ class MockProviderBackendTest {
 
     @Test fun revokedAuthorizationStopsBeforeAnySubmissionAndRetainsCleanupForRetry() = runBlocking {
         val port = Port().apply { rejectUnauthorizedCleanup = true }
-        val backend = MockProviderBackend(port)
+        val backend = MockProviderBackend(port, testText)
         backend.prepare(); backend.start(); port.allowed = false
         val result = backend.publish(sample) as BackendResult.Failure
         assertEquals("MOCK_PERMISSION_REVOKED", result.stage)
@@ -83,7 +86,7 @@ class MockProviderBackendTest {
     }
     @Test fun authorizationLossBetweenProvidersCannotReportSuccessOrReregister() = runBlocking {
         val port = Port().apply { afterPublish = { allowed = false } }
-        val backend = MockProviderBackend(port)
+        val backend = MockProviderBackend(port, testText)
         backend.prepare(); backend.start()
         val result = backend.publish(sample) as BackendResult.Failure
         assertEquals("MOCK_PERMISSION_REVOKED", result.stage)
@@ -92,7 +95,7 @@ class MockProviderBackendTest {
     }
     @Test fun optionalPlatformFusedFailureDoesNotDisableGpsOrNetworkAndStillCleans() = runBlocking {
         val port = Port().apply { optional = true; failRegister = "fused" }
-        val backend = MockProviderBackend(port)
+        val backend = MockProviderBackend(port, testText)
         backend.prepare(); assertEquals(BackendResult.Success, backend.start())
         assertEquals(BackendResult.Success, backend.publish(sample))
         assertEquals(setOf("gps", "network"), port.enabled)
@@ -100,7 +103,7 @@ class MockProviderBackendTest {
         assertEquals(BackendResult.Success, backend.stop()); assertTrue(port.registered.isEmpty())
     }
     @Test fun missingProviderRetriesOnceButPermissionFailureNeverRetries() = runBlocking {
-        val port = Port(); val backend = MockProviderBackend(port)
+        val port = Port(); val backend = MockProviderBackend(port, testText)
         backend.prepare(); backend.start(); port.missing = "gps"
         assertEquals(BackendResult.Success, backend.publish(sample))
         assertEquals(3, port.registrations)
@@ -110,7 +113,7 @@ class MockProviderBackendTest {
         assertTrue(port.registered.isEmpty())
     }
     @Test fun recoveryIsBoundedAndCannotReviveAStoppedSession() = runBlocking {
-        val port = Port(); val backend = MockProviderBackend(port)
+        val port = Port(); val backend = MockProviderBackend(port, testText)
         backend.prepare(); backend.start(); port.missing = "gps"; port.missingAlways = true
         assertTrue(backend.publish(sample) is BackendResult.Failure)
         assertEquals(3, port.registrations)
@@ -121,7 +124,7 @@ class MockProviderBackendTest {
 
     @Test fun providerFieldMasksReachThePortWithEachProviderSample() = runBlocking {
         val port = Port()
-        val backend = MockProviderBackend(port)
+        val backend = MockProviderBackend(port, testText)
         backend.prepare(); backend.start()
         assertEquals(BackendResult.Success, backend.publish(sample))
 
@@ -139,7 +142,7 @@ class MockProviderBackendTest {
     @Test fun reflectionDiagnosticDoesNotClaimDownstreamAcceptanceOrBlockPublishing() = runBlocking {
         val port = Port()
         port.extraDiagnostics = listOf(BackendDiagnostic("MOCK_FLAG_EXPERIMENT", "UNAVAILABLE", "reflection blocked"))
-        val backend = MockProviderBackend(port)
+        val backend = MockProviderBackend(port, testText)
         assertTrue(backend.diagnose().contains(port.extraDiagnostics.single()))
         assertEquals(BackendResult.Success, backend.prepare())
         assertEquals(BackendResult.Success, backend.start())
@@ -152,7 +155,7 @@ class MockProviderBackendTest {
     }
 
     @Test fun pointAndPausedSamplesShareCompleteLifecycle() = runBlocking {
-        val port = Port(); val backend = MockProviderBackend(port)
+        val port = Port(); val backend = MockProviderBackend(port, testText)
         assertTrue(backend.start() is BackendResult.Failure)
         assertEquals(BackendResult.Success, backend.prepare())
         assertEquals(BackendResult.Success, backend.start())
@@ -171,7 +174,7 @@ class MockProviderBackendTest {
         assertTrue(port.registered.isEmpty()); assertTrue(port.enabled.isEmpty())
     }
     @Test fun permissionDeniedDoesNotAllocateProviders() = runBlocking {
-        val port = Port().apply { allowed = false }; val backend = MockProviderBackend(port)
+        val port = Port().apply { allowed = false }; val backend = MockProviderBackend(port, testText)
         assertTrue(backend.prepare() is BackendResult.Failure)
         assertTrue(backend.start() is BackendResult.Failure)
         assertTrue(port.registered.isEmpty())
@@ -179,14 +182,14 @@ class MockProviderBackendTest {
     @Test fun partialRegistrationAndEnableFailuresRollbackBothProviders() = runBlocking {
         for (failEnable in listOf(false, true)) {
             val port = Port().apply { if (failEnable) this.failEnable = "network" else failRegister = "network" }
-            val backend = MockProviderBackend(port)
+            val backend = MockProviderBackend(port, testText)
             backend.prepare()
             assertTrue(backend.start() is BackendResult.Failure)
             assertTrue(port.registered.isEmpty()); assertTrue(port.enabled.isEmpty())
         }
     }
     @Test fun publishFailureCleansProvidersAndCleanupCanRetry() = runBlocking {
-        val port = Port(); val backend = MockProviderBackend(port)
+        val port = Port(); val backend = MockProviderBackend(port, testText)
         backend.prepare(); backend.start(); port.failPublish = true; port.failRemove = true
         assertTrue(backend.publish(sample) is BackendResult.Failure)
         assertTrue(backend.release() is BackendResult.Failure)
@@ -197,7 +200,7 @@ class MockProviderBackendTest {
     }
     @Test fun preparingAfterProcessInterruptionCleansJournaledProviders() = runBlocking {
         val port = Port().apply { registered += "gps" }
-        val backend = MockProviderBackend(port)
+        val backend = MockProviderBackend(port, testText)
         assertEquals(BackendResult.Success, backend.prepare())
         assertTrue(port.registered.isEmpty())
         backend.start(); backend.stop()
@@ -206,7 +209,7 @@ class MockProviderBackendTest {
 
     @Test fun stopAfterProcessRecreationCleansJournalWithoutStartingProviders() = runBlocking {
         val port = Port().apply { registered += "gps"; failRemove = true }
-        val backend = MockProviderBackend(port)
+        val backend = MockProviderBackend(port, testText)
         assertTrue(backend.stop() is BackendResult.Failure)
         port.failRemove = false
         assertEquals(BackendResult.Success, backend.stop())
@@ -221,7 +224,7 @@ class MockProviderBackendTest {
             override fun nanos() = elapsed * 1_000_000
             override fun millis() = elapsed
         }
-        val controller = com.system.location.service.core.runtime.ScenarioController({ MockProviderBackend(port) }, clock)
+        val controller = com.system.location.service.core.runtime.ScenarioController({ MockProviderBackend(port, testText) }, clock)
         val scene = com.system.location.service.core.scenario.Scenario("route", "route", route =
             com.system.location.service.core.scenario.Route("r", "r", listOf(Wgs84(25.0, 119.0), Wgs84(25.01, 119.01))))
         assertTrue(controller.start(scene))

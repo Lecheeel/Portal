@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="provider_missing">Mock provider missing: %1$s</string>
+    <string name="provider_revoked">Mock location authorization lost (%1$s). Restore access and restart the scenario.</string>
+    <string name="provider_phase">Standard mock location authorization. Provider status: %1$s</string>
+    <string name="provider_choose">Select this app in Developer options.</string>
+    <string name="provider_pending">Providers pending cleanup: %1$s</string>
+    <string name="provider_none">None</string>
+    <string name="provider_recovery">Re-registrations this session: %1$d (only confirmed missing providers, up to 3 times)</string>
+    <string name="provider_standard">Standard Android mock locations only. Select this app as the mock location app in Developer options.</string>
+    <string name="provider_foreground">Location foreground service, subject to system power management</string>
+    <string name="provider_gms">GMS mock API unavailable. Google fused location may ignore standard providers.</string>
+    <string name="provider_hooks">Standard mock providers do not support hooks</string>
+    <string name="provider_stop">Stop the running scenario first.</string>
+    <string name="provider_permission">Standard mock location access not granted</string>
+    <string name="provider_not_ready">Backend not ready</string>
+    <string name="provider_start">Starting provider</string>
+    <string name="provider_optional_start">Optional channel failed to start: %1$s. GPS and network continue running.</string>
+    <string name="provider_inactive">Provider not started</string>
+    <string name="provider_publish">Submitting location</string>
+    <string name="provider_optional_publish">Optional channel submission failed: %1$s. GPS and network continue running.</string>
+    <string name="provider_paused">Scenario is not running</string>
+    <string name="provider_running">Scenario is not paused</string>
+    <string name="provider_cleanup">Cleanup incomplete: %1$s</string>
+    <string name="provider_recover">Developer options → Select mock location app → LocationService. Restore access and retry stopping or starting.</string>
+    <string name="provider_journal">Could not save provider cleanup record</string>
+    <string name="provider_fused">System fused test provider: %1$s. Independent of Google fused location.</string>
+    <string name="provider_selected">Selected. See ownership and error records for actual status.</string>
+    <string name="provider_disabled">Off</string>
+    <string name="provider_experiment_off">Pre-submission reflection experiment off</string>
+    <string name="provider_waiting">Experiment on. Waiting for a location submission.</string>
+    <string name="provider_notice">Android may reapply the mock flag. This cannot confirm whether AMap accepted the location.</string>
+    <string name="provider_register_before">Before registering %1$s</string>
+    <string name="provider_register_after">After registering %1$s</string>
+    <string name="provider_set_before">Before configuring %1$s</string>
+    <string name="provider_set_after">After configuring %1$s</string>
+    <string name="provider_submit_before">Before submitting to %1$s</string>
+    <string name="provider_submit_after">After submitting to %1$s</string>
+    <string name="provider_clean_before">Before cleaning up %1$s</string>
+    <string name="provider_clean_after">After cleaning up %1$s</string>
+</resources>

@@ -1,6 +1,5 @@
 package com.system.location.service.hook.hooks.telephony
 
-import com.system.location.service.core.routing.RouteContent
 import android.os.Build
 import android.os.Bundle
 import android.os.Parcel
@@ -12,6 +11,7 @@ import android.telephony.CellInfoCdma
 import android.telephony.CellSignalStrengthCdma
 import android.telephony.NeighboringCellInfo
 import android.telephony.SignalStrength
+import com.system.location.service.core.routing.RouteContent
 import com.system.location.service.hook.runtime.Reflection
 import com.system.location.service.hook.utils.BinderUtils
 import com.system.location.service.hook.utils.FakeLoc
@@ -29,7 +29,6 @@ object TelephonyHook: BaseTelephonyHook() {
             Logger.error("Failed to init mock service in TelephonyHook")
             return
         }
-
         Reflection.findClassIfExists("com.android.phone.PhoneInterfaceManager", classLoader)?.let {
             CellInfoSynthesis.hook(it)
             CarrierCellRequestHook.install(it)

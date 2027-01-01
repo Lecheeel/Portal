@@ -30,6 +30,7 @@ class PortalMapView @JvmOverloads constructor(context: Context, attrs: Attribute
     private var currentSimulated = false
     private var destroyed = false
     private var bottomObstruction = 0
+    private var topObstruction = 0
     private var cameraRequest = 0L
     private val lifecycle = MapViewLifecycle { event ->
         when (event) {
@@ -70,11 +71,11 @@ class PortalMapView @JvmOverloads constructor(context: Context, attrs: Attribute
         satellite(context.satelliteMap)
     }
 
-    /** Keep vendor attribution in the map, above measured floating controls. Values are pixels. */
-    fun setBottomObstruction(pixels: Int) {
-        val next = pixels.coerceAtLeast(0)
-        if (bottomObstruction == next) return
-        bottomObstruction = next
+    /** Keep attribution below the search row and the scale above the target panel. */
+    fun setControlInsets(top: Int, bottom: Int) {
+        if (bottomObstruction == bottom && topObstruction == top) return
+        topObstruction = top
+        bottomObstruction = bottom
         positionMapControls()
     }
 
@@ -87,18 +88,19 @@ class PortalMapView @JvmOverloads constructor(context: Context, attrs: Attribute
         if (height == 0) return
         val edge = (16 * resources.displayMetrics.density).toInt()
         val bottom = bottomObstruction + edge
+        val logoBottom = (height - topObstruction - 2 * edge).coerceAtLeast(bottom)
         // AMap uses absolute screen coordinates for the scale, bottom margins for its logo.
         amap?.map?.uiSettings?.apply {
             setLogoPosition(com.amap.api.maps.AMapOptions.LOGO_POSITION_BOTTOM_LEFT)
             setLogoLeftMargin(edge)
-            setLogoBottomMargin(bottom)
-            setScaleControlsPosition(Point(edge, (height - bottom - 32 * resources.displayMetrics.density).toInt().coerceAtLeast(0)))
+            setLogoBottomMargin(logoBottom)
+            setScaleControlsPosition(Point(edge, (height - bottom).coerceAtLeast(0)))
         }
-        // Tencent's bottom-left logo margins are [bottom, left]; scale supports explicit margins.
+        // Tencent's top-left logo margins are [top, left].
         tencent?.map?.uiSettings?.apply {
-            setLogoPosition(com.tencent.tencentmap.mapsdk.maps.TencentMapOptions.LOGO_POSITION_BOTTOM_LEFT, intArrayOf(bottom, edge))
+            setLogoPosition(com.tencent.tencentmap.mapsdk.maps.TencentMapOptions.LOGO_POSITION_TOP_LEFT, intArrayOf(topObstruction, edge))
             setScaleViewPositionWithMargin(com.tencent.tencentmap.mapsdk.maps.TencentMapOptions.SCALEVIEW_POSITION_BOTTOM_LEFT,
-                -1, bottom + (32 * resources.displayMetrics.density).toInt(), edge, -1)
+                -1, bottom, edge, -1)
         }
     }
 

@@ -1,5 +1,6 @@
 package com.system.location.service.ui.gnss
 
+import com.system.location.service.R
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -33,35 +34,35 @@ internal fun GnssPolicyControls(enabled: Boolean, onChanged: () -> Unit) {
     val preferences = remember(context, revision) { context.sharedPrefs.all }
     var selection by rememberSaveable { mutableStateOf<String?>(null) }
     val modes = listOf(
-        GnssSimulationMode.AUTO.name to "自动：目标天空 + 可选实测信号校准",
-        GnssSimulationMode.AUTONOMOUS.name to "自主：目标天空，不使用本机采集校准",
-        GnssSimulationMode.REPLAY.name to "实测回放：复现采集地点与时段",
-        GnssSimulationMode.OFF.name to "关闭：保留真实卫星回调",
+        GnssSimulationMode.AUTO.name to context.getString(R.string.sat_auto),
+        GnssSimulationMode.AUTONOMOUS.name to context.getString(R.string.sat_autonomous),
+        GnssSimulationMode.REPLAY.name to context.getString(R.string.sat_replay),
+        GnssSimulationMode.OFF.name to context.getString(R.string.sat_off),
     )
     val quantities = listOf(
-        GnssMinimumPolicy.PHYSICAL_FIRST.name to "物理优先：不足时报告实际数量",
-        GnssMinimumPolicy.GUARANTEE_QUANTITY.name to "数量保证：在输出容量内用虚拟卫星补足",
+        GnssMinimumPolicy.PHYSICAL_FIRST.name to context.getString(R.string.sat_physical),
+        GnssMinimumPolicy.GUARANTEE_QUANTITY.name to context.getString(R.string.sat_fill),
     )
     val environments = listOf(
-        GnssSimulationEnvironment.OPEN_SKY.name to "开阔天空",
-        GnssSimulationEnvironment.URBAN.name to "城市遮挡",
-        GnssSimulationEnvironment.INDOOR.name to "室内衰减",
+        GnssSimulationEnvironment.OPEN_SKY.name to context.getString(R.string.sat_open),
+        GnssSimulationEnvironment.URBAN.name to context.getString(R.string.sat_urban),
+        GnssSimulationEnvironment.INDOOR.name to context.getString(R.string.sat_indoor),
     )
     val settings = listOf(
-        Triple("gnssSimulationMode", "卫星生成模式", modes),
-        Triple("gnssMinimumPolicy", "卫星数量策略", quantities),
-        Triple("gnssSimulationEnvironment", "模拟接收环境", environments),
+        Triple("gnssSimulationMode", context.getString(R.string.sat_mode), modes),
+        Triple("gnssMinimumPolicy", context.getString(R.string.sat_policy), quantities),
+        Triple("gnssSimulationEnvironment", context.getString(R.string.sat_environment), environments),
     )
     val defaultPolicy = GnssSimulationPolicy()
     val defaults = mapOf("gnssSimulationMode" to defaultPolicy.mode.name,
         "gnssMinimumPolicy" to defaultPolicy.minimumPolicy.name,
         "gnssSimulationEnvironment" to defaultPolicy.environment.name)
-    PortalSettingGroup("卫星生成策略", settings.size) { index, rowModifier ->
+    PortalSettingGroup(context.getString(R.string.sat_settings), settings.size) { index, rowModifier ->
         val (key, title, options) = settings[index]
         val value = preferences[key] as? String ?: defaults.getValue(key)
-        val label = options.firstOrNull { it.first == value }?.second ?: "未知设置：$value"
+        val label = options.firstOrNull { it.first == value }?.second ?: context.getString(R.string.sat_unknown, value)
         PortalActionRow(title, label, onClick = { selection = key }, enabled = enabled, modifier = rowModifier,
-            status = "运行中尝试立即应用")
+            status = context.getString(R.string.env_apply_live))
     }
     if (selection != null) {
         val (key, title, options) = settings.single { it.first == selection }
@@ -87,13 +88,13 @@ internal fun GnssPolicyControls(enabled: Boolean, onChanged: () -> Unit) {
                             Text(label, Modifier.padding(start = 8.dp))
                         }
                     }
-                    if (key == "gnssSimulationEnvironment") Text("模拟环境与手机实际摆放环境相互独立；室内场景可能没有可用定位解。")
-                    if (key == "gnssMinimumPolicy") Text("下限针对可见数量；跟踪数、参与定位数和 DOP 仍独立计算。实测回放不补入其他天空。")
-                    if (key == "gnssSimulationMode") Text("自动和自主模式均无需采集。自动模式可迁移有效画像的信号特征，不搬用采集地天空，也不代表模拟地点的真实接收情况。")
+                    if (key == "gnssSimulationEnvironment") Text(context.getString(R.string.sat_environment_hint))
+                    if (key == "gnssMinimumPolicy") Text(context.getString(R.string.sat_policy_hint))
+                    if (key == "gnssSimulationMode") Text(context.getString(R.string.sat_mode_hint))
                 }
             },
             confirmButton = {},
-            dismissButton = { TextButton(onClick = { selection = null }) { Text("取消") } },
+            dismissButton = { TextButton(onClick = { selection = null }) { Text(context.getString(R.string.common_cancel)) } },
         )
     }
 }

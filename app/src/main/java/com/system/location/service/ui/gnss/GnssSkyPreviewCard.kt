@@ -1,5 +1,7 @@
 package com.system.location.service.ui.gnss
 
+import androidx.compose.ui.platform.LocalContext
+import com.system.location.service.R
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
 import androidx.compose.ui.Alignment
@@ -22,23 +24,24 @@ import com.system.location.service.ui.viewmodel.GnssSkyPreviewViewModel
 
 @Composable
 internal fun GnssSkyPreviewCard(model: GnssSkyPreviewViewModel, active: Boolean, system: Boolean) {
+    val context = LocalContext.current
     val predict = active && system
     val frame = if (predict) model.state.collectAsStateWithLifecycle().value.frame else null
     val observation = if (predict) null else observeSatellites(active)
     val points = remember(frame, observation) {
         frame?.satellites?.map { SkyPoint(it.azimuthDeg, it.elevationDeg, it.usedInFix, it.constellation.toString()) }
             ?: observation?.satellites.orEmpty().map {
-                SkyPoint(it.azimuth, it.elevation, it.usedInFix, constellationName(it.constellationType))
+                SkyPoint(it.azimuth, it.elevation, it.usedInFix, constellationName(context, it.constellationType))
             }
     }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         HorizontalDivider()
-        Text(if (predict) "卫星分布（预测）" else "卫星分布（实时）", style = MaterialTheme.typography.titleSmall)
-        SkyPlot(points, if (predict) "跟踪 ${frame?.trackedSatelliteCount ?: "未知"}" else null,
+        Text(if (predict) context.getString(R.string.sat_predicted) else context.getString(R.string.sat_live), style = MaterialTheme.typography.titleSmall)
+        SkyPlot(points, if (predict) context.getString(R.string.sat_tracking, frame?.trackedSatelliteCount ?: context.getString(R.string.field_unknown)) else null,
             frame?.geometry?.dop?.let { "HDOP %.2f".format(it.hdop) })
         Text(points.groupingBy { it.constellation }.eachCount().entries
             .joinToString("    ") { "${it.key} ${it.value}" }.ifEmpty {
-                observation?.message ?: if (frame == null) "暂无目标位置的卫星预测数据" else "当前无可见卫星"
+                observation?.message ?: if (frame == null) context.getString(R.string.sat_prediction_missing) else context.getString(R.string.sat_not_visible)
             },
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
@@ -49,6 +52,7 @@ private data class SkyPoint(val azimuthDeg: Float, val elevationDeg: Float, val 
 @Composable
 private fun SkyPlot(satellites: List<SkyPoint>, tracking: String?, accuracy: String?) {
     val colors = MaterialTheme.colorScheme
+    val context = LocalContext.current
     val points = remember(satellites) { satellites.sortedBy { it.usedInFix } }
     val used = points.count { it.usedInFix }
     BoxWithConstraints(Modifier.fillMaxWidth().testTag("dashboard-sky")) {
@@ -74,9 +78,9 @@ private fun SkyPlot(satellites: List<SkyPoint>, tracking: String?, accuracy: Str
         }
         val summary: @Composable () -> Unit = {
             Column {
-                Text(listOfNotNull("可见 ${points.size}", tracking).joinToString("  ·  "), style = MaterialTheme.typography.titleSmall)
-                Text("● 在用 $used", color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-                Text("○ 未参与定位 ${points.size - used}", color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                Text(listOfNotNull(context.getString(R.string.sat_visible, points.size), tracking).joinToString("  ·  "), style = MaterialTheme.typography.titleSmall)
+                Text(context.getString(R.string.sat_fix, used), color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                Text(context.getString(R.string.sat_unused, points.size - used), color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
                 accuracy?.let { Text(it, style = MaterialTheme.typography.labelMedium) }
             }
         }

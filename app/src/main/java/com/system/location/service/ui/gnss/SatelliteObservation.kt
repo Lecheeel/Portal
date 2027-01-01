@@ -1,5 +1,6 @@
 package com.system.location.service.ui.gnss
 
+import com.system.location.service.R
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
@@ -24,22 +25,22 @@ internal fun observeSatellites(simulating: Boolean, revision: Int = 0): Satellit
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val locationManager = remember(context) { context.getSystemService(Context.LOCATION_SERVICE) as? LocationManager }
     var satellites by remember(simulating, revision) { mutableStateOf<List<SatelliteData>>(emptyList()) }
-    var observationMessage by remember(simulating, revision) { mutableStateOf("等待卫星信号，可移至室外重试") }
+    var observationMessage by remember(simulating, revision) { mutableStateOf(context.getString(R.string.sat_wait)) }
     LaunchedEffect(locationManager, lifecycle, revision, simulating) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             val manager = locationManager ?: run {
-                observationMessage = "此设备没有可用的定位服务"
+                observationMessage = context.getString(R.string.sat_no_service)
                 return@repeatOnLifecycle
             }
             var listening = true
             val callback = object : GnssStatus.Callback() {
                 override fun onStarted() {
-                    if (listening) observationMessage = "等待卫星信号，可移至室外重试"
+                    if (listening) observationMessage = context.getString(R.string.sat_wait)
                 }
                 override fun onStopped() {
                     if (listening) {
                         satellites = emptyList()
-                        observationMessage = "GNSS 观测已停止，等待系统恢复"
+                        observationMessage = context.getString(R.string.sat_stopped)
                     }
                 }
 
@@ -74,34 +75,34 @@ internal fun observeSatellites(simulating: Boolean, revision: Int = 0): Satellit
             val locationListener = object : LocationListenerCompat {
                 override fun onLocationChanged(location: Location) = Unit
                 override fun onProviderDisabled(provider: String) {
-                    if (listening) { satellites = emptyList(); observationMessage = "系统定位已关闭，请开启后查看真实卫星" }
+                    if (listening) { satellites = emptyList(); observationMessage = context.getString(R.string.sat_location_off) }
                 }
                 override fun onProviderEnabled(provider: String) {
-                    if (listening) observationMessage = "等待卫星信号，可移至室外重试"
+                    if (listening) observationMessage = context.getString(R.string.sat_wait)
                 }
             }
             if (androidx.core.content.ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
                 try {
-                    check(manager.registerGnssStatusCallback(callback, android.os.Handler(android.os.Looper.getMainLooper()))) { "系统未接受卫星状态监听" }
+                    check(manager.registerGnssStatusCallback(callback, android.os.Handler(android.os.Looper.getMainLooper()))) { context.getString(R.string.sat_rejected) }
                     if (!simulating) {
                         // Status callbacks alone do not turn on the GNSS receiver. Keep it active
                         // only while this screen is resumed and no simulated scene is running.
-                        check(manager.allProviders.contains(LocationManager.GPS_PROVIDER)) { "此设备不支持 GPS 卫星观测" }
+                        check(manager.allProviders.contains(LocationManager.GPS_PROVIDER)) { context.getString(R.string.sat_no_gps) }
                         observationMessage = if (manager.isProviderEnabled(LocationManager.GPS_PROVIDER))
-                            "等待卫星信号，可移至室外重试" else "系统定位已关闭，请开启后查看真实卫星"
+                            context.getString(R.string.sat_wait) else context.getString(R.string.sat_location_off)
                         manager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1_000L, 0f,
                             locationListener, android.os.Looper.getMainLooper())
                     }
                 } catch (_: SecurityException) {
                     satellites = emptyList()
-                    observationMessage = "需要精确位置权限才能读取真实卫星"
+                    observationMessage = context.getString(R.string.sat_need_precise)
                 } catch (error: Exception) {
                     satellites = emptyList()
-                    observationMessage = error.message ?: "卫星观测启动失败，请稍后重试"
+                    observationMessage = error.message ?: context.getString(R.string.sat_failed)
                 }
             } else {
                 satellites = emptyList()
-                observationMessage = "需要精确位置权限才能读取真实卫星"
+                observationMessage = context.getString(R.string.sat_need_precise)
                 return@repeatOnLifecycle
             }
             try { awaitCancellation() }
@@ -116,13 +117,13 @@ internal fun observeSatellites(simulating: Boolean, revision: Int = 0): Satellit
     return SatelliteObservation(satellites, observationMessage)
 }
 
-internal fun constellationName(type: Int): String = when (type) {
+internal fun constellationName(context: android.content.Context, type: Int): String = when (type) {
     GnssStatus.CONSTELLATION_GPS -> "GPS"
     GnssStatus.CONSTELLATION_GLONASS -> "GLONASS"
-    GnssStatus.CONSTELLATION_BEIDOU -> "北斗"
+    GnssStatus.CONSTELLATION_BEIDOU -> context.getString(R.string.sat_beidou)
     GnssStatus.CONSTELLATION_GALILEO -> "Galileo"
     GnssStatus.CONSTELLATION_QZSS -> "QZSS"
     GnssStatus.CONSTELLATION_SBAS -> "SBAS"
     GnssStatus.CONSTELLATION_IRNSS -> "NavIC"
-    else -> "未知系统 ($type)"
+    else -> context.getString(R.string.sat_other, type)
 }

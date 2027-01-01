@@ -123,9 +123,9 @@ private fun GnssScreen(model: GnssViewModel,
         .takeIf { it.isFinite() }
     val systems = satellites.groupingBy { it.constellationType }.eachCount()
         .toSortedMap().map { (type, count) ->
-            val name = constellationName(type)
+            val name = constellationName(context, type)
             "$name：$count"
-        }.joinToString("   ").ifEmpty { "暂无观测" }
+        }.joinToString("   ").ifEmpty { context.getString(R.string.sat_none) }
 
 
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -141,7 +141,7 @@ private fun GnssScreen(model: GnssViewModel,
                 PortalCard(modifier = Modifier.animateContentSize()) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Icon(painterResource(R.drawable.baseline_satellite_alt_24), null, tint = MaterialTheme.colorScheme.primary)
-                        PortalSectionTitle("星图信息")
+                        PortalSectionTitle(context.getString(R.string.sat_chart))
                     }
                     AndroidView(
                         factory = { SatelliteRadarView(it, null) },
@@ -162,27 +162,27 @@ private fun GnssScreen(model: GnssViewModel,
                     if (satellites.isEmpty()) {
                         if (androidx.core.content.ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
                             TextButton({ permissionLauncher.launch(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION)) }) {
-                                Text("授予精确位置权限")
+                                Text(context.getString(R.string.sat_permission))
                             }
-                        } else TextButton({ permissionRevision++ }) { Text("重新观测") }
+                        } else TextButton({ permissionRevision++ }) { Text(context.getString(R.string.sat_again)) }
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        GnssMetric("可用卫星", "$inView 颗", Modifier.weight(1f))
-                        GnssMetric("在用卫星", "$inUse 颗", Modifier.weight(1f))
+                        GnssMetric(context.getString(R.string.sat_available), context.getString(R.string.sat_count, inView), Modifier.weight(1f))
+                        GnssMetric(context.getString(R.string.sat_used), context.getString(R.string.sat_count, inUse), Modifier.weight(1f))
                     }
                     Spacer(Modifier.height(PortalSpacing.md))
-                    GnssMetric("平均信号强度", averageCn0?.let { "%.1f dB-Hz".format(it) } ?: "— dB-Hz", Modifier.fillMaxWidth())
+                    GnssMetric(context.getString(R.string.sat_average), averageCn0?.let { "%.1f dB-Hz".format(it) } ?: "— dB-Hz", Modifier.fillMaxWidth())
                     Spacer(Modifier.height(PortalSpacing.lg))
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     Spacer(Modifier.height(PortalSpacing.md))
-                    Text("导航系统", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(context.getString(R.string.sat_system), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.height(PortalSpacing.xs))
                     Text(systems, style = MaterialTheme.typography.bodyMedium)
                 }
             }
             item(key = "control") {
                 PortalCard(modifier = Modifier.animateContentSize()) {
-                    PortalSectionTitle("GNSS 控制")
+                    PortalSectionTitle(context.getString(R.string.sat_controls))
                     Spacer(Modifier.height(PortalSpacing.sm))
                     Button(
                         onClick = model::toggle,
@@ -193,7 +193,7 @@ private fun GnssScreen(model: GnssViewModel,
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(painterResource(if (running) R.drawable.baseline_stop_24 else R.drawable.rounded_play_arrow_24), null, Modifier.size(20.dp))
                                 Spacer(Modifier.width(8.dp))
-                                Text(if (running) "停止模拟" else "开始模拟")
+                                Text(if (running) context.getString(R.string.sat_stop) else context.getString(R.string.sat_start))
                             }
                         }
                     }
@@ -202,7 +202,7 @@ private fun GnssScreen(model: GnssViewModel,
                     }
                     AnimatedVisibility(visible = !hookReady) {
                         Text(
-                            "需要先运行 Xposed/Native 场景。",
+                            context.getString(R.string.sat_backend),
                             modifier = Modifier.padding(top = PortalSpacing.sm),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -212,24 +212,24 @@ private fun GnssScreen(model: GnssViewModel,
             }
             item(key = "settings") {
                 PortalCard {
-                    PortalSectionTitle("功能设置")
+                    PortalSectionTitle(context.getString(R.string.sat_features))
                     PortalSwitchRow(
-                        title = "允许地理围栏请求",
+                        title = context.getString(R.string.sat_fence),
                         checked = control.geofence,
                         onCheckedChange = if (control.busy || runtime.backend == BackendType.MOCK_PROVIDER) null else ({ enabled: Boolean ->
                             model.setPreference(GnssSetting.GEOFENCE, enabled)
                         }),
                     )
                     PortalSwitchRow(
-                        title = "允许地理编码查询",
-                        subtitle = "按坐标或地名查询地址，不控制 Location 定位请求",
+                        title = context.getString(R.string.sat_geocode),
+                        subtitle = context.getString(R.string.sat_geocode_hint),
                         checked = control.fromLocation,
                         onCheckedChange = if (control.busy || runtime.backend == BackendType.MOCK_PROVIDER) null else ({ enabled: Boolean ->
                             model.setPreference(GnssSetting.FROM_LOCATION, enabled)
                         }),
                     )
                     PortalSwitchRow(
-                        title = "启用 NMEA 模块",
+                        title = context.getString(R.string.sat_nmea),
                         checked = control.nmea,
                         onCheckedChange = if (control.busy || runtime.backend == BackendType.MOCK_PROVIDER) null else ({ enabled: Boolean ->
                             model.setPreference(GnssSetting.NMEA, enabled)
@@ -239,7 +239,7 @@ private fun GnssScreen(model: GnssViewModel,
             }
             item(key = "requirements") {
                 Text(
-                    "模拟定位期间不转发真实 GNSS 测量、导航电文和天线数据；尚无自洽合成数据的接口会报告不支持。",
+                    context.getString(R.string.sat_data),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

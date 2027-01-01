@@ -57,14 +57,14 @@ open class RuntimeComposeFragment : Fragment() {
         setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
         setPortalPageContent(this@RuntimeComposeFragment) {
             PortalTheme {
-                RuntimeScreen { GnssSkyPreviewCard(sky) }
+                RuntimeScreen { active, system -> GnssSkyPreviewCard(sky, active, system) }
             }
         }
     }
 }
 
 @Composable
-private fun RuntimeScreen(sky: @Composable () -> Unit) {
+private fun RuntimeScreen(sky: @Composable (Boolean, Boolean) -> Unit) {
     val state by remember { ScenarioRuntime.state.displayStates() }
         .collectAsStateWithLifecycle(initialValue = remember { ScenarioRuntime.state.value })
     val context = LocalContext.current
@@ -124,10 +124,12 @@ private fun RuntimeScreen(sky: @Composable () -> Unit) {
                     onStop = { ScenarioRuntime.stop() },
                 )
             }
-            if (state.backend != BackendType.MOCK_PROVIDER) {
+            val system = state.backend != BackendType.MOCK_PROVIDER
+            if (system) {
                 item(key = "overview") { RadioDashboard() }
-                item(key = "sky") { sky() }
             }
+            item(key = "sky") { sky(state.isActive, system) }
+            if (system) item(key = "stations") { StationDashboard() }
 
         }
     }

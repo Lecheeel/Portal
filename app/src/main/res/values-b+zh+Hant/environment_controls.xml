@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="env_write_error">無法寫入檔案</string>
+    <string name="env_profile">環境設定</string>
+    <string name="env_catalog">Wi-Fi 指紋庫</string>
+    <string name="env_size">%1$s檔案超過 %2$d 位元組</string>
+    <string name="env_frames">衛星：%1$d 幀</string>
+    <string name="env_applying">正在套用回放設定…</string>
+    <string name="env_list_failed">無法讀取環境列表，原有檔案未修改</string>
+    <string name="env_locating">正在獲取真實位置…</string>
+    <string name="env_started">模擬已啟動，未儲存本次無線資料</string>
+    <string name="env_nodata">沒有採集到所選無線資料，請檢查權限和裝置開關</string>
+    <string name="env_saved">已儲存 %1$s · Wi-Fi %2$d · 小區 %3$d · 藍芽 %4$d</string>
+    <string name="env_cancelled">已取消採集</string>
+    <string name="env_capture_failed">採集失敗：%1$s</string>
+    <string name="env_retry">請重試</string>
+    <string name="env_read">無法讀取環境</string>
+    <string name="env_applied">已套用設定</string>
+    <string name="env_next">已儲存，下次啟動場景生效</string>
+    <string name="env_sim">SIM 與蜂窩環境</string>
+    <string name="env_dual">雙卡與電信業者</string>
+    <string name="env_sim_hint">設定國家、電信業者和 NR 頻段；支援無卡模擬</string>
+    <string name="env_disabled">未啟用</string>
+    <string name="env_per_app">依應用程式</string>
+    <string name="env_global">全域</string>
+    <string name="env_library">環境資料庫</string>
+    <string name="env_list_retry">列表讀取失敗，進入後可重試</string>
+    <string name="env_total">共 %1$d 個環境；可編輯、回放和匯出</string>
+    <string name="env_backend">僅 Xposed / Native 模擬輸出有效</string>
+    <string name="env_apply_live">執行中嘗試立即套用</string>
+    <string name="env_import_wifi">從檔案匯入 Wi-Fi 指紋庫</string>
+    <string name="env_experiment">環境回放和 WiFi 指紋屬於實驗能力，失敗時會回退到程式化環境。</string>
+    <string name="env_auto">自動選擇</string>
+    <string name="env_full">完整回放</string>
+    <string name="env_wifi_only">無 SIM / 僅 Wi-Fi</string>
+    <string name="env_cdma">CDMA 網路</string>
+    <string name="env_mode_unknown">未知模式（%1$s）</string>
+    <string name="env_generate">按位置生成</string>
+    <string name="env_saved_replay">已儲存環境回放</string>
+    <string name="env_source_unknown">未知來源（%1$s）</string>
+</resources>

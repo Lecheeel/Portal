@@ -128,7 +128,7 @@ open class EnvironmentComposeFragment : Fragment() {
         runCatching {
             requireContext().contentResolver.openOutputStream(uri)?.use { stream ->
                 stream.write(EnvironmentProfileCodec.encode(pending.second).toByteArray(Charsets.UTF_8))
-            } ?: error("无法写入文件")
+            } ?: error(getString(R.string.env_write_error))
         }.onSuccess {
             showToast(getString(R.string.environment_export_success))
         }.onFailure { error ->
@@ -141,13 +141,14 @@ open class EnvironmentComposeFragment : Fragment() {
     ) { uri ->
         if (uri == null) return@registerForActivityResult
         val appContext = requireContext().applicationContext
+        val strings = resources
         lifecycleScope.launch {
             val result = withContext(Dispatchers.IO) {
                 runCatching {
                     val raw = appContext.contentResolver.openInputStream(uri)?.use {
-                        readUtf8Document(it, EnvironmentProfileCodec.MAX_PROFILE_BYTES, "环境配置")
+                        readUtf8Document(strings, it, EnvironmentProfileCodec.MAX_PROFILE_BYTES, strings.getString(R.string.env_profile))
                     }
-                        ?: error("无法读取文件")
+                        ?: error(strings.getString(R.string.library_read_error))
                     val profile = EnvironmentProfileCodec.decode(raw)
                     val name = "import-" + SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())
                     EnvironmentStore(appContext).saveNew(name, profile)
@@ -167,13 +168,14 @@ open class EnvironmentComposeFragment : Fragment() {
     ) { uri ->
         if (uri == null) return@registerForActivityResult
         val appContext = requireContext().applicationContext
+        val strings = resources
         lifecycleScope.launch {
             val result = withContext(Dispatchers.IO) {
                 runCatching {
                     val raw = appContext.contentResolver.openInputStream(uri)?.use {
-                        readUtf8Document(it, WifiFingerprintImporter.MAX_CATALOG_BYTES, "Wi-Fi 指纹库")
+                        readUtf8Document(strings, it, WifiFingerprintImporter.MAX_CATALOG_BYTES, strings.getString(R.string.env_catalog))
                     }
-                        ?: error("无法读取文件")
+                        ?: error(strings.getString(R.string.library_read_error))
                     val imported = WifiFingerprintImporter.importJson(raw)
                     appContext.wifiFingerprintCatalogJson =
                         WifiFingerprintImporter.encodeJson(imported.catalog)
@@ -188,14 +190,14 @@ open class EnvironmentComposeFragment : Fragment() {
         }
     }
 
-    private fun readUtf8Document(input: java.io.InputStream, maxBytes: Int, label: String): String {
+    private fun readUtf8Document(resources: android.content.res.Resources, input: java.io.InputStream, maxBytes: Int, label: String): String {
         val output = ByteArrayOutputStream()
         val buffer = ByteArray(8 * 1024)
         while (true) {
             val count = input.read(buffer)
             if (count < 0) break
             require(output.size() <= maxBytes - count) {
-                "${label}文件超过 $maxBytes 字节"
+                resources.getString(R.string.env_size, label, maxBytes)
             }
             output.write(buffer, 0, count)
         }
@@ -220,7 +222,7 @@ open class EnvironmentComposeFragment : Fragment() {
                 var picker by rememberSaveable { mutableStateOf(false) }
                 val capture = if (CaptureData.GNSS !in selectedData()) wireless else wireless.copy(
                     busy = wireless.busy || gnss.collecting,
-                    message = listOfNotNull(wireless.message, if (gnss.collecting) "卫星：${gnss.frames} 帧" else gnss.message)
+                    message = listOfNotNull(wireless.message, if (gnss.collecting) getString(R.string.env_frames, gnss.frames) else gnss.message)
                         .joinToString("\n").ifBlank { null },
                 )
                 val cancel: () -> Unit = { captureJob?.cancel(); satellite.cancel() }
@@ -237,7 +239,7 @@ open class EnvironmentComposeFragment : Fragment() {
                         ::replayEnvironment, ::deleteEnvironment, ::renameEnvironment,
                         ::editEnvironmentProfile, { editEnvironmentProfile("") }, { picker = true },
                         ::importEnvironment, capture, cancel,
-                        if (replay.busy) "正在应用回放…" else replay.message)
+                        if (replay.busy) getString(R.string.env_applying) else replay.message)
                 } else EnvironmentScreen(
                     replayModel = replayModel,
                     library = state,
@@ -273,7 +275,7 @@ open class EnvironmentComposeFragment : Fragment() {
                 .onSuccess { library.value = EnvironmentLibraryState(it, loading = false) }
                 .onFailure {
                     if (it is CancellationException) throw it
-                    library.value = EnvironmentLibraryState(loading = false, error = "无法读取环境列表，原有文件未修改")
+                    library.value = EnvironmentLibraryState(loading = false, error = getString(R.string.env_list_failed))
                 }
         }
     }
@@ -305,12 +307,13 @@ open class EnvironmentComposeFragment : Fragment() {
 
     private fun captureEnvironment() {
         if (captureJob?.isActive == true) return
-        if (ScenarioRuntime.state.value.isActive) return showToast("请先停止模拟再采集真实数据")
+        if (ScenarioRuntime.state.value.isActive) return showToast(getString(R.string.env_stop))
         val types = selectedData()
         if (CaptureData.GNSS in types) satellite.capture()
         if (types.none { it in CaptureData.wireless }) return
         val appContext = requireContext().applicationContext
-        captureState.value = EnvironmentCaptureState(busy = true, message = "正在获取真实位置…")
+        val strings = resources
+        captureState.value = EnvironmentCaptureState(busy = true, message = strings.getString(R.string.env_locating))
         captureJob = viewLifecycleOwner.lifecycleScope.launch {
             try {
                 val (name, profile) = withContext(Dispatchers.IO) {
@@ -323,21 +326,21 @@ open class EnvironmentComposeFragment : Fragment() {
                         originElapsedRealtimeNanos = origin.elapsedRealtimeNanos,
                         onProgress = { captureState.value = EnvironmentCaptureState(true, it) },
                     )
-                    check(!ScenarioRuntime.state.value.isActive) { "模拟已启动，未保存本次无线数据" }
+                    check(!ScenarioRuntime.state.value.isActive) { strings.getString(R.string.env_started) }
                     check(profile.cells.isNotEmpty() || profile.cdmaCells.isNotEmpty() || profile.wifi.isNotEmpty() || profile.ble.isNotEmpty()) {
-                        "没有采集到所选无线数据，请检查权限和设备开关"
+                        strings.getString(R.string.env_nodata)
                     }
                     val baseName = "capture-" + SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())
                     EnvironmentStore(appContext).saveNew(baseName, profile) to profile
                 }
                 captureState.value = EnvironmentCaptureState(message =
-                    "已保存 $name · Wi-Fi ${profile.wifi.size} · 小区 ${profile.cells.size + profile.cdmaCells.size} · 蓝牙 ${profile.ble.size}")
+                    getString(R.string.env_saved, name, profile.wifi.size, profile.cells.size + profile.cdmaCells.size, profile.ble.size))
                 refreshNames()
             } catch (cancelled: CancellationException) {
-                captureState.value = EnvironmentCaptureState(message = "已取消采集")
+                captureState.value = EnvironmentCaptureState(message = strings.getString(R.string.env_cancelled))
                 throw cancelled
             } catch (error: Exception) {
-                captureState.value = EnvironmentCaptureState(message = "采集失败：${error.message ?: "请重试"}", failed = true)
+                captureState.value = EnvironmentCaptureState(message = getString(R.string.env_capture_failed, error.message ?: strings.getString(R.string.env_retry)), failed = true)
             } finally {
                 captureState.value = captureState.value.copy(busy = false)
             }
@@ -351,7 +354,7 @@ open class EnvironmentComposeFragment : Fragment() {
                 runCatching { EnvironmentStore(appContext).load(name) }.getOrNull()
             }
             if (profile == null) {
-                showToast(getString(R.string.environment_export_failed, "无法读取环境"))
+                showToast(getString(R.string.environment_export_failed, getString(R.string.env_read)))
                 return@launch
             }
             pendingExport = name to profile
@@ -403,7 +406,7 @@ open class EnvironmentComposeFragment : Fragment() {
             val applied = withContext(Dispatchers.IO) {
                 com.system.location.service.runtime.ScenarioRuntime.applyConfigNow()
             }
-            showToast(if (applied) "配置已应用" else "已保存，下次启动场景生效")
+            showToast(if (applied) getString(R.string.env_applied) else getString(R.string.env_next))
         }
     }
 
@@ -464,9 +467,9 @@ private fun EnvironmentScreen(
                         apDialog = false
                         apply()
                     }
-                }) { Text("保存") }
+                }) { Text(stringResource(R.string.common_save)) }
             },
-            dismissButton = { TextButton(onClick = { apDialog = false }) { Text("取消") } },
+            dismissButton = { TextButton(onClick = { apDialog = false }) { Text(stringResource(R.string.common_cancel)) } },
         )
     }
 
@@ -475,7 +478,7 @@ private fun EnvironmentScreen(
         title = stringResource(R.string.cell_mode_title),
         options = listOf("AUTO", "FULL_REPLAY", "NO_SIM_WIFI_ONLY", "LEGACY_CDMA"),
         selected = cellMode,
-        label = ::cellModeLabel,
+        label = { cellModeLabel(it) },
         onSelect = {
             context.cellMode = it
             cellDialog = false
@@ -488,7 +491,7 @@ private fun EnvironmentScreen(
         title = stringResource(R.string.environment_source_title),
         options = listOf("AUTO", "PROCEDURAL", "REPLAY"),
         selected = sourceMode,
-        label = ::environmentSourceLabel,
+        label = { environmentSourceLabel(it) },
         onSelect = {
             context.environmentSourceMode = it
             sourceDialog = false
@@ -527,15 +530,15 @@ private fun EnvironmentScreen(
                 }
                 val summary = config?.sims.orEmpty().filter { it.enabled }
                     .sortedBy { it.slot }.joinToString(" · ") { "SIM ${it.slot} ${it.carrierName}" }
-                PortalSettingGroup("SIM 与蜂窝环境", 2) { index, rowModifier ->
+                PortalSettingGroup(stringResource(R.string.env_sim), 2) { index, rowModifier ->
                     if (index == 0) PortalActionRow(
-                        title = "双卡与运营商",
-                        subtitle = if (summary.isEmpty()) "配置国家、运营商和 NR 频段；支持无卡模拟"
+                        title = stringResource(R.string.env_dual),
+                        subtitle = if (summary.isEmpty()) stringResource(R.string.env_sim_hint)
                             else summary,
                         onClick = onOpenSim,
-                        status = if (!enabled) "未启用" else if (config?.mode ==
+                        status = if (!enabled) stringResource(R.string.env_disabled) else if (config?.mode ==
                             com.system.location.service.core.carrier.CarrierIdentityMode.PER_APP)
-                            "分应用" else "全局",
+                            stringResource(R.string.env_per_app) else stringResource(R.string.env_global),
                         modifier = rowModifier,
                     ) else PortalActionRow(
                         title = stringResource(R.string.nearby_cells_title),
@@ -554,12 +557,12 @@ private fun EnvironmentScreen(
                 }
             }
             item {
-                PortalSettingGroup("环境资料库", 1) { _, rowModifier ->
+                PortalSettingGroup(stringResource(R.string.env_library), 1) { _, rowModifier ->
                     PortalActionRow(stringResource(R.string.environment_list_action),
                         when {
-                            library.loading -> "正在读取环境列表"
-                            library.error != null -> "列表读取失败，进入后可重试"
-                            else -> "共 ${library.names.size} 个环境；可编辑、回放和导出"
+                            library.loading -> stringResource(R.string.env_loading)
+                            library.error != null -> stringResource(R.string.env_list_retry)
+                            else -> stringResource(R.string.env_total, library.names.size)
                         }, onOpenLibrary, modifier = rowModifier)
                 }
             }
@@ -568,8 +571,8 @@ private fun EnvironmentScreen(
                     when (index) {
                         0 -> PortalSwitchRow(
                             title = stringResource(R.string.wifi_fingerprint_enable),
-                            subtitle = "仅 Xposed / Native 模拟输出有效",
-                            status = "运行中尝试立即应用",
+                            subtitle = stringResource(R.string.env_backend),
+                            status = stringResource(R.string.env_apply_live),
                             checked = fingerprintEnabled,
                             onCheckedChange = {
                                 context.wifiFingerprintEnabled = it
@@ -578,7 +581,7 @@ private fun EnvironmentScreen(
                             modifier = rowModifier,
                         )
                         1 -> PortalActionRow(stringResource(R.string.wifi_fingerprint_import),
-                            "从文件导入 Wi-Fi 指纹库", onImportFingerprint, modifier = rowModifier)
+                            stringResource(R.string.env_import_wifi), onImportFingerprint, modifier = rowModifier)
                     }
                 }
             }
@@ -587,19 +590,19 @@ private fun EnvironmentScreen(
                     when (index) {
                         0 -> PortalActionRow(
                             title = stringResource(R.string.environment_ap_value, apCount),
-                            status = "运行中尝试立即应用",
+                            status = stringResource(R.string.env_apply_live),
                             onClick = { apInput = apCount.toString(); apDialog = true },
                             modifier = rowModifier,
                         )
                         1 -> PortalActionRow(
                             title = stringResource(R.string.cell_mode_value, cellModeLabel(cellMode)),
-                            status = "运行中尝试立即应用",
+                            status = stringResource(R.string.env_apply_live),
                             onClick = { cellDialog = true },
                             modifier = rowModifier,
                         )
                         2 -> PortalActionRow(
                             title = stringResource(R.string.environment_source_value, environmentSourceLabel(sourceMode)),
-                            status = "运行中尝试立即应用",
+                            status = stringResource(R.string.env_apply_live),
                             onClick = { sourceDialog = true },
                             modifier = rowModifier,
                         )
@@ -608,7 +611,7 @@ private fun EnvironmentScreen(
             }
             item {
                 Text(
-                    "环境回放和 WiFi 指纹属于实验能力，失败时会回退到程序化环境。",
+                    stringResource(R.string.env_experiment),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -652,7 +655,7 @@ private fun ChoiceDialog(
     title: String,
     options: List<String>,
     selected: String,
-    label: (String) -> String,
+    label: @Composable (String) -> String,
     onSelect: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -676,21 +679,23 @@ private fun ChoiceDialog(
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("取消") } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) } },
     )
 }
 
+@Composable
 internal fun cellModeLabel(value: String) = when (value) {
-    "AUTO" -> "自动选择"
-    "FULL_REPLAY" -> "完整回放"
-    "NO_SIM_WIFI_ONLY" -> "无 SIM / 仅 Wi-Fi"
-    "LEGACY_CDMA" -> "CDMA 网络"
-    else -> "未知模式（$value）"
+    "AUTO" -> stringResource(R.string.env_auto)
+    "FULL_REPLAY" -> stringResource(R.string.env_full)
+    "NO_SIM_WIFI_ONLY" -> stringResource(R.string.env_wifi_only)
+    "LEGACY_CDMA" -> stringResource(R.string.env_cdma)
+    else -> stringResource(R.string.env_mode_unknown, value)
 }
 
+@Composable
 private fun environmentSourceLabel(value: String) = when (value) {
-    "AUTO" -> "自动选择"
-    "PROCEDURAL" -> "按位置生成"
-    "REPLAY" -> "已保存环境回放"
-    else -> "未知来源（$value）"
+    "AUTO" -> stringResource(R.string.env_auto)
+    "PROCEDURAL" -> stringResource(R.string.env_generate)
+    "REPLAY" -> stringResource(R.string.env_saved_replay)
+    else -> stringResource(R.string.env_source_unknown, value)
 }

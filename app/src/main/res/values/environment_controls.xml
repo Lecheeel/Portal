@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="env_write_error">Could not write file</string>
+    <string name="env_profile">Environment profile</string>
+    <string name="env_catalog">Wi-Fi fingerprint database</string>
+    <string name="env_size">%1$s file exceeds %2$d bytes</string>
+    <string name="env_frames">Satellite frames: %1$d</string>
+    <string name="env_applying">Applying replay settings…</string>
+    <string name="env_list_failed">Could not load environments. Existing files are unchanged.</string>
+    <string name="env_locating">Getting actual location…</string>
+    <string name="env_started">Simulation started. Wireless data was not saved.</string>
+    <string name="env_nodata">No selected wireless data captured. Check permissions and radio settings.</string>
+    <string name="env_saved">Saved %1$s · Wi-Fi %2$d · Cells %3$d · Bluetooth %4$d</string>
+    <string name="env_cancelled">Capture canceled</string>
+    <string name="env_capture_failed">Capture failed: %1$s</string>
+    <string name="env_retry">Try again</string>
+    <string name="env_read">Could not read environment</string>
+    <string name="env_applied">Settings applied</string>
+    <string name="env_next">Saved. Applies the next time a scenario starts.</string>
+    <string name="env_sim">SIM and cellular environment</string>
+    <string name="env_dual">Dual SIM and carriers</string>
+    <string name="env_sim_hint">Set the country, carrier and NR band. Supports simulation without a SIM.</string>
+    <string name="env_disabled">Disabled</string>
+    <string name="env_per_app">Per app</string>
+    <string name="env_global">Global</string>
+    <string name="env_library">Environment library</string>
+    <string name="env_list_retry">Could not load list. Open to retry.</string>
+    <string name="env_total">Environments: %1$d · Edit, replay or export</string>
+    <string name="env_backend">Only affects Xposed and Native simulation output</string>
+    <string name="env_apply_live">Try to apply while running</string>
+    <string name="env_import_wifi">Import Wi-Fi fingerprints from a file</string>
+    <string name="env_experiment">Environment replay and Wi-Fi fingerprints are experimental. If they fail, a generated environment is used.</string>
+    <string name="env_auto">Automatic</string>
+    <string name="env_full">Full replay</string>
+    <string name="env_wifi_only">No SIM / Wi-Fi only</string>
+    <string name="env_cdma">CDMA network</string>
+    <string name="env_mode_unknown">Unknown mode (%1$s)</string>
+    <string name="env_generate">Generate by location</string>
+    <string name="env_saved_replay">Replay saved environment</string>
+    <string name="env_source_unknown">Unknown source (%1$s)</string>
+</resources>

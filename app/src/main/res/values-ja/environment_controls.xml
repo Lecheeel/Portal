@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="env_write_error">ファイルに書き込めません</string>
+    <string name="env_profile">環境設定</string>
+    <string name="env_catalog">Wi-Fi フィンガープリントデータベース</string>
+    <string name="env_size">%1$s ファイルが %2$d バイトを超えています</string>
+    <string name="env_frames">衛星：%1$d フレーム</string>
+    <string name="env_applying">再生設定を適用中…</string>
+    <string name="env_list_failed">環境リストを読み込めません。既存のファイルに変更はありません。</string>
+    <string name="env_locating">実際の位置を取得中…</string>
+    <string name="env_started">シミュレーションが開始されたため、無線データは保存されませんでした。</string>
+    <string name="env_nodata">選択した無線データを記録できません。権限と無線設定を確認してください。</string>
+    <string name="env_saved">%1$s を保存しました · Wi-Fi %2$d · セル %3$d · Bluetooth %4$d</string>
+    <string name="env_cancelled">記録をキャンセルしました</string>
+    <string name="env_capture_failed">記録に失敗しました：%1$s</string>
+    <string name="env_retry">再試行してください</string>
+    <string name="env_read">環境を読み込めません</string>
+    <string name="env_applied">設定を適用しました</string>
+    <string name="env_next">保存しました。次回のシナリオ開始時に適用します。</string>
+    <string name="env_sim">SIM とモバイルネットワーク</string>
+    <string name="env_dual">デュアル SIM と通信事業者</string>
+    <string name="env_sim_hint">国、通信事業者、NR バンドを設定します。SIM なしでも模擬できます。</string>
+    <string name="env_disabled">無効</string>
+    <string name="env_per_app">アプリ別</string>
+    <string name="env_global">全体</string>
+    <string name="env_library">環境ライブラリ</string>
+    <string name="env_list_retry">リストを読み込めません。開いて再試行してください。</string>
+    <string name="env_total">環境 %1$d 件 · 編集、再生、書き出しが可能です</string>
+    <string name="env_backend">Xposed / Native のシミュレーション出力にのみ適用</string>
+    <string name="env_apply_live">実行中は即時適用を試行</string>
+    <string name="env_import_wifi">ファイルから Wi-Fi フィンガープリントを読み込む</string>
+    <string name="env_experiment">環境再生と Wi-Fi フィンガープリントは試験的機能です。失敗時は自動生成の環境を使います。</string>
+    <string name="env_auto">自動選択</string>
+    <string name="env_full">完全再生</string>
+    <string name="env_wifi_only">SIM なし / Wi-Fi のみ</string>
+    <string name="env_cdma">CDMA ネットワーク</string>
+    <string name="env_mode_unknown">不明なモード（%1$s）</string>
+    <string name="env_generate">位置に基づいて生成</string>
+    <string name="env_saved_replay">保存した環境を再生</string>
+    <string name="env_source_unknown">不明なソース（%1$s）</string>
+</resources>

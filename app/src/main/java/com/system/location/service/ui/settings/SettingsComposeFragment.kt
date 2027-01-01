@@ -374,7 +374,7 @@ class SettingsComposeFragment : Fragment() {
     private fun showRouteEndPosition() {
         val context = requireContext()
         val options = RouteEndPosition.entries
-        showPortalChoiceDialog(context, "路线结束后停留位置", options.map(::routeEndPositionLabel),
+        showPortalChoiceDialog(context, getString(R.string.pref_end), options.map { getString(routeEndPositionLabel(it)) },
             options.indexOf(context.routeEndPosition).coerceAtLeast(0)) { which ->
             context.routeEndPosition = options[which]
             refresh()

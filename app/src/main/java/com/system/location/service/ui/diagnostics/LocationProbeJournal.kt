@@ -10,7 +10,7 @@ data class ProbeFix(
 )
 
 /** Bounded, in-memory receiver evidence. A missing fix is never classified as non-mock. */
-class LocationProbeJournal(private val capacity: Int = 64) {
+class LocationProbeJournal(val capacity: Int = 64) {
     init { require(capacity > 0) }
     val runId: String = UUID.randomUUID().toString()
     private val events = ArrayDeque<String>()
@@ -20,8 +20,8 @@ class LocationProbeJournal(private val capacity: Int = 64) {
     var nonMockCount = 0L; private set
 
     fun message(source: String, detail: String) = append("$source · $detail")
-    fun receive(source: String, fix: ProbeFix?, nowNanos: Long) {
-        if (fix == null) { message(source, "无样本（不等于非模拟）"); return }
+    fun receive(source: String, fix: ProbeFix?, nowNanos: Long, missingSample: String) {
+        if (fix == null) { message(source, missingSample); return }
         sampleCount++
         if (fix.mock) mockCount++ else nonMockCount++
         append(String.format(Locale.ROOT,
@@ -33,6 +33,5 @@ class LocationProbeJournal(private val capacity: Int = 64) {
         events.addFirst("#${++sequence} $detail")
         while (events.size > capacity) events.removeLast()
     }
-    fun report(): String = "runId=$runId\n收到=$sampleCount · mock=$mockCount · nonMock=$nonMockCount\n" +
-        "仅表示本接收进程的样本，不代表其他 App 的检测结果；保留最近 $capacity 条事件。\n\n" + events.joinToString("\n\n")
+    fun report(summary: String): String = "runId=$runId\n$summary\n\n" + events.joinToString("\n\n")
 }

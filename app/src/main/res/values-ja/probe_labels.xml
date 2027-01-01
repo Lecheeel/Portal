@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="probe_empty">サンプルなし（模擬の有無は不明）</string>
+    <string name="probe_summary">受信=%1$d · mock=%2$d · nonMock=%3$d\nこの受信プロセスのサンプルのみを示します。他のアプリの検出結果とは異なる場合があります。最新 %4$d 件のイベントを保持します。</string>
+    <string name="probe_name">位置情報の受信診断</string>
+    <string name="probe_copied">受信ログをコピーしました</string>
+    <string name="probe_version">LocationService 受信側 %1$s</string>
+    <string name="probe_running">フォアグラウンドで受信中 · 受信 %1$d 件 · 模擬 %2$d 件</string>
+    <string name="probe_stopped">受信停止中です。新しいサンプルがなくても模擬位置がないとは判断できません。</string>
+    <string name="probe_permission">再登録をタップし、正確な位置情報へのアクセスを許可してください。</string>
+    <string name="probe_subscribe">受信登録 generation=%1$d。観測のみで模擬位置情報の権限は変更しません。</string>
+    <string name="probe_absent">この端末では利用できないプロバイダです</string>
+    <string name="probe_cache">キャッシュの読み込みに失敗しました：%1$s</string>
+    <string name="probe_disabled">プロバイダは無効です</string>
+    <string name="probe_updates">継続受信に失敗しました：%1$s</string>
+    <string name="probe_timeout">10 秒でタイムアウト、サンプルなし</string>
+    <string name="probe_single">単発の要求に失敗しました：%1$s</string>
+    <string name="probe_google">Google Play 開発者サービスが利用できません</string>
+    <string name="probe_init">初期化に失敗しました：%1$s</string>
+    <string name="probe_unsubscribe">登録解除済み。以前のセッションのコールバックは無視します。</string>
+</resources>

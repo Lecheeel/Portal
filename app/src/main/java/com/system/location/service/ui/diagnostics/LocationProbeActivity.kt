@@ -1,5 +1,6 @@
 package com.system.location.service.ui.diagnostics
 
+import com.system.location.service.R
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.ClipData
@@ -65,8 +66,8 @@ class LocationProbeActivity : AppCompatActivity() {
                     },
                     onStop = { wanted = false; stopReceiving(); render() },
                     onCopy = {
-                        getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("位置接收诊断", report()))
-                        Toast.makeText(this, "接收日志已复制", Toast.LENGTH_SHORT).show()
+                        getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(getString(R.string.probe_name), report()))
+                        Toast.makeText(this, getString(R.string.probe_copied), Toast.LENGTH_SHORT).show()
                     })
             }
         }
@@ -81,44 +82,45 @@ class LocationProbeActivity : AppCompatActivity() {
     private fun receive(source: String, location: Location?, token: Long) {
         if (!current(token)) return
         val fix = location?.let { ProbeFix(it.provider, it.latitude, it.longitude, LocationCompat.isMock(it), it.elapsedRealtimeNanos, it.time, it.accuracy) }
-        journal.receive(source, fix, SystemClock.elapsedRealtimeNanos()); render()
+        journal.receive(source, fix, SystemClock.elapsedRealtimeNanos(), getString(R.string.probe_empty)); render()
     }
-    private fun report() = "LocationService 接收端 ${com.system.location.service.BuildConfig.VERSION_NAME}\nAndroid ${Build.VERSION.RELEASE} API ${Build.VERSION.SDK_INT} ROM=${Build.DISPLAY}\nprocess=${android.app.Application.getProcessName()} uid=${Process.myUid()}\n" + journal.report()
+    private fun report() = getString(R.string.probe_version, com.system.location.service.BuildConfig.VERSION_NAME) +
+        "\nAndroid ${Build.VERSION.RELEASE} API ${Build.VERSION.SDK_INT} ROM=${Build.DISPLAY}\nprocess=${android.app.Application.getProcessName()} uid=${Process.myUid()}\n" + journal.report(getString(R.string.probe_summary, journal.sampleCount, journal.mockCount, journal.nonMockCount, journal.capacity))
     private fun render() {
-        statusText = if (active) "正在前台接收 · 收到 ${journal.sampleCount} 条 · mock ${journal.mockCount} 条" else "接收已停止；无新样本不能证明不存在模拟位置"
+        statusText = if (active) getString(R.string.probe_running, journal.sampleCount, journal.mockCount) else getString(R.string.probe_stopped)
         reportText = report()
     }
 
     @SuppressLint("MissingPermission")
     private fun startReceiving() {
         if (active) return
-        if (!hasPermission()) { event("permission", "请点击重新订阅并授予精确位置权限"); return }
+        if (!hasPermission()) { event("permission", getString(R.string.probe_permission)); return }
         active = true
         val token = ++generation
-        event("session", "开始订阅 generation=$token；只读观察，不修改模拟授权")
+        event("session", getString(R.string.probe_subscribe, token))
         for (provider in listOf("gps", "network", "passive", "fused")) {
-            if (!manager.allProviders.contains(provider)) { event(provider, "系统未提供此通道"); continue }
+            if (!manager.allProviders.contains(provider)) { event(provider, getString(R.string.probe_absent)); continue }
             runCatching { manager.getLastKnownLocation(provider) }
-                .onSuccess { receive("lastKnown/$provider", it, token) }.onFailure { event(provider, "缓存读取失败：${it.javaClass.simpleName}") }
+                .onSuccess { receive("lastKnown/$provider", it, token) }.onFailure { event(provider, getString(R.string.probe_cache, it.javaClass.simpleName)) }
             val listener = object : LocationListenerCompat {
                 override fun onLocationChanged(location: Location) { receive("updates/$provider", location, token) }
-                override fun onProviderDisabled(name: String) { if (current(token)) event(provider, "Provider 已禁用") }
+                override fun onProviderDisabled(name: String) { if (current(token)) event(provider, getString(R.string.probe_disabled)) }
             }
             listeners += listener
             runCatching { manager.requestLocationUpdates(provider, 1000L, 0f, listener, Looper.getMainLooper()) }
-                .onFailure { event(provider, "持续订阅失败：${it.javaClass.simpleName}") }
+                .onFailure { event(provider, getString(R.string.probe_updates, it.javaClass.simpleName)) }
             if (provider == "passive") continue // Passive observes other requests, it is not an independent fix source.
             val signal = CancellationSignal().also { cancellations += it }
             var complete = false
             val timeout = Runnable {
-                if (current(token) && !complete) { complete = true; signal.cancel(); event("current/$provider", "10 秒超时，无样本") }
+                if (current(token) && !complete) { complete = true; signal.cancel(); event("current/$provider", getString(R.string.probe_timeout)) }
             }
             timeouts += timeout; handler.postDelayed(timeout, 10_000)
             runCatching {
                 LocationManagerCompat.getCurrentLocation(manager, provider, signal, mainExecutor) { location ->
                     if (!complete) { complete = true; handler.removeCallbacks(timeout); receive("current/$provider", location, token) }
                 }
-            }.onFailure { complete = true; handler.removeCallbacks(timeout); event(provider, "单次请求失败：${it.javaClass.simpleName}") }
+            }.onFailure { complete = true; handler.removeCallbacks(timeout); event(provider, getString(R.string.probe_single, it.javaClass.simpleName)) }
         }
         startGms(token)
     }
@@ -126,23 +128,23 @@ class LocationProbeActivity : AppCompatActivity() {
     @SuppressLint("MissingPermission")
     private fun startGms(token: Long) {
         if (GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(this) != ConnectionResult.SUCCESS) {
-            event("FLP", "Google Play 服务不可用"); return
+            event("FLP", getString(R.string.probe_google)); return
         }
         runCatching {
             val client = LocationServices.getFusedLocationProviderClient(this).also { gmsClient = it }
             client.lastLocation.addOnSuccessListener { receive("lastKnown/FLP", it, token) }
-                .addOnFailureListener { if (current(token)) event("FLP", "缓存读取失败：${it.javaClass.simpleName}") }
+                .addOnFailureListener { if (current(token)) event("FLP", getString(R.string.probe_cache, it.javaClass.simpleName)) }
             val cancellation = CancellationTokenSource().also { gmsCancellation = it }
             client.getCurrentLocation(CurrentLocationRequest.Builder().setPriority(Priority.PRIORITY_HIGH_ACCURACY)
                 .setMaxUpdateAgeMillis(0).setDurationMillis(10_000).build(), cancellation.token)
                 .addOnSuccessListener { receive("current/FLP", it, token) }
-                .addOnFailureListener { if (current(token)) event("FLP", "单次请求失败：${it.javaClass.simpleName}") }
+                .addOnFailureListener { if (current(token)) event("FLP", getString(R.string.probe_single, it.javaClass.simpleName)) }
             val callback = object : LocationCallback() {
                 override fun onLocationResult(result: LocationResult) { result.locations.forEach { receive("updates/FLP", it, token) } }
             }.also { gmsCallback = it }
             gmsRegistration = client.requestLocationUpdates(LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 1000L).build(), callback, Looper.getMainLooper())
-                .addOnFailureListener { if (current(token)) event("FLP", "持续订阅失败：${it.javaClass.simpleName}") }
-        }.onFailure { event("FLP", "初始化失败：${it.javaClass.simpleName}") }
+                .addOnFailureListener { if (current(token)) event("FLP", getString(R.string.probe_updates, it.javaClass.simpleName)) }
+        }.onFailure { event("FLP", getString(R.string.probe_init, it.javaClass.simpleName)) }
     }
 
     private fun stopReceiving() {
@@ -162,6 +164,6 @@ class LocationProbeActivity : AppCompatActivity() {
         }
         gmsRegistration = null
         gmsCallback = null; gmsClient = null
-        if (wasActive) event("session", "已取消订阅；忽略旧会话回调")
+        if (wasActive) event("session", getString(R.string.probe_unsubscribe))
     }
 }

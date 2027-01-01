@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="probe_empty">No sample (mock status unknown)</string>
+    <string name="probe_summary">Received=%1$d · mock=%2$d · nonMock=%3$d\nThese samples come from this receiver process only. Other apps may report different results. The latest %4$d events are kept.</string>
+    <string name="probe_name">Location receiver diagnostics</string>
+    <string name="probe_copied">Receiver log copied</string>
+    <string name="probe_version">LocationService receiver %1$s</string>
+    <string name="probe_running">Receiving in foreground · Total %1$d · Mock %2$d</string>
+    <string name="probe_stopped">Stopped. A lack of new samples cannot rule out mock locations.</string>
+    <string name="probe_permission">Tap Resubscribe and grant precise location access.</string>
+    <string name="probe_subscribe">Subscribed generation=%1$d. Read-only observation; mock location authorization unchanged.</string>
+    <string name="probe_absent">Provider unavailable on this device</string>
+    <string name="probe_cache">Cache read failed: %1$s</string>
+    <string name="probe_disabled">Provider disabled</string>
+    <string name="probe_updates">Continuous updates failed: %1$s</string>
+    <string name="probe_timeout">Timed out after 10 seconds without a sample</string>
+    <string name="probe_single">Single request failed: %1$s</string>
+    <string name="probe_google">Google Play services unavailable</string>
+    <string name="probe_init">Initialization failed: %1$s</string>
+    <string name="probe_unsubscribe">Unsubscribed. Previous session callbacks are ignored.</string>
+</resources>

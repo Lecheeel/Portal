@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="probe_empty">无样本（不等于非模拟）</string>
+    <string name="probe_summary">收到=%1$d · mock=%2$d · nonMock=%3$d\n仅表示本接收进程的样本，不代表其他 App 的检测结果；保留最近 %4$d 条事件。</string>
+    <string name="probe_name">位置接收诊断</string>
+    <string name="probe_copied">接收日志已复制</string>
+    <string name="probe_version">LocationService 接收端 %1$s</string>
+    <string name="probe_running">正在前台接收 · 收到 %1$d 条 · mock %2$d 条</string>
+    <string name="probe_stopped">接收已停止；无新样本不能证明不存在模拟位置</string>
+    <string name="probe_permission">请点击重新订阅并授予精确位置权限</string>
+    <string name="probe_subscribe">开始订阅 generation=%1$d；只读观察，不修改模拟授权</string>
+    <string name="probe_absent">系统未提供此通道</string>
+    <string name="probe_cache">缓存读取失败：%1$s</string>
+    <string name="probe_disabled">Provider 已禁用</string>
+    <string name="probe_updates">持续订阅失败：%1$s</string>
+    <string name="probe_timeout">10 秒超时，无样本</string>
+    <string name="probe_single">单次请求失败：%1$s</string>
+    <string name="probe_google">Google Play 服务不可用</string>
+    <string name="probe_init">初始化失败：%1$s</string>
+    <string name="probe_unsubscribe">已取消订阅；忽略旧会话回调</string>
+</resources>

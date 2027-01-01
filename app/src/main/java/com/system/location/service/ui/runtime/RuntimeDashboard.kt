@@ -17,6 +17,10 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.system.location.service.R
@@ -123,9 +127,14 @@ internal fun MotionDashboard(state: RuntimeState, onPauseResume: () -> Unit, onS
         }
         if (state.routeId != null && state.isActive) {
             val progress = state.progress.toFloat().coerceIn(0f, 1f)
-            Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically,
+            val label = stringResource(R.string.dashboard_progress)
+            // Expose one named progress indicator instead of three separate announcements.
+            Row(Modifier.padding(top = 10.dp).clearAndSetSemantics {
+                contentDescription = label
+                progressBarRangeInfo = ProgressBarRangeInfo(progress, 0f..1f)
+            }, verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(stringResource(R.string.dashboard_progress), style = MaterialTheme.typography.labelMedium)
+                Text(label, style = MaterialTheme.typography.labelMedium)
                 LinearProgressIndicator(progress = { progress }, modifier = Modifier.weight(1f))
                 Text("%.1f%%".format(progress * 100), style = MaterialTheme.typography.labelLarge)
             }

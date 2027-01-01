@@ -30,7 +30,9 @@ internal fun HomeRuntimeControls(
     onStop: () -> Unit,
 ) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        val padding = PaddingValues(horizontal = 8.dp, vertical = 10.dp)
         Button(onClick = onStart,
+            contentPadding = padding,
             enabled = canStart && runtime.phase !in setOf(RuntimePhase.PREPARING, RuntimePhase.STOPPING),
             modifier = Modifier.weight(1f)) {
             Text(if (runtime.isActive) stringResource(R.string.home_switch) else stringResource(R.string.home_start))
@@ -45,6 +47,7 @@ internal fun HomeRuntimeControls(
             }
         }
         OutlinedButton(onClick = onStop, enabled = runtime.isActive && runtime.phase != RuntimePhase.STOPPING,
+            contentPadding = padding,
             colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
             modifier = Modifier.weight(1f)) { Text(stringResource(R.string.home_stop)) }
     }

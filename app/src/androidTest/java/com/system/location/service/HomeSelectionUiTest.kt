@@ -6,6 +6,8 @@ import android.content.SharedPreferences
 import android.os.ParcelFileDescriptor
 import android.os.Process
 import androidx.compose.ui.test.*
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -46,35 +48,84 @@ class HomeSelectionUiTest {
     @Test fun dashboardTracksRouteAndClearsSamplesOnStop() = withSavedTargets { _, route ->
         withMockRuntime(speed = 6f) {
             ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-                selectSavedTarget("路线", route.route.name)
-                compose.onNodeWithText("开始模拟").performClick()
+                selectSavedTarget(uiText(R.string.home_routes), route.route.name)
+                compose.onNodeWithText(uiText(R.string.home_start)).performClick()
                 awaitRunning(route.route.name)
                 val panel = hasAnyAncestor(hasTestTag("home-runtime-panel"))
-                compose.onNode(hasText("概览") and panel).assertDoesNotExist()
+                compose.onNode(hasText(uiText(R.string.ui_runtime_title)) and panel).assertDoesNotExist()
                 compose.onNode(hasText("km/h", substring = true) and panel).assertDoesNotExist()
-                compose.onNode(hasText("正在模拟", substring = true) and panel).assertDoesNotExist()
+                compose.onNode(hasText(uiText(R.string.phase_running), substring = true) and panel).assertDoesNotExist()
                 compose.openPage(scenario, R.id.nav_runtime)
-                compose.onNodeWithText("路线进度").assertIsDisplayed()
-                compose.onNodeWithText("km/h", substring = true).assertIsDisplayed()
-                compose.onNodeWithText("暂停").performClick()
+                compose.scrollToText("km/h", substring = true).assertIsDisplayed()
+                val progress = hasContentDescription(uiText(R.string.dashboard_progress))
+                val range = compose.scrollTo(progress).assertIsDisplayed().fetchSemanticsNode()
+                    .config[SemanticsProperties.ProgressBarRangeInfo]
+                assertEquals(0f..1f, range.range)
+                assertTrue(range.current in range.range)
+                compose.scrollToText(uiText(R.string.dashboard_pause)).assertHasClickAction().performClick()
                 compose.waitUntil(10_000) { ScenarioRuntime.state.value.phase == RuntimePhase.PAUSED }
-                compose.onNode(hasText("已暂停") and hasAnyAncestor(hasTestTag("dashboard-motion"))).assertIsDisplayed()
+                compose.scrollTo(hasText(uiText(R.string.overlay_paused)) and hasAnyAncestor(hasTestTag("dashboard-motion"))).assertIsDisplayed()
                 captureUi("dashboard-paused")
-                compose.onNodeWithText("继续").performClick()
+                compose.scrollToText(uiText(R.string.dashboard_resume)).assertHasClickAction().performClick()
                 compose.waitUntil(10_000) { ScenarioRuntime.state.value.phase == RuntimePhase.RUNNING }
                 compose.waitUntil(10_000) {
-                    compose.onAllNodes(hasText("正在模拟") and hasAnyAncestor(hasTestTag("dashboard-motion")))
+                    compose.onAllNodes(hasText(uiText(R.string.phase_running)) and hasAnyAncestor(hasTestTag("dashboard-motion")))
                         .fetchSemanticsNodes().isNotEmpty() && ScenarioRuntime.state.value.progress > 0
                 }
-                compose.onNodeWithText("卫星分布（预测）").assertDoesNotExist()
+                compose.onNodeWithText(uiText(R.string.sat_predicted)).assertDoesNotExist()
                 compose.onNodeWithText("模拟配置").assertDoesNotExist()
                 captureUi("dashboard-running")
-                compose.onNodeWithText("停止").performClick()
+                compose.scrollToText(uiText(R.string.notify_stop)).assertHasClickAction().performClick()
                 compose.waitUntil(10_000) { ScenarioRuntime.state.value.phase == RuntimePhase.STOPPED }
-                compose.onNodeWithText("等待位置样本").assertIsDisplayed()
-                compose.onNodeWithText("路线进度").assertDoesNotExist()
+                compose.scrollToText(uiText(R.string.dashboard_wait)).assertIsDisplayed()
+                compose.onNode(progress).assertDoesNotExist()
                 compose.onNodeWithText("km/h", substring = true).assertDoesNotExist()
-                compose.scrollToText("卫星分布（实时）").assertIsDisplayed()
+                compose.scrollToText(uiText(R.string.sat_live)).assertIsDisplayed()
+            }
+        }
+    }
+
+    @Test fun mapActionsAndPlaybackRemainAccessible() = withSavedTargets { _, route ->
+        withMockRuntime {
+            ActivityScenario.launch(MainActivity::class.java).use {
+                fun icon(id: Int) = compose.onNodeWithContentDescription(uiText(id))
+                    .assertIsDisplayed().assertHasClickAction()
+                    .assertWidthIsAtLeast(48.dp).assertHeightIsAtLeast(48.dp)
+                fun checkLayout(active: Boolean) {
+                    val search = compose.onNodeWithTag("home-search-controls").fetchSemanticsNode().boundsInRoot
+                    val panel = compose.onNodeWithTag("home-runtime-panel").fetchSemanticsNode().boundsInRoot
+                    assertTrue(search.bottom <= panel.top)
+                    val actions = listOf(R.string.home_layers, R.string.home_target, R.string.home_replay,
+                        R.string.home_coordinates, if (active) R.string.home_center_mock else R.string.home_center_real)
+                    val bounds = actions.map { icon(it).fetchSemanticsNode().boundsInRoot }
+                    for ((index, rect) in bounds.withIndex()) {
+                        assertFalse("${uiText(actions[index])}: $rect vs $panel", rect.overlaps(panel))
+                        assertFalse(rect.overlaps(search))
+                        assertFalse(bounds.take(index).any { it.overlaps(rect) })
+                    }
+                    for (id in listOf(if (active) R.string.home_switch else R.string.home_start, R.string.home_stop)) {
+                        compose.onNodeWithText(uiText(id)).assertIsDisplayed().assertHasClickAction()
+                        val layouts = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+                        compose.onNodeWithText(uiText(id), useUnmergedTree = true)
+                            .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult) { it(layouts) }
+                        val layout = layouts.single()
+                        assertFalse(uiText(id), layout.didOverflowHeight || layout.isLineEllipsized(layout.lineCount - 1))
+                    }
+                }
+                icon(R.string.home_menu)
+                icon(R.string.home_search).assert(SemanticsMatcher.expectValue(
+                    SemanticsProperties.StateDescription, uiText(R.string.common_collapsed)))
+                checkLayout(false)
+                selectSavedTarget(uiText(R.string.home_routes), route.route.name)
+                compose.onNodeWithText(uiText(R.string.home_start)).performClick()
+                awaitRunning(route.route.name)
+                checkLayout(true)
+                icon(R.string.home_pause).performClick()
+                compose.waitUntil(10_000) { ScenarioRuntime.state.value.phase == RuntimePhase.PAUSED }
+                icon(R.string.home_resume).performClick()
+                compose.waitUntil(10_000) { ScenarioRuntime.state.value.phase == RuntimePhase.RUNNING }
+                stopFromHome()
+                icon(R.string.home_center_real)
             }
         }
     }
@@ -82,45 +133,45 @@ class HomeSelectionUiTest {
     @Test fun homePausesResumesAndStopsTheActiveRouteAcrossRecreation() = withSavedTargets { _, route ->
         withMockRuntime {
             ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-                compose.onNodeWithContentDescription("暂停模拟").assertDoesNotExist()
-                selectSavedTarget("路线", route.route.name)
-                compose.onNodeWithText("开始模拟").performClick()
+                compose.onNodeWithContentDescription(uiText(R.string.home_pause)).assertDoesNotExist()
+                selectSavedTarget(uiText(R.string.home_routes), route.route.name)
+                compose.onNodeWithText(uiText(R.string.home_start)).performClick()
                 awaitRunning(route.route.name)
                 scenario.onActivity { it.openDrawer() }
                 compose.onNodeWithTag("drawer-mode").assertIsDisplayed()
                 compose.onNodeWithTag("drawer-mode-slider").assertDoesNotExist()
                 scenario.onActivity { it.systemBackForUiTest() }
-                compose.onNodeWithContentDescription("暂停模拟").assertIsEnabled().performClick()
+                compose.onNodeWithContentDescription(uiText(R.string.home_pause)).assertIsEnabled().performClick()
                 compose.waitUntil(10_000) { ScenarioRuntime.state.value.phase == RuntimePhase.PAUSED }
                 val session = ScenarioRuntime.state.value.scenarioId
-                compose.onNodeWithContentDescription("继续模拟").assertIsEnabled()
-                compose.onNodeWithText("已暂停 · APP · ${route.route.name}").assertDoesNotExist()
+                compose.onNodeWithContentDescription(uiText(R.string.home_resume)).assertIsEnabled()
+                compose.onNodeWithText("${uiText(R.string.overlay_paused)} · APP · ${route.route.name}").assertDoesNotExist()
                 scenario.recreate()
-                compose.onNodeWithContentDescription("继续模拟").assertIsEnabled()
+                compose.onNodeWithContentDescription(uiText(R.string.home_resume)).assertIsEnabled()
                 assertEquals(session, ScenarioRuntime.state.value.scenarioId)
                 assertEquals(RuntimePhase.PAUSED, ScenarioRuntime.state.value.phase)
                 captureUi("home-route-paused")
-                compose.onNodeWithContentDescription("继续模拟").performClick()
+                compose.onNodeWithContentDescription(uiText(R.string.home_resume)).performClick()
                 compose.waitUntil(10_000) { ScenarioRuntime.state.value.phase == RuntimePhase.RUNNING }
-                compose.onNodeWithContentDescription("暂停模拟").assertIsEnabled()
+                compose.onNodeWithContentDescription(uiText(R.string.home_pause)).assertIsEnabled()
                 stopFromHome()
-                compose.onNodeWithContentDescription("暂停模拟").assertDoesNotExist()
-                compose.onNodeWithText("已停止 · APP").assertDoesNotExist()
-                compose.onNodeWithText("开始模拟").assertIsEnabled()
+                compose.onNodeWithContentDescription(uiText(R.string.home_pause)).assertDoesNotExist()
+                compose.onNodeWithText("${uiText(R.string.phase_stopped)} · APP").assertDoesNotExist()
+                compose.onNodeWithText(uiText(R.string.home_start)).assertIsEnabled()
             }
         }
     }
 
     @Test fun favoriteUsesSelectedNameAndAddressAndDiscardsCancelledEdits() = withSavedTargets { location, _ ->
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-            selectSavedTarget("地点", location.name)
+            selectSavedTarget(uiText(R.string.home_places), location.name)
             scenario.recreate()
             assertSelectionWithoutStart(location.name)
             repeat(2) {
-                compose.onNodeWithContentDescription("保存位置").performClick()
+                compose.onNodeWithContentDescription(uiText(R.string.save_location)).performClick()
                 compose.onNode(hasSetTextAction() and hasText(location.name)).performTextReplacement("改名")
                 compose.onNode(hasSetTextAction() and hasText(location.address)).assertIsDisplayed()
-                compose.onNodeWithText("取消").performClick()
+                compose.onNodeWithText(uiText(R.string.common_cancel)).performClick()
             }
         }
     }
@@ -128,11 +179,11 @@ class HomeSelectionUiTest {
     @Test fun savedRouteThenLocationRequireExplicitStartAndKeepTheirScenarioType() = withSavedTargets { location, route ->
         withMockRuntime {
             ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-                selectSavedTarget("路线", route.route.name)
+                selectSavedTarget(uiText(R.string.home_routes), route.route.name)
                 assertSelectionWithoutStart(route.route.name)
                 scenario.recreate()
                 assertSelectionWithoutStart(route.route.name)
-                compose.onNodeWithText("开始模拟").assertIsEnabled().performClick()
+                compose.onNodeWithText(uiText(R.string.home_start)).assertIsEnabled().performClick()
                 awaitRunning(route.route.name)
                 val routeRuntime = ScenarioRuntime.state.value
                 assertEquals(route.route.id, routeRuntime.scenarioId)
@@ -142,17 +193,17 @@ class HomeSelectionUiTest {
                 scenario.recreate()
                 assertEquals("Recreation must retain the active route session", runningRouteId, ScenarioRuntime.state.value.scenarioId)
                 assertEquals(RuntimePhase.RUNNING, ScenarioRuntime.state.value.phase)
-                compose.onNodeWithText("切换位置").assertIsEnabled()
+                compose.onNodeWithText(uiText(R.string.home_switch)).assertIsEnabled()
                 stopFromHome()
                 val savedRouteScenario = checkNotNull(FileConfigStore(File(context.noBackupFilesDir, "active-config.json")).load()).scenario
                 assertEquals(route.route, savedRouteScenario.route)
                 assertEquals(route.mode, savedRouteScenario.mode)
 
-                selectSavedTarget("地点", location.name)
+                selectSavedTarget(uiText(R.string.home_places), location.name)
                 assertSelectionWithoutStart(location.name)
                 scenario.recreate()
                 assertSelectionWithoutStart(location.name)
-                compose.onNodeWithText("开始模拟").assertIsEnabled().performClick()
+                compose.onNodeWithText(uiText(R.string.home_start)).assertIsEnabled().performClick()
                 awaitRunning(location.name)
                 val pointRuntime = ScenarioRuntime.state.value
                 assertNull("Choosing a location must clear the previous route target", pointRuntime.routeId)
@@ -168,19 +219,19 @@ class HomeSelectionUiTest {
     @Test fun runningRouteCanSwitchToANewCoordinateWithoutStoppingFromHome() = withSavedTargets { _, route ->
         withMockRuntime {
             ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-                selectSavedTarget("路线", route.route.name)
-                compose.onNodeWithText("开始模拟").performClick()
+                selectSavedTarget(uiText(R.string.home_routes), route.route.name)
+                compose.onNodeWithText(uiText(R.string.home_start)).performClick()
                 awaitRunning(route.route.name)
                 val previousId = ScenarioRuntime.state.value.scenarioId
-                compose.onNodeWithContentDescription("输入坐标").performClick()
-                compose.onNodeWithText("纬度").performTextReplacement("25.123456")
-                compose.onNodeWithText("经度").performTextReplacement("119.123456")
-                compose.onNodeWithText("确定").performClick()
+                compose.onNodeWithContentDescription(uiText(R.string.home_coordinates)).performClick()
+                compose.onNodeWithText(uiText(R.string.common_latitude)).performTextReplacement("25.123456")
+                compose.onNodeWithText(uiText(R.string.common_longitude)).performTextReplacement("119.123456")
+                compose.onNodeWithText(uiText(R.string.common_ok)).performClick()
                 // Selection is a preview until the user confirms the switch.
                 assertEquals(previousId, ScenarioRuntime.state.value.scenarioId)
                 assertEquals(route.route.id, ScenarioRuntime.state.value.routeId)
                 scenario.recreate()
-                compose.onNodeWithText("切换位置").assertIsEnabled().performClick()
+                compose.onNodeWithText(uiText(R.string.home_switch)).assertIsEnabled().performClick()
                 compose.waitUntil(15_000) {
                     val state = ScenarioRuntime.state.value
                     assertNotEquals("Switch failed: ${state.error}", RuntimePhase.ERROR, state.phase)
@@ -189,7 +240,7 @@ class HomeSelectionUiTest {
                 compose.ignoreMockWirelessReminderIfShown()
                 assertNull(ScenarioRuntime.state.value.routeId)
                 assertCoordinate(Wgs84(25.123456, 119.123456), ScenarioRuntime.state.value)
-                compose.onNodeWithText("停止模拟").assertIsEnabled()
+                compose.onNodeWithText(uiText(R.string.home_stop)).assertIsEnabled()
                 stopFromHome()
             }
         }
@@ -198,16 +249,16 @@ class HomeSelectionUiTest {
     @Test fun dismissingRecreatedPickerKeepsTheSelectedRouteWithoutStarting() = withSavedTargets { location, route ->
         withMockRuntime {
             ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-                selectSavedTarget("路线", route.route.name)
+                selectSavedTarget(uiText(R.string.home_routes), route.route.name)
                 assertSelectionWithoutStart(route.route.name)
                 openPicker()
-                compose.onNode(hasText("路线") and hasAnyAncestor(hasTestTag("home-target-picker"))).performClick().assertIsSelected()
+                compose.onNode(hasText(uiText(R.string.home_routes)) and hasAnyAncestor(hasTestTag("home-target-picker"))).performClick().assertIsSelected()
                 scenario.recreate()
-                compose.onNode(hasText("路线") and hasAnyAncestor(hasTestTag("home-target-picker"))).assertIsSelected()
+                compose.onNode(hasText(uiText(R.string.home_routes)) and hasAnyAncestor(hasTestTag("home-target-picker"))).assertIsSelected()
                 compose.scrollTo(hasText(route.route.name) and hasAnyAncestor(hasTestTag("home-target-picker"))).assertIsDisplayed()
-                compose.onNodeWithText("关闭").performClick()
+                compose.onNodeWithText(uiText(R.string.common_close)).performClick()
                 assertSelectionWithoutStart(route.route.name)
-                selectSavedTarget("地点", location.name)
+                selectSavedTarget(uiText(R.string.home_places), location.name)
                 assertSelectionWithoutStart(location.name)
             }
         }
@@ -228,7 +279,7 @@ class HomeSelectionUiTest {
                 instrumentation.runOnMainSync { RockerOverlay.setEnabled(false) }
                 preferences.edit().putBoolean("enabled", true).commit()
                 ActivityScenario.launch(MainActivity::class.java).use {
-                    compose.onNodeWithText("开始模拟").assertIsDisplayed()
+                    compose.onNodeWithText(uiText(R.string.home_start)).assertIsDisplayed()
                     compose.onNodeWithTag("rocker_expand").performClick()
                     fun choose(label: String) {
                         compose.onNodeWithTag("rocker_targets").performClick()
@@ -262,12 +313,12 @@ class HomeSelectionUiTest {
     @Test fun deletingTheSelectedRecordClearsItsTargetAfterRecreation() = withSavedTargets { location, route ->
         withMockRuntime {
             ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-                selectSavedTarget("路线", route.route.name)
+                selectSavedTarget(uiText(R.string.home_routes), route.route.name)
                 assertSelectionWithoutStart(route.route.name)
                 LibraryRepositories.routes.delete(route.route.id)
                 scenario.recreate()
                 assertDeletedTargetCleared(route.route.name)
-                selectSavedTarget("地点", location.name)
+                selectSavedTarget(uiText(R.string.home_places), location.name)
                 assertSelectionWithoutStart(location.name)
                 LibraryRepositories.locations.delete(location.id)
                 scenario.recreate()
@@ -278,16 +329,16 @@ class HomeSelectionUiTest {
 
     private fun assertDeletedTargetCleared(name: String) {
         compose.waitUntil(10_000) {
-            compose.onAllNodes(hasText("已选目标已被删除，请重新选择")).fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodes(hasText(uiText(R.string.home_deleted))).fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNodeWithText(name).assertDoesNotExist()
-        compose.onNodeWithText("开始模拟").assertIsNotEnabled()
-        compose.onNodeWithText("停止模拟").assertIsNotEnabled()
+        compose.onNodeWithText(uiText(R.string.home_start)).assertIsNotEnabled()
+        compose.onNodeWithText(uiText(R.string.home_stop)).assertIsNotEnabled()
         assertFalse("A deleted target must not start a fallback point or route", ScenarioRuntime.state.value.isActive)
     }
 
     private fun openPicker() {
-        compose.onNodeWithContentDescription("选择模拟目标").assertIsDisplayed().performClick()
+        compose.onNodeWithContentDescription(uiText(R.string.home_target)).assertIsDisplayed().performClick()
     }
 
     private fun selectSavedTarget(tab: String, name: String) {
@@ -300,11 +351,11 @@ class HomeSelectionUiTest {
     private fun assertSelectionWithoutStart(name: String) {
         compose.waitUntil(10_000) {
             compose.onAllNodes(hasText(name)).fetchSemanticsNodes().isNotEmpty() &&
-                compose.onAllNodes(hasText("开始模拟") and isEnabled()).fetchSemanticsNodes().isNotEmpty()
+                compose.onAllNodes(hasText(uiText(R.string.home_start)) and isEnabled()).fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNodeWithText(name).assertIsDisplayed()
-        compose.onNodeWithText("开始模拟").assertIsEnabled()
-        compose.onNodeWithText("停止模拟").assertIsNotEnabled()
+        compose.onNodeWithText(uiText(R.string.home_start)).assertIsEnabled()
+        compose.onNodeWithText(uiText(R.string.home_stop)).assertIsNotEnabled()
         assertFalse("Selecting or restoring a saved target must never start simulation", ScenarioRuntime.state.value.isActive)
     }
 
@@ -325,10 +376,10 @@ class HomeSelectionUiTest {
     }
 
     private fun stopFromHome() {
-        compose.onNodeWithText("停止模拟").assertIsEnabled().performClick()
+        compose.onNodeWithText(uiText(R.string.home_stop)).assertIsEnabled().performClick()
         compose.waitUntil(10_000) { !ScenarioRuntime.state.value.isActive }
         assertEquals(RuntimePhase.STOPPED, ScenarioRuntime.state.value.phase)
-        compose.onNodeWithText("开始模拟").assertIsEnabled()
+        compose.onNodeWithText(uiText(R.string.home_start)).assertIsEnabled()
     }
 
     /** Append uniquely named records so existing user data cannot affect selection assertions. */

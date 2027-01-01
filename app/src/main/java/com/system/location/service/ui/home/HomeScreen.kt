@@ -397,9 +397,12 @@ internal fun HomeScreen(
                 )
             }
         }
+        // On short portrait screens keep the tool column above the enlarged playback panel.
+        val belowSearch = !compact && maxHeight < 720.dp
         Column(
-            Modifier.align(Alignment.CenterEnd).windowInsetsPadding(WindowInsets.safeDrawing)
-                .padding(end = 16.dp, top = if (compact) 72.dp else 0.dp)
+            Modifier.align(if (belowSearch) Alignment.TopEnd else Alignment.CenterEnd)
+                .windowInsetsPadding(WindowInsets.safeDrawing)
+                .padding(end = 16.dp, top = if (belowSearch) 80.dp else if (compact) 72.dp else 0.dp)
                 .testTag("home-map-tools"),
             horizontalAlignment = Alignment.End,
             verticalArrangement = Arrangement.spacedBy(8.dp),

@@ -1,5 +1,6 @@
 package com.system.location.service.ui.runtime
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -31,13 +32,13 @@ internal enum class Signal { ACTIVE, WAITING, FAILED, IDLE }
 internal fun RuntimeDeviceIndicators(backend: BackendType, env: RuntimeEnvironment) {
     val checks = buildList {
         if (backend == BackendType.MOCK_PROVIDER) {
-            add("模拟应用" to env.mockAllowed)
+            add(stringResource(R.string.indicator_mock) to env.mockAllowed)
         } else {
-            add("Root 环境" to env.rootPresent)
+            add(stringResource(R.string.runtime_root) to env.rootPresent)
             add("Xposed" to env.moduleConnected)
         }
-        add("精确权限" to env.preciseLocation)
-        add("系统定位" to env.locationEnabled)
+        add(stringResource(R.string.indicator_precise) to env.preciseLocation)
+        add(stringResource(R.string.runtime_location) to env.locationEnabled)
     }
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val columns = (maxWidth / (76.dp * LocalDensity.current.fontScale)).toInt().coerceIn(1, checks.size)
@@ -49,7 +50,7 @@ internal fun RuntimeDeviceIndicators(backend: BackendType, env: RuntimeEnvironme
                             horizontalAlignment = Alignment.CenterHorizontally) {
                             val tint = if (ready) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
                             Icon(painterResource(if (ready) R.drawable.ic_runtime_check else R.drawable.baseline_close_24),
-                                if (ready) "正常" else "需要处理", Modifier.size(24.dp)
+                                if (ready) stringResource(R.string.indicator_ok) else stringResource(R.string.phase_error), Modifier.size(24.dp)
                                     .background(tint.copy(alpha = .12f), CircleShape).padding(3.dp), tint = tint)
                             Text(label, style = MaterialTheme.typography.labelMedium)
                         }
@@ -100,12 +101,12 @@ internal fun MotionDashboard(state: RuntimeState, onPauseResume: () -> Unit, onS
             val metrics: @Composable () -> Unit = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row {
-                        Metric("速度", sample?.let { "%.1f km/h".format(it.speed * 3.6) })
-                        Metric("方向", sample?.let { "%.1f°".format(it.bearing) })
+                        Metric(stringResource(R.string.metric_speed), sample?.let { "%.1f km/h".format(it.speed * 3.6) })
+                        Metric(stringResource(R.string.metric_bearing), sample?.let { "%.1f°".format(it.bearing) })
                     }
                     Row {
-                        Metric("海拔", sample?.let { "%.1f m".format(it.altitude) })
-                        Metric("精度", sample?.let { "±%.1f m".format(it.accuracy) })
+                        Metric(stringResource(R.string.metric_altitude), sample?.let { "%.1f m".format(it.altitude) })
+                        Metric(stringResource(R.string.metric_accuracy), sample?.let { "±%.1f m".format(it.accuracy) })
                     }
                 }
             }
@@ -117,14 +118,14 @@ internal fun MotionDashboard(state: RuntimeState, onPauseResume: () -> Unit, onS
         }
         Row(Modifier.fillMaxWidth().padding(vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Icon(painterResource(R.drawable.ic_home_coordinates), "模拟位置", Modifier.size(18.dp), tint = colors.onSurfaceVariant)
-            Text(sample?.coordinates() ?: "等待位置样本", style = MaterialTheme.typography.bodyMedium)
+            Icon(painterResource(R.drawable.ic_home_coordinates), stringResource(R.string.dashboard_mock), Modifier.size(18.dp), tint = colors.onSurfaceVariant)
+            Text(sample?.coordinates() ?: stringResource(R.string.dashboard_wait), style = MaterialTheme.typography.bodyMedium)
         }
         if (state.routeId != null && state.isActive) {
             val progress = state.progress.toFloat().coerceIn(0f, 1f)
             Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("路线进度", style = MaterialTheme.typography.labelMedium)
+                Text(stringResource(R.string.dashboard_progress), style = MaterialTheme.typography.labelMedium)
                 LinearProgressIndicator(progress = { progress }, modifier = Modifier.weight(1f))
                 Text("%.1f%%".format(progress * 100), style = MaterialTheme.typography.labelLarge)
             }
@@ -137,11 +138,11 @@ internal fun MotionDashboard(state: RuntimeState, onPauseResume: () -> Unit, onS
             Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 FilledTonalButton(onPauseResume, Modifier.weight(1f), enabled = paused || state.phase == RuntimePhase.RUNNING) {
                     Icon(painterResource(if (paused) R.drawable.rounded_play_arrow_24 else R.drawable.ic_portal_pause), null, Modifier.size(18.dp))
-                    Text(if (paused) "继续" else "暂停")
+                    Text(if (paused) stringResource(R.string.dashboard_resume) else stringResource(R.string.dashboard_pause))
                 }
                 OutlinedButton(onStop, Modifier.weight(1f), enabled = state.phase != RuntimePhase.STOPPING) {
                     Icon(painterResource(R.drawable.baseline_stop_24), null, Modifier.size(18.dp))
-                    Text("停止")
+                    Text(stringResource(R.string.notify_stop))
                 }
             }
         }

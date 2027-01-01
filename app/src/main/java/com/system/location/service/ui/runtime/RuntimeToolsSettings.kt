@@ -1,5 +1,7 @@
 package com.system.location.service.ui.runtime
 
+import android.content.Context
+import com.system.location.service.R
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
@@ -30,7 +32,7 @@ import com.system.location.service.core.runtime.RuntimeState
 import com.system.location.service.designsystem.components.PortalActionRow
 import com.system.location.service.designsystem.components.PortalSettingGroup
 import com.system.location.service.runtime.ScenarioRuntime
-import com.system.location.service.ui.displayLabel
+import com.system.location.service.ui.labelRes
 import com.system.location.service.ui.displayStates
 import com.system.location.service.data.repository.LibraryRepositories
 import kotlinx.coroutines.launch
@@ -40,12 +42,13 @@ import java.util.Locale
 
 @Composable
 internal fun RuntimeToolsSettings(onExport: () -> Unit, onOpenProbe: () -> Unit) {
+    val context = LocalContext.current
     var tab by rememberSaveable { mutableIntStateOf(0) }
     val holder = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
     LaunchedEffect(Unit) { ScenarioRuntime.refreshDiagnostics() }
     Column(Modifier.fillMaxSize()) {
         PrimaryTabRow(selectedTabIndex = tab) {
-            listOf("运行日志", "开发者工具").forEachIndexed { index, title ->
+            listOf(context.getString(R.string.diagnostic_logs), context.getString(R.string.runtime_developer_title)).forEachIndexed { index, title ->
                 Tab(selected = tab == index, onClick = { tab = index }, text = { Text(title) })
             }
         }
@@ -64,43 +67,43 @@ private fun DeveloperTools(onOpenProbe: () -> Unit) {
     val scope = rememberCoroutineScope()
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
-            PortalSettingGroup("工具", 4) { index, modifier ->
+            PortalSettingGroup(context.getString(R.string.diagnostic_tools), 4) { index, modifier ->
                 when (index) {
-                    0 -> PortalActionRow("系统开发者选项", "打开 Android 开发者选项", modifier = modifier, onClick = {
+                    0 -> PortalActionRow(context.getString(R.string.diagnostic_developer), context.getString(R.string.diagnostic_developer_desc), modifier = modifier, onClick = {
                         runCatching { context.startActivity(Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)) }
-                            .onFailure { Toast.makeText(context, "请手动打开系统设置中的开发者选项", Toast.LENGTH_LONG).show() }
+                            .onFailure { Toast.makeText(context, context.getString(R.string.diagnostic_developer_manual), Toast.LENGTH_LONG).show() }
                     })
-                    1 -> PortalActionRow("重建 APP 定位通道", "运行中的 APP 模式可用", modifier = modifier,
+                    1 -> PortalActionRow(context.getString(R.string.diagnostic_rebuild), context.getString(R.string.diagnostic_rebuild_hint), modifier = modifier,
                         enabled = !rebuilding && state.isActive && state.backend == BackendType.MOCK_PROVIDER,
                         onClick = {
                             rebuilding = true
                             scope.launch {
                                 try {
                                     val success = ScenarioRuntime.rebuildMockProviders().await()
-                                    Toast.makeText(context, if (success) "定位通道已重建" else "定位通道重建失败，请查看日志",
+                                    Toast.makeText(context, if (success) context.getString(R.string.diagnostic_rebuilt) else context.getString(R.string.diagnostic_rebuild_error),
                                         Toast.LENGTH_SHORT).show()
                                 } finally { rebuilding = false }
                             }
                         })
-                    2 -> PortalActionRow("独立进程接收诊断", "检查系统返回给诊断进程的位置样本", modifier = modifier, onClick = onOpenProbe)
-                    else -> PortalActionRow("刷新运行诊断", "重新读取后端能力与 Hook 状态", modifier = modifier,
+                    2 -> PortalActionRow(context.getString(R.string.probe_title), context.getString(R.string.diagnostic_probe_hint), modifier = modifier, onClick = onOpenProbe)
+                    else -> PortalActionRow(context.getString(R.string.diagnostic_refresh), context.getString(R.string.diagnostic_refresh_hint), modifier = modifier,
                         onClick = { ScenarioRuntime.refreshDiagnostics() })
                 }
             }
         }
-        item { Text("运行状态", style = MaterialTheme.typography.titleMedium) }
-        item { SelectionContainer { Text(runtimeDetails(state), style = MaterialTheme.typography.bodySmall) } }
-        item { Text("后端能力", style = MaterialTheme.typography.titleMedium) }
+        item { Text(context.getString(R.string.diagnostic_state), style = MaterialTheme.typography.titleMedium) }
+        item { SelectionContainer { Text(runtimeDetails(context, state), style = MaterialTheme.typography.bodySmall) } }
+        item { Text(context.getString(R.string.diagnostic_capabilities), style = MaterialTheme.typography.titleMedium) }
         item {
             SelectionContainer {
                 Text(state.capabilities.entries.joinToString("\n\n") { (capability, status) ->
-                    "${capabilityLabel(capability)} · ${when (status.availability) {
-                        Availability.AVAILABLE -> "可用"
-                        Availability.REQUIRES_ACTION -> "需要设置"
-                        Availability.UNAVAILABLE -> "不可用"
-                        Availability.EXPERIMENTAL -> "实验性"
+                    "${context.getString(capabilityLabel(capability))} · ${when (status.availability) {
+                        Availability.AVAILABLE -> context.getString(R.string.diagnostic_available)
+                        Availability.REQUIRES_ACTION -> context.getString(R.string.diagnostic_setup)
+                        Availability.UNAVAILABLE -> context.getString(R.string.diagnostic_unavailable)
+                        Availability.EXPERIMENTAL -> context.getString(R.string.diagnostic_experiment)
                     }}\n${status.reason}"
-                }.ifBlank { "暂无能力诊断，请刷新后查看" }, style = MaterialTheme.typography.bodySmall)
+                }.ifBlank { context.getString(R.string.diagnostic_empty) }, style = MaterialTheme.typography.bodySmall)
             }
         }
     }
@@ -127,7 +130,7 @@ private fun LogConsole(onExport: () -> Unit) {
     }
     Column(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 6.dp)) {
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            listOf("全部", "异常", "当前后端").forEachIndexed { index, label ->
+            listOf(context.getString(R.string.diagnostic_all), context.getString(R.string.diagnostic_errors), context.getString(R.string.diagnostic_current)).forEachIndexed { index, label ->
                 FilterChip(selected = filter == index, onClick = { filter = index }, label = { Text(label) })
             }
         }
@@ -138,7 +141,7 @@ private fun LogConsole(onExport: () -> Unit) {
                     LazyColumn(reverseLayout = true, contentPadding = PaddingValues(10.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp, androidx.compose.ui.Alignment.Top),
                         modifier = Modifier.fillMaxSize().testTag("runtime-log-console")) {
-                        if (lines.isEmpty()) item { Text("等待运行事件…", style = MaterialTheme.typography.bodySmall) }
+                        if (lines.isEmpty()) item { Text(context.getString(R.string.diagnostic_wait), style = MaterialTheme.typography.bodySmall) }
                         items(lines) { line ->
                             Text(line, style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace))
                         }
@@ -147,28 +150,31 @@ private fun LogConsole(onExport: () -> Unit) {
             }
         }
         Row(Modifier.horizontalScroll(rememberScrollState()), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-            Text("${visible.size} 条", style = MaterialTheme.typography.labelMedium)
+            Text(context.getString(R.string.diagnostic_count, visible.size), style = MaterialTheme.typography.labelMedium)
             TextButton(enabled = lines.isNotEmpty(), onClick = {
                 context.getSystemService(ClipboardManager::class.java).setPrimaryClip(
-                    ClipData.newPlainText("运行日志", lines.asReversed().joinToString("\n")))
-                Toast.makeText(context, "已复制日志", Toast.LENGTH_SHORT).show()
-            }) { Text("复制") }
-            TextButton(onClick = { clearedAt = System.currentTimeMillis() }) { Text("清空当前视图") }
-            TextButton(onClick = onExport) { Text("导出完整诊断") }
+                    ClipData.newPlainText(context.getString(R.string.diagnostic_logs), lines.asReversed().joinToString("\n")))
+                Toast.makeText(context, context.getString(R.string.diagnostic_copied), Toast.LENGTH_SHORT).show()
+            }) { Text(context.getString(R.string.common_copy)) }
+            TextButton(onClick = { clearedAt = System.currentTimeMillis() }) { Text(context.getString(R.string.diagnostic_clear)) }
+            TextButton(onClick = onExport) { Text(context.getString(R.string.diagnostic_export)) }
         }
     }
 }
 
-internal fun runtimeDetails(state: RuntimeState): String = buildString {
+internal fun runtimeDetails(context: Context, state: RuntimeState): String = buildString {
     val health = state.submissionHealth
-    appendLine("提交 ${health.count} 次 · 最近间隔 ${health.lastGapMs.toLong()}ms · 最大间隔 ${health.maxGapMs.toLong()}ms")
-    appendLine("最近耗时 ${health.lastLatencyMs.toLong()}ms · 最大耗时 ${health.maxLatencyMs.toLong()}ms · 延迟 ${health.delayedCount} 次")
-    appendLine("提交成功不代表目标 App 已采用定位")
-    appendLine("当前后端：${state.backend.name}\n状态：${state.displayLabel()}")
-    appendLine("场景：${state.scenarioName ?: "未选择"}\n路线：${state.routeId ?: "—"}")
+    appendLine(context.getString(R.string.diagnostic_intervals, health.count,
+        health.lastGapMs.toLong(), health.maxGapMs.toLong()))
+    appendLine(context.getString(R.string.diagnostic_latency, health.lastLatencyMs.toLong(),
+        health.maxLatencyMs.toLong(), health.delayedCount))
+    appendLine(context.getString(R.string.diagnostic_limit))
+    appendLine(context.getString(R.string.diagnostic_backend, state.backend.name, context.getString(state.labelRes())))
+    appendLine(context.getString(R.string.diagnostic_scenario,
+        state.scenarioName ?: context.getString(R.string.common_none_selected), state.routeId ?: "—"))
     state.sample?.let {
-        appendLine(String.format(Locale.ROOT, "WGS84：%.6f, %.6f", it.latitude, it.longitude))
-        appendLine(String.format(Locale.ROOT, "速度：%.2f km/h　进度：%.1f%%", it.speed * 3.6, state.progress * 100))
+        appendLine(String.format(Locale.ROOT, "WGS84: %.6f, %.6f", it.latitude, it.longitude))
+        appendLine(context.getString(R.string.diagnostic_speed, it.speed * 3.6, state.progress * 100))
     }
     state.error?.let { appendLine("${it.stage}\n${it.reason}\n${it.suggestion}") }
 }
@@ -184,13 +190,13 @@ internal fun formatEvent(event: DiagnosticEvent, formatter: SimpleDateFormat): S
     "${formatter.format(Date(event.timestamp))} [${event.backend.name}] ${event.result}/${event.stage}: ${event.reason}" +
         if (event.suggestion.isBlank()) "" else " | ${event.suggestion}"
 
-internal fun capabilityLabel(capability: Capability): String = when (capability) {
-    Capability.STANDARD_MOCK -> "APP 模拟位置"
-    Capability.XPOSED -> "系统 Hook"
-    Capability.NATIVE -> "Native 扩展"
-    Capability.GMS_FUSED -> "Google 融合定位"
-    Capability.BACKGROUND_PLAYBACK -> "后台播放"
-    Capability.PER_APP_SCENARIO -> "按应用分配场景"
-    Capability.GNSS_INJECTION -> "GNSS 注入"
-    Capability.SENSOR_SIMULATION -> "传感器模拟"
+internal fun capabilityLabel(capability: Capability): Int = when (capability) {
+    Capability.STANDARD_MOCK -> R.string.capability_mock
+    Capability.XPOSED -> R.string.capability_system
+    Capability.NATIVE -> R.string.capability_native
+    Capability.GMS_FUSED -> R.string.capability_google
+    Capability.BACKGROUND_PLAYBACK -> R.string.capability_playback
+    Capability.PER_APP_SCENARIO -> R.string.capability_per_app
+    Capability.GNSS_INJECTION -> R.string.capability_gnss
+    Capability.SENSOR_SIMULATION -> R.string.capability_sensors
 }

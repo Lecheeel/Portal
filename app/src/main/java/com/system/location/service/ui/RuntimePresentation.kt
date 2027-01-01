@@ -1,5 +1,9 @@
 package com.system.location.service.ui
 
+import androidx.annotation.StringRes
+import androidx.compose.ui.res.stringResource
+import androidx.compose.runtime.Composable
+import com.system.location.service.R
 import android.os.SystemClock
 import android.widget.TextView
 import com.system.location.service.core.backend.BackendType
@@ -31,22 +35,27 @@ fun TextView.setTextIfChanged(value: CharSequence) {
     if (!android.text.TextUtils.equals(text, value)) text = value
 }
 
-fun RuntimePhase.displayLabel(): String = when (this) {
-    RuntimePhase.IDLE -> "尚未开始"
-    RuntimePhase.PREPARING -> "准备中"
-    RuntimePhase.READY -> "准备就绪"
-    RuntimePhase.RUNNING -> "正在模拟"
-    RuntimePhase.PAUSED -> "已暂停"
-    RuntimePhase.HOLDING -> "停留在终点"
-    RuntimePhase.STOPPING -> "正在停止"
-    RuntimePhase.STOPPED -> "已停止"
-    RuntimePhase.ERROR -> "需要处理"
+@StringRes
+private fun RuntimePhase.labelRes(): Int = when (this) {
+    RuntimePhase.IDLE -> R.string.phase_idle
+    RuntimePhase.PREPARING -> R.string.phase_preparing
+    RuntimePhase.READY -> R.string.phase_ready
+    RuntimePhase.RUNNING -> R.string.phase_running
+    RuntimePhase.PAUSED -> R.string.overlay_paused
+    RuntimePhase.HOLDING -> R.string.phase_end
+    RuntimePhase.STOPPING -> R.string.phase_stopping
+    RuntimePhase.STOPPED -> R.string.phase_stopped
+    RuntimePhase.ERROR -> R.string.phase_error
 }
 
-fun RuntimeState.displayLabel(): String = when {
-    phase != RuntimePhase.HOLDING -> phase.displayLabel()
-    holdingPosition == com.system.location.service.core.runtime.RouteEndPosition.START -> "停留在起点"
-    else -> "停留在终点"
+@Composable
+fun RuntimeState.displayLabel(): String = stringResource(labelRes())
+
+@StringRes
+internal fun RuntimeState.labelRes(): Int = when {
+    phase != RuntimePhase.HOLDING -> phase.labelRes()
+    holdingPosition == com.system.location.service.core.runtime.RouteEndPosition.START -> R.string.phase_start
+    else -> R.string.phase_end
 }
 
 fun BackendType.displayLabel(): String = when (this) {

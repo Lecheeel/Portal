@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="update_channel_label">更新通道</string>
+    <string name="update_channel_desc">正式通道只接收正式版；Beta 通道同時接收測試版和正式版。切回正式通道不會降級，需等待更新的正式版本。</string>
+    <string name="update_channel_stable">正式版</string>
+    <string name="update_channel_beta">Beta 測試版</string>
+    <string name="update_release_beta">Beta 測試版</string>
+</resources>

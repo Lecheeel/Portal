@@ -1,0 +1,18 @@
+<resources>
+    <string name="settings_battery_group">电量读取模拟</string>
+    <string name="settings_battery_enabled">模拟应用读取的电量</string>
+    <string name="settings_battery_enabled_summary">只覆盖 BatteryManager 的容量查询，不修改电量广播和系统状态栏。</string>
+    <string name="settings_battery_level">报告电量</string>
+    <string name="settings_battery_level_value">%1$d%%</string>
+    <string name="settings_battery_targets">目标应用</string>
+    <string name="settings_battery_targets_count">已选 %1$d 个应用</string>
+    <string name="settings_battery_scope">申请 Xposed 作用域</string>
+    <string name="settings_battery_scope_summary">请在框架弹窗中批准所选应用，批准后重启目标应用。</string>
+    <string name="settings_scope_empty">请先选择目标应用。</string>
+    <string name="settings_scope_approved">已获批 %1$d 个应用，请重启目标应用使 Portal 加载。</string>
+    <string name="settings_scope_partial">已获批 %1$d 个，另有 %2$d 个未获批。请检查框架弹窗，并重启已获批应用。</string>
+    <string name="settings_scope_failed">申请 Xposed 作用域失败：%1$s</string>
+    <string name="settings_sensor_scope_title">传感器目标授权</string>
+    <string name="settings_sensor_scope_action">申请传感器目标作用域</string>
+    <string name="settings_app_scope_note">Xposed Hook 只会在框架已授权的应用中运行。本页的分应用规则不会自动授予框架作用域。</string>
+</resources>

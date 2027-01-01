@@ -1,0 +1,35 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="overlay_route_speed">路線速度</string>
+    <string name="overlay_speed_value">%1$.2f m/s</string>
+    <string name="overlay_speed_failed">場景狀態已變化或調速失敗，請重試</string>
+    <string name="overlay_expand">展開搖桿，拖動可移動懸浮窗</string>
+    <string name="overlay_minimize">最小化搖桿</string>
+    <string name="overlay_drag">拖動懸浮窗</string>
+    <string name="overlay_auto">選擇路線或地點</string>
+    <string name="overlay_auto_on">已開啟</string>
+    <string name="overlay_auto_off">已關閉</string>
+    <string name="overlay_joystick">方向搖桿</string>
+    <string name="overlay_running">模擬中</string>
+    <string name="overlay_route_running">路線播放中</string>
+    <string name="overlay_paused">已暫停</string>
+    <string name="overlay_idle">未執行</string>
+    <string name="overlay_steps_enabled">已啟用步頻模擬</string>
+    <string name="overlay_steps_disabled">已關閉步頻模擬</string>
+    <string name="overlay_settings">懸浮窗設定</string>
+    <string name="overlay_opacity">懸浮窗透明度</string>
+    <string name="overlay_opacity_percent">%1$d%%</string>
+    <string name="overlay_opacity_reset">恢復預設</string>
+    <string name="overlay_speed_toggle">速度調節</string>
+    <string name="overlay_expanded">已展開</string>
+    <string name="overlay_collapsed">已收起</string>
+    <string name="overlay_target_menu">選擇路線或地點</string>
+    <string name="overlay_target_loading">正在載入已儲存地點和路線…</string>
+    <string name="overlay_target_empty">暫無已儲存地點或路線，請先在資料庫新增。</string>
+    <string name="overlay_target_route">路線 · %1$s</string>
+    <string name="overlay_target_location">地點 · %1$s</string>
+    <string name="overlay_target_missing">目標已被刪除，請重新選擇</string>
+    <string name="overlay_target_load_failed">資料庫載入失敗，請重新開啟選單重試</string>
+    <string name="overlay_target_start_failed">目標啟動失敗，請檢查執行模式和授權後重試</string>
+    <string name="overlay_target_open_failed">無法開啟目標選單，請檢查懸浮窗權限</string>
+</resources>

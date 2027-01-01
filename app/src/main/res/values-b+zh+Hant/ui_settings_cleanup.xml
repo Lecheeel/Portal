@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="settings_application_rules">分應用與配置</string>
+    <string name="settings_background_privacy">背景與隱私</string>
+    <string name="settings_updates">版本更新</string>
+    <string name="settings_smooth_summary">彎道減速、平滑加減速，設定速度為上限。下次啟動生效，已儲存場景保留自身引數。</string>
+    <string name="settings_noise_summary">為位置、海拔和精度新增有界微漂移，下次啟動生效。</string>
+    <string name="settings_gms_summary">需 Google Play 服務；失敗時繼續使用 GPS／Network。</string>
+    <string name="settings_fused_summary">額外註冊系統 fused 模擬 Provider，相容性取決於系統；失敗不影響 GPS／Network。</string>
+    <string name="settings_clear_mock_summary">僅標準 Mock 模式。嘗試清除本地模擬標記，系統可能重新標記，不能保證防止回跳。</string>
+    <string name="settings_per_app_summary">選擇不接收模擬定位的應用。</string>
+    <string name="settings_per_app_point_summary">為選定應用指定已儲存位置，其餘應用沿用目前場景。</string>
+    <string name="settings_update_summary">Beta 同時接收測試版與正式版。切回正式通道不會降級已安裝版本。</string>
+    <string name="settings_environment_title">環境與指紋</string>
+    <string name="settings_environment_fingerprint">WiFi 指紋庫</string>
+    <string name="settings_environment_replay">環境生成與回放</string>
+    <string name="settings_environment_ap_range">AP 數需在 3 至 8 之間</string>
+    <string name="settings_wifi_imported">已匯入 %1$d 條 WiFi 指紋</string>
+    <string name="settings_wifi_import_failed">WiFi 指紋匯入失敗：%1$s</string>
+</resources>

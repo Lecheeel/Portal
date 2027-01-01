@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="clear_mock_flag_experiment">提交前清除模擬標記（實驗）</string>
+    <string name="clear_mock_flag_experiment_desc">僅無 root 標準模擬模式；預設開啟，嘗試反射修改本地 Location，失敗不影響上報。系統可能重新標記，不能保證防止回跳。</string>
+    <string name="orbit_motion_experiment">靜止時小半徑圓周運動（實驗）</string>
+    <string name="orbit_motion_experiment_desc">搖桿鬆開後圍繞起點持續繞圈，預設半徑0.20米；僅單點模擬，下次啟動生效。</string>
+</resources>

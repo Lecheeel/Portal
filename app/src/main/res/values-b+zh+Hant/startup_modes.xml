@@ -1,0 +1,27 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="setup_modes_step">第 2 步，共 2 步</string>
+    <string name="setup_modes_title">選擇執行模式</string>
+    <string name="setup_modes_subtitle">根據裝置環境選擇模式，之後可在設定中切換。</string>
+    <string name="setup_modes_back">返回權限設定</string>
+    <string name="setup_mode_standard">APP</string>
+    <string name="setup_mode_standard_detail">無需 Root，使用 Android 模擬位置。</string>
+    <string name="setup_mode_xposed">System</string>
+    <string name="setup_mode_xposed_detail">需要 Xposed 和 Root 權限。裝置支援時自動啟用 Native 擴充套件。</string>
+    <string name="setup_modes_checking">正在檢查裝置條件…</string>
+    <string name="setup_modes_ready">已滿足所選模式的使用條件。</string>
+    <string name="setup_modes_need_developer">先在「關於手機」中連續點選 7 次版本號（部分裝置為系統版本），開啟開發人員選項後返回。</string>
+    <string name="setup_modes_open_about">開啟關於手機</string>
+    <string name="setup_modes_need_mock">在「開發人員選項 › 選擇模擬位置資訊應用」中選擇 Portal（LocationService），然後返回。</string>
+    <string name="setup_modes_open_developer">開啟開發人員選項</string>
+    <string name="setup_modes_need_module">在 Xposed 管理器啟用 Portal，勾選「系統框架」作用域，重啟裝置後重新檢查。</string>
+    <string name="setup_modes_need_android">此模式需要 Android 12 或更高版本。</string>
+    <string name="setup_modes_need_root">驗證 Portal 的 Root 權限。若 Root 管理器彈出授權視窗，請允許。</string>
+    <string name="setup_modes_root_failed">未獲得 Root 權限。請在 Root 管理器中允許 Portal，再重新驗證。</string>
+    <string name="setup_modes_verify_root">驗證 Root 權限</string>
+    <string name="setup_modes_retry">重新檢查</string>
+    <string name="setup_modes_continue">進入 Portal</string>
+    <string name="setup_modes_save_failed">無法儲存執行模式，請重試。</string>
+    <string name="setup_modes_check_failed">無法檢查執行條件，請重試。</string>
+    <string name="setup_modes_native_risk">將啟用 Native 擴充套件。停止模擬後，可能需要重啟裝置才能解除安裝系統 Hook。</string>
+</resources>

@@ -1,0 +1,36 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="ui_library_title">我的資料庫</string>
+    <string name="ui_library_desc">儲存地點，整理路線，隨時啟動場景。</string>
+    <string name="ui_library_search">搜尋名稱或座標</string>
+    <string name="ui_library_empty">還沒有儲存的記錄</string>
+    <string name="ui_library_empty_desc">從地圖建立路線，或匯入已有資料。</string>
+    <string name="ui_library_no_match">沒有匹配的記錄</string>
+    <string name="ui_library_no_match_desc">試試其他名稱或座標。</string>
+    <string name="ui_library_routes">路線</string>
+    <string name="ui_library_scenarios">場景</string>
+    <string name="ui_library_locations">地點</string>
+    <string name="ui_library_more">匯入與匯出</string>
+    <string name="ui_create_route">建立路線</string>
+    <string name="ui_library_count">%1$d 條記錄</string>
+    <string name="ui_settings_title">偏好設定</string>
+    <string name="ui_settings_desc">常用引數集中調整，實驗功能按需開啟。</string>
+    <string name="ui_settings_basic">定位引數</string>
+    <string name="ui_settings_motion">運動與搖桿</string>
+    <string name="ui_settings_channels">定位通道與實驗</string>
+    <string name="ui_settings_hooks">系統 Hook 設定</string>
+    <string name="ui_settings_hooks_desc">這些選項僅供 Xposed 後端使用。</string>
+    <string name="ui_settings_app">背景與版本</string>
+    <string name="ui_point_title">座標定位</string>
+    <string name="ui_point_desc">輸入一個地點，儲存或立即開始模擬。</string>
+    <string name="ui_point_coordinates">WGS84 座標</string>
+    <string name="ui_point_name">位置名稱</string>
+    <string name="ui_point_latitude">緯度 · −90 至 90</string>
+    <string name="ui_point_longitude">經度 · −180 至 180</string>
+    <string name="ui_point_hint">直接使用 GPS 座標，無需地圖服務。</string>
+    <string name="ui_runtime_title">概覽</string>
+    <string name="ui_runtime_desc">檢視模擬狀態，控制播放和排查問題。</string>
+    <string name="ui_drawer_open">開啟導航選單</string>
+    <string name="ui_search_clear">清除搜尋</string>
+    <string name="ui_search_submit">搜尋地點</string>
+</resources>

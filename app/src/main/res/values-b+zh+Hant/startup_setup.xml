@@ -1,0 +1,44 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="setup_title">開始使用 Portal</string>
+    <string name="setup_subtitle">設定定位、通知和背景執行，再選擇地圖服務。</string>
+    <string name="setup_permissions">裝置權限</string>
+    <string name="setup_location">精確位置</string>
+    <string name="setup_location_description">用於顯示目前位置、採集定位環境和驗證定位結果。</string>
+    <string name="setup_notification">通知</string>
+    <string name="setup_notification_description">在通知欄檢視模擬狀態，並直接停止場景。</string>
+    <string name="setup_permissions_hint">接下來會開啟裝置權限對話框和電池最佳化設定。</string>
+    <string name="setup_permissions_denied">請允許精確位置和通知。授權後會繼續引導你設定背景執行。</string>
+    <string name="setup_start_permissions">開始授權</string>
+    <string name="setup_retry_permissions">繼續授權</string>
+    <string name="setup_open_settings">開啟系統設定</string>
+    <string name="setup_permission_granted">已授權</string>
+    <string name="setup_permission_pending">待授權</string>
+    <string name="setup_permission_missing">未授權</string>
+    <string name="setup_background">背景執行</string>
+    <string name="setup_battery">忽略電池最佳化</string>
+    <string name="setup_battery_description">減少螢幕關閉時的系統限制，讓定位場景能繼續更新。</string>
+    <string name="setup_battery_exempt">已豁免</string>
+    <string name="setup_battery_not_exempt">未豁免</string>
+    <string name="setup_background_battery">耗電管理</string>
+    <string name="setup_background_battery_description">在系統設定中允許 Portal 在背景執行。</string>
+    <string name="setup_background_battery_unrestricted">系統目前未報告背景執行限制。</string>
+    <string name="setup_autostart">背景自啟動</string>
+    <string name="setup_autostart_description">在系統的自啟動管理中允許 Portal。</string>
+    <string name="setup_background_restricted">背景受限</string>
+    <string name="setup_open_battery">設定電池最佳化</string>
+    <string name="setup_open_background_battery">開啟耗電管理</string>
+    <string name="setup_open_autostart">開啟背景自啟動設定</string>
+    <string name="setup_skip_background">暫不調整背景設定</string>
+    <string name="setup_maps">地圖服務</string>
+    <string name="setup_maps_description">選擇一個服務。你可以稍後在設定中切換。</string>
+    <string name="setup_map_amap">高德地圖</string>
+    <string name="setup_map_tencent">騰訊地圖</string>
+    <string name="setup_map_amap_privacy">用於地圖、搜尋、路線規劃和真實定位。高德按其政策處理相關位置及裝置資訊。</string>
+    <string name="setup_map_tencent_privacy">用於地圖、地點搜尋、地址查詢和步行規劃。騰訊按其政策處理相關位置、搜尋內容及裝置資訊。</string>
+    <string name="setup_read_map_privacy">檢視%1$s隱私政策</string>
+    <string name="setup_privacy_acknowledgement">繼續即表示你同意%1$s的隱私政策。</string>
+    <string name="setup_enter">同意並繼續</string>
+    <string name="setup_map_error">地圖服務暫時無法啟用，請重試。</string>
+    <string name="setup_open_policy_failed">無法開啟瀏覽器，請訪問 %1$s 檢視政策。</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="environment_guise_description">在 Guise 中虛擬相機 以及自由的修改你的手機型號 指紋 識別符號 運營商 基站 Android ID </string>
+    <string name="environment_guise_action">檢視 Guise</string>
+    <string name="environment_guise_open_failed">無法開啟 Guise 釋出頁面。</string>
+</resources>

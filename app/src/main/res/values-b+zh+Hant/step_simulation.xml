@@ -1,0 +1,25 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="step_simulation">步頻模擬</string>
+    <string name="step_enable">啟用步頻模擬</string>
+    <string name="step_supported_modes">需要 System 模式</string>
+    <string name="step_method">步頻實現</string>
+    <string name="step_method_xposed">Xposed</string>
+    <string name="step_method_native">Native</string>
+    <string name="step_method_xposed_details">在「路由規則」和 Xposed 框架中選擇目標應用，然後重啟目標應用</string>
+    <string name="step_method_native_details">需 Root、arm64 和 Xposed 系統作用域，在系統感測器服務中生效</string>
+    <string name="step_targets_details">需 Xposed：在框架中同時勾選所選應用並重啟應用。步頻方式可在「運動與搖桿」中設定。</string>
+    <string name="step_auto">自動頻率</string>
+    <string name="step_auto_details">按模擬速度、估算步長和步態變化計算</string>
+    <string name="step_fixed_cadence">固定步頻</string>
+    <string name="step_cadence_scale">步頻倍率</string>
+    <string name="step_variation">波動強度</string>
+    <string name="step_per_minute">步/分鐘</string>
+    <string name="step_scale_unit">倍率</string>
+    <string name="step_variation_unit">係數</string>
+    <string name="step_fixed_cadence_range">1–220 步/分鐘，整數</string>
+    <string name="step_cadence_scale_range">0.50–2.00 倍</string>
+    <string name="step_variation_range">0.00–0.50</string>
+    <string name="step_factor_value">%1$.2f</string>
+    <string name="step_frequency_value">%1$d 步/分鐘</string>
+</resources>

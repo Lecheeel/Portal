@@ -1,18 +1,18 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="map_privacy_title">地图服务与隐私</string>
-    <string name="map_privacy_message">地图展示、地点搜索、路线规划和真实定位使用高德地图服务，使用时相关位置及设备信息会由高德按其隐私政策处理。\n\n请先阅读高德隐私政策并选择是否同意。拒绝将退出应用，之后可以重新选择。\n\n可选的 Bugly 崩溃上报默认关闭，可在设置中单独开启。</string>
-    <string name="map_privacy_policy">查看政策</string>
-    <string name="map_privacy_accept">同意并继续</string>
-    <string name="map_privacy_decline">拒绝并退出</string>
-    <string name="map_privacy_no_browser">无法打开浏览器，请访问 lbs.amap.com/pages/privacy/ 查看政策</string>
-    <string name="privacy_save_failed">隐私选择保存失败，请重试</string>
-    <string name="crash_reporting_title">发送崩溃报告</string>
-    <string name="crash_reporting_desc">默认关闭。开启后使用腾讯 Bugly 发送崩溃堆栈和应用运行诊断，帮助修复问题；使用本次安装的随机标识，不使用硬件设备标识。关闭后停止新增崩溃采集和自动任务；已经启动的上传线程（含重试）可能继续，重新启动应用后完全停用。已发送的数据无法撤回。本次运行中关闭后再次开启，将在下次启动应用时生效。</string>
-    <string name="crash_reporting_on">已开启崩溃上报</string>
-    <string name="crash_reporting_off">已关闭崩溃上报</string>
-    <string name="crash_reporting_pending_restart">已保存开启选择，下次启动应用生效；本次运行不会重新启动采集，但之前已启动的上传任务可能继续</string>
-    <string name="crash_reporting_withdraw_failed">关闭未完全完成，请重试。已优先停止新增采集和自动任务，但已启动的上传线程（含重试）可能继续；若保存失败，请再次确认关闭并重新启动应用</string>
-    <string name="crash_reporting_enable_failed">崩溃上报未开启，请重试；若服务已停止，再次开启将在下次启动应用生效</string>
-    <string name="tencent_privacy_message">地图展示、地点搜索、地址查询和步行规划使用腾讯位置服务，相关位置、搜索内容及设备信息会按腾讯隐私政策处理。真实位置通过 Android 系统定位获取。\n\n请先阅读腾讯隐私政策并选择是否同意。拒绝将退出应用。Bugly 崩溃上报仍由设置单独控制，默认关闭。</string>
+    <string name="map_privacy_title">Map services and privacy</string>
+    <string name="map_privacy_message">Portal uses Amap for maps, place search, route planning and real location. Amap processes relevant location and device data under its privacy policy.\n\nRead the Amap privacy policy and decide whether to agree. Declining closes the app. You can choose again later.\n\nOptional Bugly crash reports are off by default. You can enable them separately in Settings.</string>
+    <string name="map_privacy_policy">Read policy</string>
+    <string name="map_privacy_accept">Agree and continue</string>
+    <string name="map_privacy_decline">Decline and exit</string>
+    <string name="map_privacy_no_browser">Could not open a browser. Read the policy at lbs.amap.com/pages/privacy/</string>
+    <string name="privacy_save_failed">Could not save your privacy choice. Try again.</string>
+    <string name="crash_reporting_title">Send crash reports</string>
+    <string name="crash_reporting_desc">Off by default. Tencent Bugly sends crash traces and app diagnostics to help fix issues. It uses a random installation ID, no hardware IDs. Turning this off stops new data collection and automatic tasks. Uploads already started, including retries, may continue until you restart the app. Sent data cannot be recalled. If you turn reporting back on in this session, it takes effect on the next launch.</string>
+    <string name="crash_reporting_on">Crash reporting enabled</string>
+    <string name="crash_reporting_off">Crash reporting disabled</string>
+    <string name="crash_reporting_pending_restart">Saved. Collection will resume on the next launch. Uploads already started may continue.</string>
+    <string name="crash_reporting_withdraw_failed">Could not fully disable reporting. New collection and automatic tasks have stopped, but uploads and retries may continue. If saving failed, turn reporting off again and restart the app.</string>
+    <string name="crash_reporting_enable_failed">Could not enable reporting. Try again. If the service has stopped, enabling it takes effect on the next launch.</string>
+    <string name="tencent_privacy_message">Portal uses Tencent Location Services for maps, place search, address lookup and walking directions. Tencent processes relevant location, search and device data under its privacy policy. Android provides your real location.\n\nRead the Tencent privacy policy and decide whether to agree. Declining closes the app. Bugly crash reporting is controlled separately in Settings and is off by default.</string>
 </resources>

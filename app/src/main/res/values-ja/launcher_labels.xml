@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="icon_standard">F4 · 標準</string>
+    <string name="icon_a">A · 幾何学的な側面</string>
+    <string name="icon_b">B · 上向きの側面</string>
+    <string name="icon_c">C · 斜めから見た本体</string>
+    <string name="icon_e">E · ポータル記号</string>
+    <string name="icon_f">F · ポートの拡大</string>
+    <string name="icon_e5">E5 · 側面の拡大</string>
+    <string name="icon_e6">E6 · 斜めの側面</string>
+    <string name="icon_f5">F5 · ローアングル</string>
+    <string name="icon_g4">G4 · メインポートの拡大</string>
+    <string name="icon_i1">I1 · 一体型の斜めグリップ</string>
+    <string name="icon_i2">I2 · リングと 2 つの点</string>
+    <string name="icon_classic">クラシック</string>
+    <string name="icon_neon">ネオン</string>
+    <string name="icon_title">アプリアイコン</string>
+    <string name="icon_refresh">ホーム画面のアイコン更新には時間がかかる場合があります。</string>
+    <string name="icon_hint">アイコンを変えても位置情報や実行設定は変わりません。ランチャーによっては反映に時間がかかります。</string>
+    <string name="icon_error">アイコンを変更できません。再試行してください。</string>
+</resources>

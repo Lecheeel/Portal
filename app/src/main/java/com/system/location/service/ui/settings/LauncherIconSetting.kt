@@ -1,5 +1,6 @@
 package com.system.location.service.ui.settings
 
+import com.system.location.service.R
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -24,15 +25,15 @@ internal fun LauncherIconSetting(modifier: Modifier = Modifier) {
     var showPicker by rememberSaveable { mutableStateOf(false) }
     var draft by rememberSaveable { mutableStateOf(selected.name) }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
-    PortalActionRow("应用图标", selected.label, onClick = {
+    PortalActionRow(context.getString(R.string.icon_title), context.getString(selected.labelRes), onClick = {
         selected = LauncherIcon.current(context)
         draft = selected.name
         error = null
         showPicker = true
-    }, modifier = modifier, status = "桌面图标可能稍后刷新")
+    }, modifier = modifier, status = context.getString(R.string.icon_refresh))
     if (showPicker) AlertDialog(
         onDismissRequest = { showPicker = false },
-        title = { Text("应用图标") },
+        title = { Text(context.getString(R.string.icon_title)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 LauncherIcon.entries.forEach { icon ->
@@ -47,11 +48,11 @@ internal fun LauncherIconSetting(modifier: Modifier = Modifier) {
                                 Image(painterResource(icon.preview), contentDescription = null, modifier = Modifier.requiredSize(96.dp))
                             }
                         }
-                        Text(icon.label, modifier = Modifier.weight(1f))
+                        Text(context.getString(icon.labelRes), modifier = Modifier.weight(1f))
                         RadioButton(selected = draft == icon.name, onClick = null)
                     }
                 }
-                Text("更换桌面图标不会修改定位或运行设置。部分桌面需要稍候刷新。",
+                Text(context.getString(R.string.icon_hint),
                     style = MaterialTheme.typography.bodySmall)
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             }
@@ -59,8 +60,8 @@ internal fun LauncherIconSetting(modifier: Modifier = Modifier) {
         confirmButton = { TextButton(onClick = {
             runCatching { LauncherIcon.select(context, LauncherIcon.valueOf(draft)) }
                 .onSuccess { selected = LauncherIcon.current(context); showPicker = false }
-                .onFailure { error = "无法更换图标，请重试" }
-        }) { Text("应用") } },
-        dismissButton = { TextButton(onClick = { showPicker = false }) { Text("取消") } },
+                .onFailure { error = context.getString(R.string.icon_error) }
+        }) { Text(context.getString(R.string.action_apply_color)) } },
+        dismissButton = { TextButton(onClick = { showPicker = false }) { Text(context.getString(R.string.common_cancel)) } },
     )
 }

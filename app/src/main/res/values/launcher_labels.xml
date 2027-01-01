@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="icon_standard">F4 · Default</string>
+    <string name="icon_a">A · Geometric profile</string>
+    <string name="icon_b">B · Upward profile</string>
+    <string name="icon_c">C · Angled view</string>
+    <string name="icon_e">E · Portal symbol</string>
+    <string name="icon_f">F · Port close-up</string>
+    <string name="icon_e5">E5 · Enlarged profile</string>
+    <string name="icon_e6">E6 · Diagonal profile</string>
+    <string name="icon_f5">F5 · Low angle</string>
+    <string name="icon_g4">G4 · Main port close-up</string>
+    <string name="icon_i1">I1 · Angled handle</string>
+    <string name="icon_i2">I2 · Ring and two dots</string>
+    <string name="icon_classic">Classic</string>
+    <string name="icon_neon">Neon</string>
+    <string name="icon_title">App icon</string>
+    <string name="icon_refresh">The home screen icon may take a moment to update.</string>
+    <string name="icon_hint">Changing the icon keeps your location and runtime settings. Some launchers take a moment to update.</string>
+    <string name="icon_error">Could not change the icon. Try again.</string>
+</resources>

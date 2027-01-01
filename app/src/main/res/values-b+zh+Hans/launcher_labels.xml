@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="icon_standard">F4 · 默认</string>
+    <string name="icon_a">A · 几何侧影</string>
+    <string name="icon_b">B · 上扬侧影</string>
+    <string name="icon_c">C · 斜视机身</string>
+    <string name="icon_e">E · 传送符号</string>
+    <string name="icon_f">F · 端口特写</string>
+    <string name="icon_e5">E5 · 放大侧影</string>
+    <string name="icon_e6">E6 · 斜向侧影</string>
+    <string name="icon_f5">F5 · 低角斜视</string>
+    <string name="icon_g4">G4 · 主端口特写</string>
+    <string name="icon_i1">I1 · 一体斜柄</string>
+    <string name="icon_i2">I2 · 一环两点</string>
+    <string name="icon_classic">经典版</string>
+    <string name="icon_neon">霓虹版</string>
+    <string name="icon_title">应用图标</string>
+    <string name="icon_refresh">桌面图标可能稍后刷新</string>
+    <string name="icon_hint">更换桌面图标不会修改定位或运行设置。部分桌面需要稍候刷新。</string>
+    <string name="icon_error">无法更换图标，请重试</string>
+</resources>

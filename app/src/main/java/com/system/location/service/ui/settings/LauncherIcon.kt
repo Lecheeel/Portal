@@ -1,26 +1,27 @@
 package com.system.location.service.ui.settings
 
+import androidx.annotation.StringRes
 import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import com.system.location.service.R
 
-internal enum class LauncherIcon(val label: String, val alias: String, val preview: Int, val background: Int) {
-    STANDARD("F4 · 默认", "StandardIcon", R.drawable.portal_icon_f4, R.color.portal_icon_white_background),
-    A("A · 几何侧影", "AIcon", R.drawable.portal_icon_a, R.color.portal_icon_white_background),
-    B("B · 上扬侧影", "BIcon", R.drawable.portal_icon_b, R.color.portal_icon_white_background),
-    C("C · 斜视机身", "CIcon", R.drawable.portal_icon_c, R.color.portal_icon_white_background),
-    E("E · 传送符号", "EIcon", R.drawable.portal_icon_e, R.color.portal_icon_white_background),
-    F("F · 端口特写", "FIcon", R.drawable.portal_icon_f, R.color.portal_icon_white_background),
-    E5("E5 · 放大侧影", "E5Icon", R.drawable.portal_icon_e5, R.color.portal_icon_white_background),
-    E6("E6 · 斜向侧影", "E6Icon", R.drawable.portal_icon_e6, R.color.portal_icon_white_background),
-    F5("F5 · 低角斜视", "F5Icon", R.drawable.portal_icon_f5, R.color.portal_icon_white_background),
-    G4("G4 · 主端口特写", "G4Icon", R.drawable.portal_icon_g4, R.color.portal_icon_white_background),
-    I1("I1 · 一体斜柄", "I1Icon", R.drawable.portal_icon_i1, R.color.portal_icon_white_background),
-    I2("I2 · 一环两点", "I2Icon", R.drawable.portal_icon_i2, R.color.portal_icon_white_background),
-    CLASSIC("经典版", "ClassicIcon", R.drawable.portal_icon_standard, R.color.portal_icon_standard_background),
-    NEON("霓虹版", "NeonIcon", R.drawable.portal_icon_neon, R.color.portal_icon_neon_background);
+internal enum class LauncherIcon(@StringRes val labelRes: Int, val alias: String, val preview: Int, val background: Int) {
+    STANDARD(R.string.icon_standard, "StandardIcon", R.drawable.portal_icon_f4, R.color.portal_icon_white_background),
+    A(R.string.icon_a, "AIcon", R.drawable.portal_icon_a, R.color.portal_icon_white_background),
+    B(R.string.icon_b, "BIcon", R.drawable.portal_icon_b, R.color.portal_icon_white_background),
+    C(R.string.icon_c, "CIcon", R.drawable.portal_icon_c, R.color.portal_icon_white_background),
+    E(R.string.icon_e, "EIcon", R.drawable.portal_icon_e, R.color.portal_icon_white_background),
+    F(R.string.icon_f, "FIcon", R.drawable.portal_icon_f, R.color.portal_icon_white_background),
+    E5(R.string.icon_e5, "E5Icon", R.drawable.portal_icon_e5, R.color.portal_icon_white_background),
+    E6(R.string.icon_e6, "E6Icon", R.drawable.portal_icon_e6, R.color.portal_icon_white_background),
+    F5(R.string.icon_f5, "F5Icon", R.drawable.portal_icon_f5, R.color.portal_icon_white_background),
+    G4(R.string.icon_g4, "G4Icon", R.drawable.portal_icon_g4, R.color.portal_icon_white_background),
+    I1(R.string.icon_i1, "I1Icon", R.drawable.portal_icon_i1, R.color.portal_icon_white_background),
+    I2(R.string.icon_i2, "I2Icon", R.drawable.portal_icon_i2, R.color.portal_icon_white_background),
+    CLASSIC(R.string.icon_classic, "ClassicIcon", R.drawable.portal_icon_standard, R.color.portal_icon_standard_background),
+    NEON(R.string.icon_neon, "NeonIcon", R.drawable.portal_icon_neon, R.color.portal_icon_neon_background);
 
     // Class names use the namespace; packageName can include a debug applicationId suffix.
     fun component(context: Context) = ComponentName(context.packageName,

@@ -46,25 +46,25 @@ class LauncherIconUiTest {
             grantUiPermissions()
             ActivityScenario.launch(MainActivity::class.java).use { scenario ->
                 compose.openPage(scenario, R.id.nav_settings_updates)
-                compose.onNodeWithText("应用图标").performClick()
-                compose.onNode(hasText(LauncherIcon.NEON.label) and isSelectable()).performScrollTo().performClick()
+                compose.onNodeWithText(context.getString(R.string.icon_title)).performClick()
+                compose.onNode(hasText(context.getString(LauncherIcon.NEON.labelRes)) and isSelectable()).performScrollTo().performClick()
                 scenario.recreate()
-                compose.onNode(hasText("霓虹版") and isSelectable()).assertIsSelected()
-                compose.onNodeWithText("取消").performClick()
+                compose.onNode(hasText(context.getString(R.string.icon_neon)) and isSelectable()).assertIsSelected()
+                compose.onNodeWithText(context.getString(R.string.common_cancel)).performClick()
                 assertEntry(LauncherIcon.STANDARD)
-                compose.onNodeWithText("应用图标").performClick()
-                compose.onNode(hasText(LauncherIcon.NEON.label) and isSelectable()).performScrollTo().performClick()
-                compose.onNode(hasText("霓虹版") and isSelectable()).assertIsSelected()
+                compose.onNodeWithText(context.getString(R.string.icon_title)).performClick()
+                compose.onNode(hasText(context.getString(LauncherIcon.NEON.labelRes)) and isSelectable()).performScrollTo().performClick()
+                compose.onNode(hasText(context.getString(R.string.icon_neon)) and isSelectable()).assertIsSelected()
                 android.os.SystemClock.sleep(350)
                 captureUi("launcher-icon-picker")
-                compose.onNodeWithText("应用", useUnmergedTree = true).performClick()
+                compose.onNodeWithText(context.getString(R.string.action_apply_color), useUnmergedTree = true).performClick()
                 compose.waitForIdle()
                 assertEntry(LauncherIcon.NEON)
                 scenario.recreate()
-                compose.onNodeWithText("霓虹版").assertIsDisplayed()
-                compose.onNodeWithText("应用图标").performClick()
-                compose.onNode(hasText(LauncherIcon.STANDARD.label) and isSelectable()).performScrollTo().performClick()
-                compose.onNodeWithText("应用", useUnmergedTree = true).performClick()
+                compose.onNodeWithText(context.getString(R.string.icon_neon)).assertIsDisplayed()
+                compose.onNodeWithText(context.getString(R.string.icon_title)).performClick()
+                compose.onNode(hasText(context.getString(LauncherIcon.STANDARD.labelRes)) and isSelectable()).performScrollTo().performClick()
+                compose.onNodeWithText(context.getString(R.string.action_apply_color), useUnmergedTree = true).performClick()
                 compose.waitForIdle()
                 assertEntry(LauncherIcon.STANDARD)
                 scenario.onActivity { it.requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE }
@@ -73,10 +73,10 @@ class LauncherIconUiTest {
                     scenario.onActivity { landscape = it.resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE }
                     landscape
                 }
-                compose.onNodeWithText("应用图标").performScrollTo().performClick()
-                compose.onNode(hasText(LauncherIcon.G4.label) and isSelectable()).performScrollTo().performClick()
-                compose.onNodeWithText("应用", useUnmergedTree = true).assertIsDisplayed()
-                compose.onNodeWithText("取消").assertIsDisplayed().performClick()
+                compose.onNodeWithText(context.getString(R.string.icon_title)).performScrollTo().performClick()
+                compose.onNode(hasText(context.getString(LauncherIcon.G4.labelRes)) and isSelectable()).performScrollTo().performClick()
+                compose.onNodeWithText(context.getString(R.string.action_apply_color), useUnmergedTree = true).assertIsDisplayed()
+                compose.onNodeWithText(context.getString(R.string.common_cancel)).assertIsDisplayed().performClick()
                 assertEntry(LauncherIcon.STANDARD)
                 scenario.onActivity { it.requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT }
             }
@@ -84,7 +84,7 @@ class LauncherIconUiTest {
             LauncherIcon.select(context, LauncherIcon.NEON)
             ActivityScenario.launch<MainActivity>(Intent(Intent.ACTION_MAIN)
                 .addCategory(Intent.CATEGORY_LAUNCHER).setComponent(LauncherIcon.NEON.component(context))).use {
-                compose.onNodeWithText("开始模拟").assertIsDisplayed()
+                compose.onNodeWithText(context.getString(R.string.home_start)).assertIsDisplayed()
             }
         } finally { LauncherIcon.select(context, original) }
     }

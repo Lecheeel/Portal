@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="capture_loading">正在读取实测回放画像…</string>
+    <string name="capture_missing">实测回放画像不可用；自动和自主模式可继续使用轨道资源或虚拟天空。</string>
+    <string name="capture_stat">统计回放</string>
+    <string name="capture_orbit">广播星历几何</string>
+    <string name="capture_hybrid">广播星历几何 + 统计回放</string>
+    <string name="capture_sky">自主天空仿真</string>
+    <string name="capture_reference">实测回放参考（%1$s，采集地点）：有效池 %2$d 颗，可见 %3$d 颗；不代表模拟地点的当前天空。</string>
+    <string name="capture_dist">回放数量：按实测分布生成。</string>
+    <string name="capture_geometry">回放数量：按采集证据和当前可用几何生成。</string>
+    <string name="capture_met">回放参考下限 %1$d 颗，已满足。</string>
+    <string name="capture_under">回放参考下限 %1$d 颗，此实测池无法满足；自主模式可另选数量保证策略。</string>
+    <string name="capture_read_error">采集记录读取失败：%1$s</string>
+    <string name="capture_saved">已保存真实采集：%1$d 帧，原始测量 %2$d 批，导航电文 %3$d 条</string>
+    <string name="capture_cancelled">采集已取消，保留上次记录</string>
+    <string name="capture_failed">真实卫星采集失败</string>
+    <string name="capture_module">GNSS 操作失败，请检查系统模块连接和场景状态</string>
+    <string name="capture_applied">设置已应用</string>
+    <string name="capture_next">已保存，下次启动 Xposed/Native 场景生效</string>
+    <string name="capture_operation">GNSS 操作失败</string>
+    <string name="capture_waiting">等待采集，当前透传真实卫星数据</string>
+    <string name="capture_frames">有效帧不足 %1$d 帧</string>
+    <string name="capture_window">有效观测窗口不足 30 秒（需要仰角、方位角和正 CN0）</string>
+    <string name="capture_expired">采集画像已过期或系统时间异常</string>
+    <string name="capture_observer">缺少真实观测坐标</string>
+    <string name="capture_sync">有效卫星帧缺少同步观测坐标</string>
+    <string name="capture_horizon">采集包含地平线以下卫星，请重新采集</string>
+    <string name="capture_rejected">采集未达到回放条件：%1$s</string>
+    <string name="capture_startup">无法保存卫星启动设置</string>
+    <string name="capture_choose">尚无卫星采集，请先采集或选择目标天空</string>
+    <string name="capture_unusable">卫星采集不可用：%1$s</string>
+    <string name="capture_unreadable">无法读取卫星采集，请重新采集或选择目标天空</string>
+</resources>

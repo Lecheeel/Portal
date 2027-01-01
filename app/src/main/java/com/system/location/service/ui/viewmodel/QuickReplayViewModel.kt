@@ -1,5 +1,6 @@
 package com.system.location.service.ui.viewmodel
 
+import com.system.location.service.gnss.captureIssue
 import androidx.core.content.ContextCompat
 import com.system.location.service.R
 import android.app.Application
@@ -82,7 +83,7 @@ class QuickReplayViewModel(application: Application) : AndroidViewModel(applicat
                 val quality = withContext(Dispatchers.Default) {
                     GnssCaptureValidator.validate(capture, System.currentTimeMillis())
                 }
-                check(quality.eligible) { localized.getString(R.string.replay_bad_capture, quality.issues.joinToString(", ")) }
+                check(quality.eligible) { localized.getString(R.string.replay_bad_capture, quality.issues.joinToString(transform = localized::captureIssue)) }
             }
             context.sharedPrefs.edit().apply {
                 putBoolean("gnssReplayOnStart", mode != null)

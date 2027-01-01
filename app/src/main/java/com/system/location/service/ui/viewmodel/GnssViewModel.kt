@@ -1,5 +1,7 @@
 package com.system.location.service.ui.viewmodel
 
+import androidx.core.content.ContextCompat
+import com.system.location.service.R
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -24,6 +26,7 @@ enum class GnssSetting { GEOFENCE, FROM_LOCATION, NMEA }
 
 /** Owns control commands and saved preferences independently of the satellite tab's composition. */
 class GnssViewModel(application: Application) : AndroidViewModel(application) {
+    private val localized get() = ContextCompat.getContextForLanguage(getApplication<Application>())
     private val mutableState = MutableStateFlow(readPreferences())
     val state = mutableState.asStateFlow()
 
@@ -47,7 +50,7 @@ class GnssViewModel(application: Application) : AndroidViewModel(application) {
             if (accepted) getApplication<Application>().gnssReplayOnStart = enabled
             mutableState.value = state.value.copy(
                 running = ScenarioRuntime.gnssMockRunning(),
-                message = if (accepted) null else "GNSS 操作失败，请检查系统模块连接和场景状态",
+                message = if (accepted) null else localized.getString(R.string.capture_module),
             )
         }
     }
@@ -63,8 +66,8 @@ class GnssViewModel(application: Application) : AndroidViewModel(application) {
         mutableState.value = readPreferences().copy(running = state.value.running)
         runCommand {
             val applied = ScenarioRuntime.applyConfigNow()
-            mutableState.value = state.value.copy(running = ScenarioRuntime.gnssMockRunning(), message = if (applied) "设置已应用"
-                else "已保存，下次启动 Xposed/Native 场景生效")
+            mutableState.value = state.value.copy(running = ScenarioRuntime.gnssMockRunning(), message = if (applied) localized.getString(R.string.capture_applied)
+                else localized.getString(R.string.capture_next))
         }
     }
 
@@ -73,7 +76,7 @@ class GnssViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             try { action() }
             catch (cancelled: CancellationException) { throw cancelled }
-            catch (error: Exception) { mutableState.value = state.value.copy(message = error.message ?: "GNSS 操作失败") }
+            catch (error: Exception) { mutableState.value = state.value.copy(message = error.message ?: localized.getString(R.string.capture_operation)) }
             finally { mutableState.value = state.value.copy(busy = false) }
         }
     }

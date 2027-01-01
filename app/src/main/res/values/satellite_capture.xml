@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="capture_loading">Loading measured replay profile…</string>
+    <string name="capture_missing">Measured replay profile unavailable. Automatic and autonomous modes can still use orbital data or a virtual sky.</string>
+    <string name="capture_stat">Statistical replay</string>
+    <string name="capture_orbit">Broadcast ephemeris geometry</string>
+    <string name="capture_hybrid">Broadcast ephemeris geometry + statistical replay</string>
+    <string name="capture_sky">Autonomous sky simulation</string>
+    <string name="capture_reference">Replay at the capture location (%1$s): %2$d available, %3$d visible. This does not show the current sky at the simulated location.</string>
+    <string name="capture_dist">Replay count follows the measured distribution.</string>
+    <string name="capture_geometry">Replay count uses captured data and available satellite geometry.</string>
+    <string name="capture_met">Replay minimum met: %1$d satellites.</string>
+    <string name="capture_under">This capture cannot meet the replay minimum of %1$d satellites. Autonomous mode offers a minimum count policy.</string>
+    <string name="capture_read_error">Could not read capture: %1$s</string>
+    <string name="capture_saved">Capture saved: %1$d frames, %2$d raw measurement batches, %3$d navigation messages</string>
+    <string name="capture_cancelled">Capture canceled. Previous recording kept.</string>
+    <string name="capture_failed">Satellite capture failed</string>
+    <string name="capture_module">GNSS operation failed. Check the system module connection and scenario status.</string>
+    <string name="capture_applied">Settings applied</string>
+    <string name="capture_next">Saved. Applies on the next Xposed or Native scenario start.</string>
+    <string name="capture_operation">GNSS operation failed</string>
+    <string name="capture_waiting">Waiting for capture. Real satellite data is currently passed through.</string>
+    <string name="capture_frames">Fewer than %1$d valid frames</string>
+    <string name="capture_window">Less than 30 seconds of valid observations. Elevation, azimuth and positive CN0 are required.</string>
+    <string name="capture_expired">Capture expired or device time incorrect</string>
+    <string name="capture_observer">Actual observation coordinates missing</string>
+    <string name="capture_sync">Valid satellite frames lack synchronized observation coordinates</string>
+    <string name="capture_horizon">Capture includes satellites below the horizon. Record again.</string>
+    <string name="capture_rejected">Capture does not meet replay requirements: %1$s</string>
+    <string name="capture_startup">Could not save satellite startup settings</string>
+    <string name="capture_choose">No satellite capture. Record first or choose Sky at target.</string>
+    <string name="capture_unusable">Satellite capture unavailable: %1$s</string>
+    <string name="capture_unreadable">Cannot read satellite capture. Record again or choose Sky at target.</string>
+</resources>

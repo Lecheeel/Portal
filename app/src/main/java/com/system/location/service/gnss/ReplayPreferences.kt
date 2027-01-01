@@ -1,5 +1,7 @@
 package com.system.location.service.gnss
 
+import androidx.core.content.ContextCompat
+import com.system.location.service.R
 import android.content.Context
 import com.system.location.service.ext.sharedPrefs
 import com.system.location.service.core.gnss.GnssCaptureStore
@@ -32,7 +34,7 @@ internal suspend fun Context.applySatelliteStartupDefaults(systemModuleActive: B
                     is Boolean -> putBoolean(key, value)
                     is String -> putString(key, value)
                 } }
-            }.commit()) { "无法保存卫星启动设置" }
+            }.commit()) { ContextCompat.getString(this@applySatelliteStartupDefaults, R.string.capture_startup) }
         }
     }
 }
@@ -40,10 +42,11 @@ internal suspend fun Context.applySatelliteStartupDefaults(systemModuleActive: B
 /** Called off the main thread, including every start, since receiver evidence expires. */
 internal fun Context.gnssReplayProblem(): String? {
     if (!gnssReplayOnStart || sharedPrefs.getString("gnssSimulationMode", "AUTONOMOUS") != "REPLAY") return null
+    val localized = ContextCompat.getContextForLanguage(this)
     return try {
         val capture = GnssCaptureStore(File(noBackupFilesDir, "gnss/receiver-capture.json")).load()
-            ?: return "尚无卫星采集，请先采集或选择目标天空"
+            ?: return localized.getString(R.string.capture_choose)
         GnssCaptureValidator.validate(capture, System.currentTimeMillis()).takeUnless { it.eligible }
-            ?.let { "卫星采集不可用：${it.issues.joinToString("；")}" }
-    } catch (_: Exception) { "无法读取卫星采集，请重新采集或选择目标天空" }
+            ?.let { localized.getString(R.string.capture_unusable, it.issues.joinToString(transform = localized::captureIssue)) }
+    } catch (_: Exception) { localized.getString(R.string.capture_unreadable) }
 }

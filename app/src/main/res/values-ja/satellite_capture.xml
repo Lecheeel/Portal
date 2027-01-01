@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="capture_loading">実測再生プロファイルを読み込み中…</string>
+    <string name="capture_missing">実測再生プロファイルがありません。自動・自律モードでは軌道データまたは仮想の空を引き続き使用できます。</string>
+    <string name="capture_stat">統計再生</string>
+    <string name="capture_orbit">放送暦による衛星配置</string>
+    <string name="capture_hybrid">放送暦による衛星配置と統計再生</string>
+    <string name="capture_sky">自律的な衛星配置シミュレーション</string>
+    <string name="capture_reference">記録地点での再生参考値（%1$s）：有効 %2$d 機、可視 %3$d 機。模擬地点の現在の空とは異なります。</string>
+    <string name="capture_dist">再生数は実測分布に基づきます。</string>
+    <string name="capture_geometry">記録データと利用可能な衛星配置に基づいて再生数を決定します。</string>
+    <string name="capture_met">再生の目安である下限 %1$d 機を満たしています。</string>
+    <string name="capture_under">実測データでは再生の目安の下限 %1$d 機を満たせません。自律モードで数量優先を選択できます。</string>
+    <string name="capture_read_error">記録を読み込めません：%1$s</string>
+    <string name="capture_saved">実測記録を保存しました：%1$d フレーム、生測定値 %2$d バッチ、航法メッセージ %3$d 件</string>
+    <string name="capture_cancelled">記録をキャンセルしました。前回の記録を保持します。</string>
+    <string name="capture_failed">衛星の実測に失敗しました</string>
+    <string name="capture_module">GNSS 操作に失敗しました。システムモジュールの接続とシナリオの状態を確認してください。</string>
+    <string name="capture_applied">設定を適用しました</string>
+    <string name="capture_next">保存しました。次の Xposed / Native シナリオ開始時に適用します。</string>
+    <string name="capture_operation">GNSS 操作に失敗しました</string>
+    <string name="capture_waiting">記録待ちです。現在は実際の衛星データをそのまま使用しています。</string>
+    <string name="capture_frames">有効なフレームが %1$d 未満です</string>
+    <string name="capture_window">有効な観測が 30 秒未満です。仰角、方位角、正の CN0 が必要です。</string>
+    <string name="capture_expired">記録が期限切れか端末の時刻が正しくありません</string>
+    <string name="capture_observer">実際の観測座標がありません</string>
+    <string name="capture_sync">有効な衛星フレームに同期した観測座標がありません</string>
+    <string name="capture_horizon">地平線下の衛星を含んでいます。再度記録してください。</string>
+    <string name="capture_rejected">記録が再生条件を満たしていません：%1$s</string>
+    <string name="capture_startup">衛星の起動設定を保存できません</string>
+    <string name="capture_choose">衛星記録がありません。記録するか「対象地点の空」を選択してください。</string>
+    <string name="capture_unusable">衛星記録を使用できません：%1$s</string>
+    <string name="capture_unreadable">衛星記録を読み込めません。再度記録するか「対象地点の空」を選択してください。</string>
+</resources>

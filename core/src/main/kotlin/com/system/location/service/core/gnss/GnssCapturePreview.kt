@@ -5,7 +5,7 @@ enum class GnssCapturePlaybackState { WAITING_FOR_CAPTURE, INVALID_CAPTURE, READ
 data class GnssCapturePreview(
     val state: GnssCapturePlaybackState,
     val frame: ReceiverGnssFrame? = null,
-    val issues: List<String> = emptyList(),
+    val issues: List<CaptureIssue> = emptyList(),
 )
 
 /** Production model evaluated at the captured observer, not the active route's target location. */
@@ -16,7 +16,7 @@ class GnssCapturePreviewer(private val capture: GnssCapture?) {
         currentBootCount: Int? = null): GnssCapturePreview {
         require(atMillis >= 0 && minimumSatellites in 0..GnssFrame.MAX_SATELLITES)
         val source = capture ?: return GnssCapturePreview(GnssCapturePlaybackState.WAITING_FOR_CAPTURE,
-            issues = listOf("等待采集，当前透传真实卫星数据"))
+            issues = listOf(CaptureIssue.WAITING))
         val quality = GnssCaptureValidator.validate(source, atMillis)
         if (!quality.eligible) return GnssCapturePreview(GnssCapturePlaybackState.INVALID_CAPTURE,
             issues = quality.issues)

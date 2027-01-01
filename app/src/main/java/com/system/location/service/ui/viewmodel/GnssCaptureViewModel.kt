@@ -1,5 +1,7 @@
 package com.system.location.service.ui.viewmodel
 
+import androidx.core.content.ContextCompat
+import com.system.location.service.R
 import android.app.Application
 import android.os.SystemClock
 import android.provider.Settings
@@ -35,6 +37,7 @@ data class GnssCaptureUiState(
 )
 
 class GnssCaptureViewModel(application: Application) : AndroidViewModel(application) {
+    private val localized get() = ContextCompat.getContextForLanguage(getApplication<Application>())
     private val repository = GnssCaptureRepository(application)
     private val collector = GnssReceiverCollector(application)
     private val mutableState = MutableStateFlow(GnssCaptureUiState())
@@ -75,7 +78,7 @@ class GnssCaptureViewModel(application: Application) : AndroidViewModel(applicat
             throw cancelled
         } catch (error: Exception) {
             previewer = GnssCapturePreviewer(null)
-            mutableState.value = state.value.copy(profile = null, message = "采集记录读取失败：${error.message}")
+            mutableState.value = state.value.copy(profile = null, message = localized.getString(R.string.capture_read_error, error.message.orEmpty()))
         } finally { mutableState.value = state.value.copy(loading = false) }
     }
 
@@ -90,12 +93,12 @@ class GnssCaptureViewModel(application: Application) : AndroidViewModel(applicat
                     accept(capture)
                 }
                 mutableState.value = state.value.copy(
-                    message = "已保存真实采集：${capture.frames.size} 帧，原始测量 ${capture.measurements.size} 批，导航电文 ${capture.navigation.size} 条")
+                    message = localized.getString(R.string.capture_saved, capture.frames.size, capture.measurements.size, capture.navigation.size))
             } catch (cancelled: CancellationException) {
-                mutableState.value = state.value.copy(message = "采集已取消，保留上次记录")
+                mutableState.value = state.value.copy(message = localized.getString(R.string.capture_cancelled))
                 throw cancelled
             } catch (error: Exception) {
-                mutableState.value = state.value.copy(message = error.message ?: "真实卫星采集失败")
+                mutableState.value = state.value.copy(message = error.message ?: localized.getString(R.string.capture_failed))
             } finally { mutableState.value = state.value.copy(collecting = false) }
         }
     }

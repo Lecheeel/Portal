@@ -1,5 +1,6 @@
 package com.system.location.service.core
 
+import com.system.location.service.core.gnss.CaptureIssue
 import com.system.location.service.core.geo.Wgs84
 import com.system.location.service.core.gnss.*
 import org.junit.Assert.*
@@ -28,9 +29,9 @@ class GnssCaptureQualityTest {
         })
         val quality = GnssCaptureValidator.validate(noSignal, 62000)
         assertFalse(quality.eligible)
-        assertTrue(quality.issues.any { it.contains("正 CN0") })
+        assertTrue(CaptureIssue.WINDOW in quality.issues)
         assertFalse("Coordinates exist; missing signal must not be reported as missing position",
-            quality.issues.any { it.contains("观测坐标") })
+            quality.issues.any { it == CaptureIssue.OBSERVER || it == CaptureIssue.SYNC })
     }
 
     @Test fun coordinatesOnZeroSignalFramesCannotAuthorizeUnlocatedSignalFrames() {
@@ -41,10 +42,10 @@ class GnssCaptureQualityTest {
         })
         val quality = GnssCaptureValidator.validate(unpaired, 62000)
         assertFalse(quality.eligible)
-        assertTrue(quality.issues.contains("有效卫星帧缺少同步观测坐标"))
-        assertFalse(quality.issues.contains("缺少真实观测坐标"))
+        assertTrue(quality.issues.contains(CaptureIssue.SYNC))
+        assertFalse(quality.issues.contains(CaptureIssue.OBSERVER))
         val absent = original.copy(frames = original.frames.map { it.copy(observer = null) })
-        assertTrue(GnssCaptureValidator.validate(absent, 62000).issues.contains("缺少真实观测坐标"))
+        assertTrue(GnssCaptureValidator.validate(absent, 62000).issues.contains(CaptureIssue.OBSERVER))
     }
 
     @Test fun correlatedRepeatsDoNotCreateFalsePrecisionInShortCaptures() {

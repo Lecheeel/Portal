@@ -4,8 +4,8 @@
     <string name="dialog_export_ok">診斷日誌已匯出</string>
     <string name="dialog_export_failed">日誌匯出失敗</string>
     <string name="dialog_app_limit">最多選擇 128 個應用程式</string>
-    <string name="dialog_read_rules">原有應用規則無法讀取，未覆蓋配置</string>
-    <string name="dialog_invalid_rules">規則無效或超過應用數量限制，未修改配置</string>
+    <string name="dialog_read_rules">原有應用程式規則無法讀取，未覆蓋設定</string>
+    <string name="dialog_invalid_rules">規則無效或超過應用數量限制，未修改設定</string>
     <string name="policy_allow">白名單</string>
     <string name="policy_deny">黑名單</string>
     <string name="dialog_sensor_targets">感測器目標應用程式</string>

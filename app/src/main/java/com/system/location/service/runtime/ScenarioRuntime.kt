@@ -1,5 +1,6 @@
 package com.system.location.service.runtime
 
+import com.system.location.service.core.runtime.ScenarioNotice
 import android.content.Context
 import android.content.Intent
 import android.location.LocationManager
@@ -63,6 +64,7 @@ object ScenarioRuntime {
     internal class MockWirelessReminder(val scenarioId: String, val startedAt: Long?)
 
     private val context get() = LocationServiceApp.appContext
+    private val localized get() = ContextCompat.getContextForLanguage(context)
 
     /** Serialize system configuration with runtime commands; a Mock Provider session has no Hook config. */
     suspend fun applyConfigNow(): Boolean {
@@ -118,7 +120,7 @@ object ScenarioRuntime {
             // A Root prompt can outlive the location lease. Keep publishing while Native prepares.
             val prepared = withContext(Dispatchers.IO) {
                 val manager = context.getSystemService(LocationManager::class.java)
-                if (manager == null) BackendResult.Failure("STEP_MODULE", "定位服务不可用")
+                if (manager == null) BackendResult.Failure("STEP_MODULE", localized.getString(R.string.collect_service))
                 else NativeSensorSession.prepare(context, manager)
             }
             if (prepared is BackendResult.Failure) return@withLock prepared
@@ -140,7 +142,7 @@ object ScenarioRuntime {
         val manager = context.getSystemService(LocationManager::class.java)
         val status = manager?.let(MockServiceHelper::runtimeStatus)
         if (manager == null || status?.getBoolean("step_simulation_supported") != true) {
-            return BackendResult.Failure("STEP_MODULE", "步频设置无法应用", "检查并启用当前版本的 Xposed 系统模块")
+            return BackendResult.Failure("STEP_MODULE", localized.getString(R.string.scene_step_error), localized.getString(R.string.scene_check_module))
         }
         val startNative = backend == BackendType.XPOSED && settings.usesNative && !status.getBoolean("native_enabled")
         if (startNative) {
@@ -149,7 +151,7 @@ object ScenarioRuntime {
         }
         if (!MockServiceHelper.putStepSimulation(manager, settings)) {
             if (startNative) MockServiceHelper.setNativeEnabled(manager, false)
-            return BackendResult.Failure("STEP_CONFIG", "步频设置未生效", "检查系统模块连接后重试")
+            return BackendResult.Failure("STEP_CONFIG", localized.getString(R.string.scene_step_inactive), localized.getString(R.string.system_check))
         }
         return BackendResult.Success
     }
@@ -216,7 +218,26 @@ object ScenarioRuntime {
     }, object : RuntimeClock {
         override fun nanos() = SystemClock.elapsedRealtimeNanos()
         override fun millis() = System.currentTimeMillis()
-    }, diagnosticBatchSink = { events -> writer.enqueue(events) })
+    }, diagnosticBatchSink = { events -> writer.enqueue(events) }, text = { notice, args ->
+        val id = when (notice) {
+            ScenarioNotice.PARAMETERS -> R.string.scene_parameters
+            ScenarioNotice.REBUILT -> R.string.scene_rebuilt
+            ScenarioNotice.LOG -> R.string.scene_log
+            ScenarioNotice.DIAGNOSE -> R.string.scene_diagnose
+            ScenarioNotice.RESELECT -> R.string.scene_reselect
+            ScenarioNotice.CLEAN -> R.string.scene_clean
+            ScenarioNotice.CLEANUP -> R.string.scene_cleanup
+            ScenarioNotice.RESTART -> R.string.scene_restart
+            ScenarioNotice.RETRY -> R.string.scene_retry
+            ScenarioNotice.RECENT -> R.string.scene_recent
+            ScenarioNotice.HEALTH -> R.string.scene_health
+            ScenarioNotice.START_HOLD -> R.string.scene_start_hold
+            ScenarioNotice.END_HOLD -> R.string.scene_end_hold
+            ScenarioNotice.DONE -> R.string.scene_done
+            ScenarioNotice.RELEASED -> R.string.scene_released
+        }
+        localized.getString(id, *args)
+    })
     val state = controller.state
     val diagnostics = controller.diagnostics
     private val pendingMockWirelessReminder = MutableStateFlow<MockWirelessReminder?>(null)
@@ -231,23 +252,23 @@ object ScenarioRuntime {
     private val serviceStarts = ServiceStartGate()
     private var startupBurst: StartupBurst? = null
     private val lifecycle = RuntimeCommandLifecycle({ state.value }, {
-        check(preferences.edit().putBoolean("interrupted", false).commit()) { "无法清除运行标记" }
+        check(preferences.edit().putBoolean("interrupted", false).commit()) { localized.getString(R.string.scene_flag_clear) }
     }, { finishService() })
     private val initialized by lazy {
         scope.async {
             scope.launch { writer.failure.collect { controller.reportDiagnosticStorageFailure(it) } }
             withContext(Dispatchers.IO) {
                 runCatching { journal.read() }.onSuccess { controller.restoreDiagnostics(it) }
-                    .onFailure { controller.note("DIAGNOSTIC_STORAGE", "FAILED", it.message ?: "历史日志读取失败") }
+                    .onFailure { controller.note("DIAGNOSTIC_STORAGE", "FAILED", it.message ?: localized.getString(R.string.scene_history)) }
                 runCatching { configStore.load() }.getOrNull()?.let { saved ->
-                    controller.note("CONFIG_STORE", "INFO", "最近配置已恢复 rev=${saved.revision}")
+                    controller.note("CONFIG_STORE", "INFO", localized.getString(R.string.scene_restored, saved.revision))
                 }
             }
             val selected = runCatching { BackendType.valueOf(preferences.getString("backend", "MOCK_PROVIDER")!!) }
                 .getOrDefault(BackendType.MOCK_PROVIDER)
             controller.selectBackend(selected)
             if (preferences.getBoolean("interrupted", false)) {
-                controller.recoverInterrupted(selected, "上次场景未正常结束，运行进程已中断")
+                controller.recoverInterrupted(selected, localized.getString(R.string.scene_interrupted))
             }
         }
     }
@@ -300,7 +321,7 @@ object ScenarioRuntime {
                 }
                 withTimeout(10_000) { ready.await() }
             }
-            check(preferences.edit().putBoolean("interrupted", true).commit()) { "无法持久化运行标记" }
+            check(preferences.edit().putBoolean("interrupted", true).commit()) { localized.getString(R.string.scene_flag_save) }
             controller.configureOrbit(context.experimentalOrbitMotion, context.experimentalOrbitRadius, context.orbitPeriodSeconds)
             val started = controller.start(frozen, routeEndPosition = context.routeEndPosition)
             if (started) {
@@ -333,7 +354,7 @@ object ScenarioRuntime {
                             updatedAtMillis = System.currentTimeMillis(),
                             replayEnvironmentJson = context.environmentReplayJson.takeIf { it.isNotBlank() },
                         ))
-                    }.onFailure { controller.note("CONFIG_STORE", "FAILED", it.message ?: "配置保存失败") }
+                    }.onFailure { controller.note("CONFIG_STORE", "FAILED", it.message ?: localized.getString(R.string.scene_config)) }
                 }
             }
             started.also {
@@ -349,7 +370,7 @@ object ScenarioRuntime {
 
     private suspend fun failStart(error: Exception): Boolean {
         controller.reportFailure(BackendResult.Failure("FOREGROUND_SERVICE", error.message ?: error.javaClass.simpleName,
-            "在应用前台启动，并授予精确位置权限"))
+            localized.getString(R.string.scene_foreground)))
         return false
     }
     fun pause() = command { startupBurst = null; controller.pause() }
@@ -362,9 +383,11 @@ object ScenarioRuntime {
                 appendLine("LocationService ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) revision=${BuildConfig.GIT_REVISION}")
                 appendLine("Android ${Build.VERSION.RELEASE} API ${Build.VERSION.SDK_INT}")
                 appendLine(BackgroundGuidance.diagnosticStatus(context))
-                appendLine("状态=${state.value.phase} 后端=${state.value.backend} 配置间隔=${controller.intervalMs}ms")
-                appendLine("当前偏好（运行场景可能持有启动时快照）：GMS=${context.gmsMockEnabled} 系统Fused=${context.platformFusedEnabled} 密集启动=${context.startupBurstEnabled} 清除标记=${context.experimentalClearMockFlag} 平滑运动=${context.smoothRouteMotion} 圆周=${context.experimentalOrbitMotion} 半径=${context.experimentalOrbitRadius}m 周期=${context.orbitPeriodSeconds}s")
-                appendLine("以下是 API 提交及运行诊断，不能证明目标 App 接受定位。")
+                appendLine(localized.getString(R.string.scene_status, state.value.phase, state.value.backend, controller.intervalMs))
+                appendLine(localized.getString(R.string.scene_prefs, context.gmsMockEnabled, context.platformFusedEnabled,
+                    context.startupBurstEnabled, context.experimentalClearMockFlag, context.smoothRouteMotion,
+                    context.experimentalOrbitMotion, context.experimentalOrbitRadius, context.orbitPeriodSeconds))
+                appendLine(localized.getString(R.string.scene_notice))
                 controller.diagnostics.value.forEach { appendLine("${java.time.Instant.ofEpochMilli(it.timestamp)} ${it.backend} ${it.stage} ${it.result}: ${it.reason} ${it.suggestion}") }
             }
                 .let(DiagnosticExportRedactor::redact)
@@ -422,7 +445,7 @@ object ScenarioRuntime {
         service = null
         command {
             // An old service can finish destruction after a replacement has attached.
-            if (service == null) controller.interrupted("前台服务已被系统终止，场景已中断")
+            if (service == null) controller.interrupted(localized.getString(R.string.scene_killed))
             false
         }
     }

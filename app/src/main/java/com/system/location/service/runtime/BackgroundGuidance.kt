@@ -50,7 +50,8 @@ object BackgroundGuidance {
 
     fun diagnosticStatus(context: Context): String {
         val state = inspect(context)
-        return "后台状态：系统限制后台=${isRestricted(context)}；电池优化豁免=${state.batteryUnrestricted}；精确位置权限=${state.locationGranted}；通知=${state.notificationsEnabled}"
+        return ContextCompat.getContextForLanguage(context).getString(R.string.scene_background,
+            isRestricted(context), state.batteryUnrestricted, state.locationGranted, state.notificationsEnabled)
     }
     fun show(context: Context) {
         val dialog = PortalDialog(context)

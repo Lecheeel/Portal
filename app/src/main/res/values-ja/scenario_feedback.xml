@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scene_parameters">地点数=%1$s、速度上限=%2$s m/s、滑らかな移動=%3$s、間隔=%4$s ms、円運動=%5$s 半径=%6$s m 周期=%7$s 秒</string>
+    <string name="scene_rebuilt">位置情報チャンネルを再構築し初回送信しました。シナリオ、進捗、一時停止状態は保持します。受信側の採用や模擬フラグの解除は未確認です。</string>
+    <string name="scene_log">診断ログを保存できません</string>
+    <string name="scene_diagnose">診断に失敗しました</string>
+    <string name="scene_reselect">バックエンドを選び直してシナリオを開始してください。</string>
+    <string name="scene_clean">バックエンドの残存リソースを解放しました</string>
+    <string name="scene_cleanup">クリーンアップ未完了：%1$s</string>
+    <string name="scene_restart">シナリオを再開</string>
+    <string name="scene_retry">バックエンドの権限または接続を復元し、停止を再試行してください。</string>
+    <string name="scene_recent">最新の位置情報サンプルをバックエンドに送信しました</string>
+    <string name="scene_health">送信=%1$s、設定間隔=%2$s ms、直近の間隔=%3$s ms、最大間隔=%4$s ms、直近の所要時間=%5$s ms、遅延回数=%6$s。API 送信のみを示し、対象アプリでの採用は未確認です。</string>
+    <string name="scene_start_hold">ルートが終了し、始点に留まっています。シミュレーションを停止するとプロバイダを解放します。</string>
+    <string name="scene_end_hold">ルートが終了し、終点に留まっています。シミュレーションを停止するとプロバイダを解放します。</string>
+    <string name="scene_done">バックエンド操作完了</string>
+    <string name="scene_released">バックエンドを停止しリソースを解放しました</string>
+    <string name="scene_step_error">歩調設定を適用できません</string>
+    <string name="scene_check_module">現行の Xposed システムモジュールを確認して有効にしてください。</string>
+    <string name="scene_step_inactive">歩調設定が反映されていません</string>
+    <string name="scene_flag_clear">実行状態を解除できません</string>
+    <string name="scene_history">ログ履歴を読み込めません</string>
+    <string name="scene_restored">前回の設定を復元しました rev=%1$s</string>
+    <string name="scene_interrupted">実行プロセスが中断され、前回のシナリオが正常に終了しませんでした。</string>
+    <string name="scene_flag_save">実行状態を保存できません</string>
+    <string name="scene_config">設定を保存できません</string>
+    <string name="scene_foreground">アプリを前面に表示して開始し、正確な位置情報の権限を許可してください。</string>
+    <string name="scene_status">状態=%1$s バックエンド=%2$s 設定間隔=%3$s ms</string>
+    <string name="scene_prefs">現在の設定（実行中は開始時の値が使われる場合があります）：GMS=%1$s システム Fused=%2$s 高頻度起動=%3$s フラグ解除=%4$s 滑らかな移動=%5$s 円運動=%6$s 半径=%7$s m 周期=%8$s 秒</string>
+    <string name="scene_notice">以下は API 送信と実行診断の記録です。対象アプリが位置情報を採用したかは確認できません。</string>
+    <string name="scene_killed">システムがフォアグラウンドサービスを停止したためシナリオが中断されました。</string>
+    <string name="scene_background">バックグラウンド：制限=%1$s、電池最適化の対象外=%2$s、正確な位置情報=%3$s、通知=%4$s</string>
+</resources>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scene_parameters">路线点数=%1$s；速度上限=%2$sm/s；平滑运动=%3$s；间隔=%4$sms；圆周=%5$s 半径=%6$sm 周期=%7$ss</string>
+    <string name="scene_rebuilt">定位通道已重建并完成首次提交；保留场景、进度及暂停状态，不代表接收端采用或标记已清除</string>
+    <string name="scene_log">诊断日志保存失败</string>
+    <string name="scene_diagnose">诊断失败</string>
+    <string name="scene_reselect">重新选择后端并启动场景</string>
+    <string name="scene_clean">后端残留资源已清理</string>
+    <string name="scene_cleanup">清理未完成: %1$s</string>
+    <string name="scene_restart">重新启动场景</string>
+    <string name="scene_retry">恢复后端授权或连接，然后重试停止</string>
+    <string name="scene_recent">最近定位样本已提交至后端</string>
+    <string name="scene_health">提交=%1$s；设定间隔=%2$sms；最近间隔=%3$sms；最大间隔=%4$sms；最近耗时=%5$sms；延迟次数=%6$s；仅表示后端 API 提交，不表示目标应用采用</string>
+    <string name="scene_start_hold">路线已结束；已停留在起点，停止模拟可清理定位通道</string>
+    <string name="scene_end_hold">路线已结束；已停留在终点，停止模拟可清理定位通道</string>
+    <string name="scene_done">后端操作完成</string>
+    <string name="scene_released">后端已停止并释放资源</string>
+    <string name="scene_step_error">步频设置无法应用</string>
+    <string name="scene_check_module">检查并启用当前版本的 Xposed 系统模块</string>
+    <string name="scene_step_inactive">步频设置未生效</string>
+    <string name="scene_flag_clear">无法清除运行标记</string>
+    <string name="scene_history">历史日志读取失败</string>
+    <string name="scene_restored">最近配置已恢复 rev=%1$s</string>
+    <string name="scene_interrupted">上次场景未正常结束，运行进程已中断</string>
+    <string name="scene_flag_save">无法持久化运行标记</string>
+    <string name="scene_config">配置保存失败</string>
+    <string name="scene_foreground">在应用前台启动，并授予精确位置权限</string>
+    <string name="scene_status">状态=%1$s 后端=%2$s 配置间隔=%3$sms</string>
+    <string name="scene_prefs">当前偏好（运行场景可能持有启动时快照）：GMS=%1$s 系统Fused=%2$s 密集启动=%3$s 清除标记=%4$s 平滑运动=%5$s 圆周=%6$s 半径=%7$sm 周期=%8$ss</string>
+    <string name="scene_notice">以下是 API 提交及运行诊断，不能证明目标 App 接受定位。</string>
+    <string name="scene_killed">前台服务已被系统终止，场景已中断</string>
+    <string name="scene_background">后台状态：系统限制后台=%1$s；电池优化豁免=%2$s；精确位置权限=%3$s；通知=%4$s</string>
+</resources>

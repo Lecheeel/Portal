@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scene_parameters">Points=%1$s; speed limit=%2$s m/s; smooth motion=%3$s; interval=%4$s ms; orbit=%5$s radius=%6$s m period=%7$s s</string>
+    <string name="scene_rebuilt">Provider rebuilt and first location submitted. Scenario, progress and pause state kept. Receiver use and mock flag removal are unconfirmed.</string>
+    <string name="scene_log">Could not save diagnostic log</string>
+    <string name="scene_diagnose">Diagnostics failed</string>
+    <string name="scene_reselect">Select the backend again and start the scenario.</string>
+    <string name="scene_clean">Remaining backend resources cleared</string>
+    <string name="scene_cleanup">Cleanup incomplete: %1$s</string>
+    <string name="scene_restart">Restart scenario</string>
+    <string name="scene_retry">Restore backend access or the connection, then retry stopping.</string>
+    <string name="scene_recent">Latest location sample submitted to backend</string>
+    <string name="scene_health">Submissions=%1$s; interval=%2$s ms; last gap=%3$s ms; max gap=%4$s ms; last duration=%5$s ms; delayed=%6$s. API submissions do not confirm target app use.</string>
+    <string name="scene_start_hold">Route complete. Holding at the start. Stop simulation to release providers.</string>
+    <string name="scene_end_hold">Route complete. Holding at the end. Stop simulation to release providers.</string>
+    <string name="scene_done">Backend operation complete</string>
+    <string name="scene_released">Backend stopped and resources released</string>
+    <string name="scene_step_error">Could not apply cadence settings</string>
+    <string name="scene_check_module">Check and enable the current Xposed system module.</string>
+    <string name="scene_step_inactive">Cadence settings did not take effect</string>
+    <string name="scene_flag_clear">Could not clear running state</string>
+    <string name="scene_history">Could not load log history</string>
+    <string name="scene_restored">Last settings restored rev=%1$s</string>
+    <string name="scene_interrupted">The last scenario ended unexpectedly when its process stopped.</string>
+    <string name="scene_flag_save">Could not persist running state</string>
+    <string name="scene_config">Could not save settings</string>
+    <string name="scene_foreground">Start with the app in the foreground and grant precise location access.</string>
+    <string name="scene_status">State=%1$s backend=%2$s configured interval=%3$s ms</string>
+    <string name="scene_prefs">Preferences (running scenarios may use startup values): GMS=%1$s system fused=%2$s startup burst=%3$s clear flag=%4$s smooth motion=%5$s orbit=%6$s radius=%7$s m period=%8$s s</string>
+    <string name="scene_notice">These API submissions and runtime diagnostics do not confirm whether the target app accepted the location.</string>
+    <string name="scene_killed">System stopped the foreground service. Scenario interrupted.</string>
+    <string name="scene_background">Background: restricted=%1$s; battery optimization exempt=%2$s; precise location=%3$s; notifications=%4$s</string>
+</resources>

@@ -15,7 +15,8 @@ import kotlinx.coroutines.withContext
 /** Owns the only runtime state. A service supplies ticks; UI only sends commands and observes. */
 class ScenarioController(private val factory: (BackendType) -> LocationBackend, private val clock: RuntimeClock,
     private val diagnosticSink: (DiagnosticEvent) -> Unit = {},
-    private val diagnosticBatchSink: ((List<DiagnosticEvent>) -> Unit)? = null) {
+    private val diagnosticBatchSink: ((List<DiagnosticEvent>) -> Unit)? = null,
+    private val text: ScenarioText = ScenarioText { notice, args -> listOf(notice, *args).joinToString() }) {
     private val mutex = Mutex()
     private val mutableState = MutableStateFlow(RuntimeState())
     val state = mutableState.asStateFlow()
@@ -71,7 +72,9 @@ class ScenarioController(private val factory: (BackendType) -> LocationBackend, 
         healthRecordedAt = null
         mutableState.value = RuntimeState(RuntimePhase.PREPARING, type, input.id, input.name,
             input.route?.id, capabilities = instance.capabilities, configuredSpeedMps = next.scenario.profile.speedMps)
-        record("SCENARIO_PARAMETERS", "INFO", "路线点数=${input.route?.points?.size ?: 0}；速度上限=${input.profile.speedMps}m/s；平滑运动=${input.profile.smoothMotion}；间隔=${intervalMs}ms；圆周=$orbitEnabled 半径=${orbitRadiusMeters}m 周期=${orbitPeriodSeconds}s")
+        record("SCENARIO_PARAMETERS", "INFO", text(ScenarioNotice.PARAMETERS,
+            input.route?.points?.size ?: 0, input.profile.speedMps, input.profile.smoothMotion,
+            intervalMs, orbitEnabled, orbitRadiusMeters, orbitPeriodSeconds))
         if (!step("PREPARE") { instance.prepare() }) return@withLock false
         mutableState.value = state.value.copy(phase = RuntimePhase.READY, capabilities = instance.capabilities)
         if (!step("START") { instance.start() }) return@withLock false
@@ -98,7 +101,7 @@ class ScenarioController(private val factory: (BackendType) -> LocationBackend, 
             step("REBUILD_PUBLISH") { instance.publish(heldSample, state.value.scenarioId) }
         } else publishLocked()
         published.also { published ->
-            if (published) record("REBUILD_PROVIDER", "SUCCESS", "定位通道已重建并完成首次提交；保留场景、进度及暂停状态，不代表接收端采用或标记已清除")
+            if (published) record("REBUILD_PROVIDER", "SUCCESS", text(ScenarioNotice.REBUILT))
         }
     }
     suspend fun restoreDiagnostics(history: List<DiagnosticEvent>) = mutex.withLock {
@@ -113,7 +116,7 @@ class ScenarioController(private val factory: (BackendType) -> LocationBackend, 
         } else if (!asyncStorageFailureReported) {
             asyncStorageFailureReported = true
             mutableDiagnostics.value = (mutableDiagnostics.value + DiagnosticEvent(clock.millis(), state.value.backend,
-                "DIAGNOSTIC_STORAGE", "FAILED", error.message ?: "诊断日志保存失败").bounded()).takeLast(300)
+                "DIAGNOSTIC_STORAGE", "FAILED", error.message ?: text(ScenarioNotice.LOG)).bounded()).takeLast(300)
         }
     }
 
@@ -174,7 +177,7 @@ class ScenarioController(private val factory: (BackendType) -> LocationBackend, 
             recordDiagnostics(instance.diagnose())
             mutableState.value = state.value.copy(capabilities = instance.capabilities)
         } catch (cancelled: CancellationException) { throw cancelled }
-        catch (error: Exception) { event(BackendResult.Failure("DIAGNOSE", error.message ?: "诊断失败")) }
+        catch (error: Exception) { event(BackendResult.Failure("DIAGNOSE", error.message ?: text(ScenarioNotice.DIAGNOSE))) }
     }
 
     private fun createBackend(type: BackendType): LocationBackend? = try { factory(type) }
@@ -188,7 +191,7 @@ class ScenarioController(private val factory: (BackendType) -> LocationBackend, 
 
     suspend fun interrupted(reason: String) = mutex.withLock {
         stopLocked()
-        val failure = BackendResult.Failure("PROCESS_INTERRUPTED", reason, "重新选择后端并启动场景")
+        val failure = BackendResult.Failure("PROCESS_INTERRUPTED", reason, text(ScenarioNotice.RESELECT))
         mutableState.value = state.value.copy(phase = RuntimePhase.ERROR, error = failure)
         event(failure)
     }
@@ -198,8 +201,8 @@ class ScenarioController(private val factory: (BackendType) -> LocationBackend, 
         backend = createBackend(type) ?: return@withLock
         val clean = stopLocked()
         val failure = BackendResult.Failure("PROCESS_INTERRUPTED", reason +
-            if (clean) "; 后端残留资源已清理" else "; 清理未完成: ${state.value.error?.reason}",
-            if (clean) "重新启动场景" else "恢复后端授权或连接，然后重试停止")
+            "; " + if (clean) text(ScenarioNotice.CLEAN) else text(ScenarioNotice.CLEANUP, state.value.error?.reason),
+            if (clean) text(ScenarioNotice.RESTART) else text(ScenarioNotice.RETRY))
         mutableState.value = state.value.copy(backend = type, phase = RuntimePhase.ERROR, error = failure)
         event(failure)
     }
@@ -218,13 +221,14 @@ class ScenarioController(private val factory: (BackendType) -> LocationBackend, 
             old.delayedCount + if (gap > maxOf(1000.0, intervalMs * 3.0)) 1 else 0)
         mutableState.value = state.value.copy(sample = frame.sample, currentPoint = frame.segment,
             progress = frame.progress, lastUpdateAt = frame.sample.timeMillis, submissionHealth = health)
-        record("PUBLISH", "SUCCESS", "最近定位样本已提交至后端")
+        record("PUBLISH", "SUCCESS", text(ScenarioNotice.RECENT))
         if (healthRecordedAt == null || ended - healthRecordedAt!! >= 5_000_000_000) {
             healthRecordedAt = ended
-            record("SUBMISSION_HEALTH", "INFO", "提交=${health.count}；设定间隔=${intervalMs}ms；最近间隔=${gap.toLong()}ms；最大间隔=${health.maxGapMs.toLong()}ms；最近耗时=${latency.toLong()}ms；延迟次数=${health.delayedCount}；仅表示后端 API 提交，不表示目标应用采用")
+            record("SUBMISSION_HEALTH", "INFO", text(ScenarioNotice.HEALTH,
+                health.count, intervalMs, gap.toLong(), health.maxGapMs.toLong(), latency.toLong(), health.delayedCount))
             try { recordDiagnostics(backend!!.diagnose()) }
             catch (cancelled: CancellationException) { throw cancelled }
-            catch (error: Exception) { record("DIAGNOSE", "FAILED", error.message ?: "诊断失败") }
+            catch (error: Exception) { record("DIAGNOSE", "FAILED", error.message ?: text(ScenarioNotice.DIAGNOSE)) }
             mutableState.value = state.value.copy(capabilities = backend!!.capabilities)
         }
         if (frame.completed) {
@@ -242,7 +246,8 @@ class ScenarioController(private val factory: (BackendType) -> LocationBackend, 
                 sample = heldSample,
                 holdingPosition = heldAt,
             )
-            record("ROUTE_COMPLETE", "SUCCESS", "路线已结束；已停留在${if (heldAt == RouteEndPosition.START) "起点" else "终点"}，停止模拟可清理定位通道")
+            record("ROUTE_COMPLETE", "SUCCESS", text(if (heldAt == RouteEndPosition.START)
+                ScenarioNotice.START_HOLD else ScenarioNotice.END_HOLD))
             return true
         }
         return true
@@ -261,7 +266,7 @@ class ScenarioController(private val factory: (BackendType) -> LocationBackend, 
             event(result)
             return false
         }
-        if (stage != "PUBLISH") record(stage, "SUCCESS", "后端操作完成")
+        if (stage != "PUBLISH") record(stage, "SUCCESS", text(ScenarioNotice.DONE))
         return true
     }
 
@@ -283,7 +288,7 @@ class ScenarioController(private val factory: (BackendType) -> LocationBackend, 
         mutableState.value = state.value.copy(phase = if (failure == null) RuntimePhase.STOPPED else RuntimePhase.ERROR,
             error = failure, sample = state.value.sample?.copy(speed = 0f), holdingPosition = null)
         failure?.let(::event)
-        if (failure == null) record("CLEANUP", "SUCCESS", "后端已停止并释放资源")
+        if (failure == null) record("CLEANUP", "SUCCESS", text(ScenarioNotice.RELEASED))
         failure == null
     }
 
@@ -338,7 +343,7 @@ class ScenarioController(private val factory: (BackendType) -> LocationBackend, 
             if (!storageFailureReported) {
                 storageFailureReported = true
                 mutableDiagnostics.value = (mutableDiagnostics.value + DiagnosticEvent(clock.millis(), state.value.backend,
-                    "DIAGNOSTIC_STORAGE", "FAILED", error.message ?: "诊断日志保存失败").bounded()).takeLast(300)
+                    "DIAGNOSTIC_STORAGE", "FAILED", error.message ?: text(ScenarioNotice.LOG)).bounded()).takeLast(300)
             }
         }
     }

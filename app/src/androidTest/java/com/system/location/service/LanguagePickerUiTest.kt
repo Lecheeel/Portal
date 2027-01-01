@@ -23,6 +23,13 @@ class LanguagePickerUiTest {
         ActivityScenario.launch(LanguageTestActivity::class.java).use { scenario ->
             val original = AppCompatDelegate.getApplicationLocales()
             try {
+                InstrumentationRegistry.getArguments().getString("expectedLanguageTag")?.let { expected ->
+                    compose.onNodeWithTag("language-$expected").assertIsSelected()
+                    scenario.onActivity { activity ->
+                        assertEquals(expected, com.system.location.service.ui.settings.pickerLanguage(
+                            androidx.core.os.LocaleListCompat.wrap(activity.resources.configuration.locales)))
+                    }
+                }
                 for ((tag, heading) in listOf(
                     "en" to "App language", "ja" to "アプリの言語",
                     "zh-Hant" to "應用程式語言", "zh-Hans" to "应用语言",
@@ -58,10 +65,16 @@ class LanguagePickerUiTest {
                 compose.waitUntil(10_000) { AppCompatDelegate.getApplicationLocales().isEmpty }
                 compose.onNodeWithTag("language-system").assertIsSelected()
             } finally {
-                // Finish the fixture directly: MIUI can block ActivityScenario's helper Activity.
-                scenario.onActivity { it.finish() }
-                compose.waitUntil(5_000) { scenario.state == androidx.lifecycle.Lifecycle.State.DESTROYED }
-                instrumentation.runOnMainSync { AppCompatDelegate.setApplicationLocales(original) }
+                try {
+                    // AppCompat needs a live delegate to reach LocaleManager on Android 13+.
+                    instrumentation.runOnMainSync { AppCompatDelegate.setApplicationLocales(original) }
+                    compose.waitUntil(10_000) { AppCompatDelegate.getApplicationLocales() == original }
+                    compose.waitForIdle()
+                } finally {
+                    // Finish directly: MIUI can block ActivityScenario's helper Activity.
+                    scenario.onActivity { it.finish() }
+                    compose.waitUntil(5_000) { scenario.state == androidx.lifecycle.Lifecycle.State.DESTROYED }
+                }
             }
         }
     }

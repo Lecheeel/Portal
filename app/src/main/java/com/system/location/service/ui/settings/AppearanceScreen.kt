@@ -34,10 +34,25 @@ private val swatches = listOf("326B2D", "00796B", "0277BD", "4255D4", "7546C3",
 private fun Int.hex() = "%06X".format(this and 0xFFFFFF)
 private fun String.rgb() = if (matches(Regex("[0-9a-fA-F]{6}"))) toInt(16) or 0xFF000000.toInt() else null
 
+internal fun pickerLanguage(locales: LocaleListCompat): String {
+    if (locales.isEmpty) return ""
+    for (index in 0 until locales.size()) {
+        val locale = locales[index] ?: continue
+        when (locale.language) {
+            "en", "ja" -> return locale.language
+            "zh" -> {
+                val script = android.icu.util.ULocale.addLikelySubtags(android.icu.util.ULocale.forLocale(locale)).script
+                return if (script == "Hant") "zh-Hant" else "zh-Hans"
+            }
+        }
+    }
+    return "en"
+}
+
 @Composable
 private fun LanguagePicker() {
     // Selecting the system's current language may not trigger an Activity recreation.
-    var current by remember { mutableStateOf(AppCompatDelegate.getApplicationLocales().toLanguageTags()) }
+    var current by remember { mutableStateOf(pickerLanguage(AppCompatDelegate.getApplicationLocales())) }
     Text(stringResource(R.string.appearance_language), style = MaterialTheme.typography.titleMedium)
     FlowRow(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         listOf(
@@ -51,7 +66,7 @@ private fun LanguagePicker() {
                 selected = current == tag, label = { Text(label) }, onClick = {
                 if (tag != current) {
                     AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
-                    current = AppCompatDelegate.getApplicationLocales().toLanguageTags()
+                    current = pickerLanguage(AppCompatDelegate.getApplicationLocales())
                 }
             })
         }

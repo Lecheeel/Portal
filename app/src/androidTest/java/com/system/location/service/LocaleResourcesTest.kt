@@ -2,8 +2,10 @@ package com.system.location.service
 
 import android.content.res.Configuration
 import android.os.LocaleList
+import androidx.core.os.LocaleListCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.system.location.service.ui.settings.pickerLanguage
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -11,6 +13,15 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class LocaleResourcesTest {
+    @Test fun regionalOverridesSelectTheMatchingLanguageChip() {
+        for ((tags, expected) in mapOf(
+            "" to "", "en-GB" to "en", "ja-JP" to "ja", "fr-FR" to "en",
+            "zh-CN" to "zh-Hans", "zh-SG" to "zh-Hans", "zh-TW" to "zh-Hant",
+            "zh-HK" to "zh-Hant", "zh-MO" to "zh-Hant", "zh-Hans-HK" to "zh-Hans",
+            "zh-Hant-CN" to "zh-Hant", "de-DE,ja-JP" to "ja",
+        )) assertEquals(tags, expected, pickerLanguage(LocaleListCompat.forLanguageTags(tags)))
+    }
+
     @Test fun dynamicLabelsUsePackagedTranslationsAndPreserveUserContent() {
         val app = InstrumentationRegistry.getInstrumentation().targetContext
         for ((tag, route) in mapOf(

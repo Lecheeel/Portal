@@ -27,7 +27,7 @@ class DrawerGestureUiTest {
         acceptSelectedMapForUiTest()
         grantUiPermissions()
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-            compose.onNodeWithContentDescription("打开菜单").assertIsDisplayed()
+            compose.onNodeWithContentDescription(uiText(R.string.home_menu)).assertIsDisplayed()
             fun drawer(open: Boolean) {
                 compose.waitForIdle()
                 compose.waitUntil(5_000) {
@@ -48,35 +48,35 @@ class DrawerGestureUiTest {
                 drawer(false)
                 scenario.onActivity { assertEquals(androidx.compose.material3.DrawerValue.Closed, it.drawerState.targetValue) }
             }
-            compose.onNodeWithContentDescription("打开菜单").performClick()
+            compose.onNodeWithContentDescription(uiText(R.string.home_menu)).performClick()
             drawer(true)
             captureUi("drawer-home-selection")
             scenario.onActivity { it.systemBackForUiTest() }
             drawer(false)
-            compose.onNodeWithText("开始模拟").assertIsDisplayed()
+            compose.onNodeWithText(uiText(R.string.home_start)).assertIsDisplayed()
 
-            compose.onNodeWithContentDescription("打开菜单").performClick()
+            compose.onNodeWithContentDescription(uiText(R.string.home_menu)).performClick()
             drawer(true)
-            compose.onNodeWithText("设置").performClick()
+            compose.onNodeWithText(uiText(R.string.menu_setting)).performClick()
             drawer(false)
             compose.waitUntil(5_000) {
-                runCatching { compose.onNodeWithText("地图与定位").assertIsDisplayed(); true }.getOrDefault(false)
+                runCatching { compose.onNodeWithText(uiText(R.string.category_location)).assertIsDisplayed(); true }.getOrDefault(false)
             }
-            compose.onNodeWithText("地图与定位").performClick()
+            compose.onNodeWithText(uiText(R.string.category_location)).performClick()
             compose.waitUntil(5_000) {
-                runCatching { compose.onNodeWithText("定位精度").assertIsDisplayed(); true }.getOrDefault(false)
+                runCatching { compose.onNodeWithText(uiText(R.string.accuracy)).assertIsDisplayed(); true }.getOrDefault(false)
             }
-            compose.onNodeWithText("定位精度").assertIsDisplayed()
+            compose.onNodeWithText(uiText(R.string.accuracy)).assertIsDisplayed()
             scenario.recreate()
-            compose.onNodeWithText("定位精度").assertIsDisplayed()
+            compose.onNodeWithText(uiText(R.string.accuracy)).assertIsDisplayed()
             scenario.onActivity {
                 assertTrue((it.selectedDrawerId == R.id.nav_settings))
                 it.onSupportNavigateUp()
             }
             compose.waitUntil(5_000) {
-                runCatching { compose.onNodeWithText("地图与定位").assertIsDisplayed(); true }.getOrDefault(false)
+                runCatching { compose.onNodeWithText(uiText(R.string.category_location)).assertIsDisplayed(); true }.getOrDefault(false)
             }
-            compose.onNodeWithText("地图与定位").assertIsDisplayed()
+            compose.onNodeWithText(uiText(R.string.category_location)).assertIsDisplayed()
             compose.onNodeWithTag("portal_shell").performTouchInput {
                 swipe(start = androidx.compose.ui.geometry.Offset(4f, centerY),
                     end = androidx.compose.ui.geometry.Offset(width * .75f, centerY), durationMillis = 600)

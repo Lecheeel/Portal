@@ -28,7 +28,7 @@ class MapUiTest {
     @Test fun homeHidesCrosshairAndRequiresExplicitLocationConfirmation() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             assertEquals(0, instrumentation.targetContext.resources.getIdentifier("ivCrosshair", "id", instrumentation.targetContext.packageName))
-            compose.onNodeWithText("开始模拟").assertIsNotEnabled()
+            compose.onNodeWithText(uiText(R.string.home_start)).assertIsNotEnabled()
             scenario.onActivity { activity ->
                 val model = ViewModelProvider(activity)[AMapViewModel::class.java]
                 assertNull(model.markedLoc)
@@ -37,7 +37,7 @@ class MapUiTest {
             }
             scenario.recreate()
             scenario.onActivity { activity -> assertNotNull(ViewModelProvider(activity)[AMapViewModel::class.java].originalLocation) }
-            compose.onNodeWithText("开始模拟").assertIsNotEnabled()
+            compose.onNodeWithText(uiText(R.string.home_start)).assertIsNotEnabled()
             captureUi("home")
         }
     }
@@ -48,27 +48,27 @@ class MapUiTest {
             compose.onNodeWithText("应用模式").assertDoesNotExist()
             compose.onNodeWithText("模拟配置").assertDoesNotExist()
             compose.onNodeWithText("模拟目标天空").assertDoesNotExist()
-            compose.onNodeWithText("需要 System").assertDoesNotExist()
-            compose.onNodeWithText("未检测到 su").assertDoesNotExist()
-            compose.scrollToText("设备与授权").assertIsDisplayed()
+            compose.onNodeWithText(uiText(R.string.pref_system_required)).assertDoesNotExist()
+            compose.onNodeWithText(uiText(R.string.runtime_root_absent)).assertDoesNotExist()
+            compose.scrollToText(uiText(R.string.radio_device)).assertIsDisplayed()
             compose.onNodeWithText("恢复并启动上次场景").assertDoesNotExist()
-            compose.onNodeWithText("运行日志").assertDoesNotExist()
-            compose.onNodeWithText("开发者工具").assertDoesNotExist()
+            compose.onNodeWithText(uiText(R.string.diagnostic_logs)).assertDoesNotExist()
+            compose.onNodeWithText(uiText(R.string.runtime_developer_title)).assertDoesNotExist()
             captureUi("runtime-overview")
             compose.openPage(scenario, R.id.nav_settings)
-            compose.scrollToText("开发者工具与日志").performClick()
+            compose.scrollToText(uiText(R.string.category_tools)).performClick()
             compose.waitForPage(scenario, R.id.nav_settings_tools)
             compose.onNodeWithTag("runtime-log-console").assertIsDisplayed()
-            compose.onNodeWithText("异常").performClick().assertIsSelected()
-            compose.onNodeWithText("清空当前视图").performClick()
-            compose.onNodeWithText("等待运行事件…").assertIsDisplayed()
-            compose.onNodeWithText("开发者工具").performClick()
-            compose.scrollToText("独立进程接收诊断").assertIsDisplayed()
+            compose.onNodeWithText(uiText(R.string.diagnostic_errors)).performClick().assertIsSelected()
+            compose.onNodeWithText(uiText(R.string.diagnostic_clear)).performClick()
+            compose.onNodeWithText(uiText(R.string.diagnostic_wait)).assertIsDisplayed()
+            compose.onNodeWithText(uiText(R.string.runtime_developer_title)).performClick()
+            compose.scrollToText(uiText(R.string.probe_title)).assertIsDisplayed()
             scenario.recreate()
-            compose.onNodeWithText("开发者工具").assertIsSelected()
-            compose.onNodeWithText("运行日志").performClick()
-            compose.onNodeWithText("异常").assertIsSelected()
-            compose.onNodeWithText("导出完整诊断").assertIsDisplayed()
+            compose.onNodeWithText(uiText(R.string.runtime_developer_title)).assertIsSelected()
+            compose.onNodeWithText(uiText(R.string.diagnostic_logs)).performClick()
+            compose.onNodeWithText(uiText(R.string.diagnostic_errors)).assertIsSelected()
+            compose.onNodeWithText(uiText(R.string.diagnostic_export)).assertIsDisplayed()
             captureUi("runtime-logs")
         }
     }

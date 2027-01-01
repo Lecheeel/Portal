@@ -47,9 +47,9 @@ class HomeMapLifetimeUiTest {
                     }
                     fun currentMap(): PortalMapView {
                         compose.waitUntil(5_000) {
-                            runCatching { compose.onNodeWithText("开始模拟").assertIsDisplayed(); true }.getOrDefault(false)
+                            runCatching { compose.onNodeWithText(uiText(R.string.home_start)).assertIsDisplayed(); true }.getOrDefault(false)
                         }
-                        compose.onNodeWithText("开始模拟").assertIsDisplayed()
+                        compose.onNodeWithText(uiText(R.string.home_start)).assertIsDisplayed()
                         lateinit var map: PortalMapView
                         scenario.onActivity { activity ->
                             map = activity.window.decorView.descendantsOfType<PortalMapView>().single { it.isAttachedToWindow }
@@ -66,7 +66,7 @@ class HomeMapLifetimeUiTest {
                     }
                     repeat(2) {
                         drawerPage(R.id.nav_settings)
-                        compose.onNodeWithText("地图与定位").assertIsDisplayed()
+                        compose.onNodeWithText(uiText(R.string.category_location)).assertIsDisplayed()
                         assertNull("Paused map must detach from its previous AndroidView holder", initial.parent)
                         drawerPage(R.id.nav_home)
                         assertSame("Returning must not initialize the SDK again", initial, currentMap())

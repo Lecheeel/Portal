@@ -26,7 +26,7 @@ class PredictiveBackUiTest {
             val input = DirectNavigationEventInput()
             scenario.onActivity { it.navigationEventDispatcher.addInput(input) }
             try {
-                compose.waitUntil(5_000) { runCatching { compose.onNodeWithText("开始模拟").assertIsDisplayed(); true }.getOrDefault(false) }
+                compose.waitUntil(5_000) { runCatching { compose.onNodeWithText(uiText(R.string.home_start)).assertIsDisplayed(); true }.getOrDefault(false) }
                 scenario.onActivity { it.openDrawer() }
                 compose.waitUntil(10_000) {
                     var open = false
@@ -59,7 +59,7 @@ class PredictiveBackUiTest {
                     scenario.onActivity { closed = !(it.drawerState.isOpen || it.drawerState.isAnimationRunning) }
                     closed
                 }
-                compose.onNodeWithText("开始模拟").assertIsDisplayed()
+                compose.onNodeWithText(uiText(R.string.home_start)).assertIsDisplayed()
                 scenario.onActivity { assertEquals(R.id.nav_home, it.findNavController(R.id.nav_host_fragment_content_main).currentDestination?.id) }
             } finally {
                 if (scenario.state != androidx.lifecycle.Lifecycle.State.DESTROYED) scenario.onActivity {
@@ -84,7 +84,7 @@ class PredictiveBackUiTest {
                     directory = it.supportFragmentManager.findFragmentById(R.id.nav_host_fragment_content_main)!!
                         .childFragmentManager.primaryNavigationFragment!!
                 }
-                compose.onNodeWithText("地图与定位").performClick()
+                compose.onNodeWithText(uiText(R.string.category_location)).performClick()
                 fun resumed() = compose.waitUntil(5_000) {
                     var ready = false
                     scenario.onActivity {
@@ -95,8 +95,8 @@ class PredictiveBackUiTest {
                 }
                 resumed()
                 compose.waitForIdle()
-                compose.onNodeWithText("定位精度").assertIsDisplayed()
-                val detailTitle = hasText("地图与定位") and hasAnyAncestor(hasTestTag("portal_toolbar"))
+                compose.onNodeWithText(uiText(R.string.accuracy)).assertIsDisplayed()
+                val detailTitle = hasText(uiText(R.string.category_location)) and hasAnyAncestor(hasTestTag("portal_toolbar"))
                 val titleNode = compose.onNode(detailTitle).fetchSemanticsNode()
                 val titleBeforeBack = titleNode.boundsInWindow
                 scenario.onActivity {
@@ -135,7 +135,7 @@ class PredictiveBackUiTest {
                 }
                 resumed()
                 compose.waitForIdle()
-                compose.onNodeWithText("定位精度").assertIsDisplayed()
+                compose.onNodeWithText(uiText(R.string.accuracy)).assertIsDisplayed()
                 val cancelledTitle = compose.onNode(detailTitle).fetchSemanticsNode().boundsInWindow
                 assertEquals("Cancelling Back must restore the title with its page", titleBeforeBack.left, cancelledTitle.left, 1f)
                 scenario.onActivity {
@@ -148,7 +148,7 @@ class PredictiveBackUiTest {
                     input.backCompleted()
                 }
                 resumed()
-                compose.onNodeWithText("常用设置").assertIsDisplayed()
+                compose.onNodeWithText(uiText(R.string.directory_common)).assertIsDisplayed()
                 scenario.onActivity { assertEquals(R.id.nav_settings, it.findNavController(R.id.nav_host_fragment_content_main).currentDestination?.id) }
             } finally {
                 if (scenario.state != androidx.lifecycle.Lifecycle.State.DESTROYED) scenario.onActivity {
